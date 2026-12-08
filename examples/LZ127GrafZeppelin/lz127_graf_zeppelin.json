@@ -1,0 +1,58 @@
+# Example 3D Model — LZ 127 Graf Zeppelin (LZ/WA)
+
+## File: `lz127_graf_zeppelin.json`
+
+> Note: This file collects the historical dimensions and reference data for the LZ 127. A procedural Blender reconstruction is now included in this folder: see [`README.md`](README.md) and [`build_lz127.py`](build_lz127.py). The generated model is available as `LZ127_GrafZeppelin.blend`, `LZ127_GrafZeppelin.glb` and `LZ127_GrafZeppelin_CFD.stl`; it is an artistic reconstruction, not a certified engineering dataset.
+
+### Basic Identity
+- **Name:** LZ 127 Graf Zeppelin (Deutsches Luftschiff Zeppelin 127)
+- **Registration:** D-LZ 127
+- **Type:** German rigid airship, passenger-carrying hydrogen-filled dirigible
+- **Manufacturer:** Luftschiffbau Zeppelin (DELAG), Friedrichshafen, Lake Constance
+- **Design:** Ludwig Dürr; built 1926–1928
+
+### Dimensions (exact)
+| Parameter | Value |
+|-----------|-------|
+| Length | 236.6 m (776 ft) |
+| Span / Diameter | 100 ft (30.5 m) |
+| Total gas volume | 105,000 m³ (3,700,000 cu ft) |
+| Hydrogen cells | 75,000 m³ |
+| Blau gas (fuel gas) cells | 30,000 m³ |
+| Top speed | 128 km/h (36 m/s) |
+| Cruising altitude | 200 m |
+| Payload | 15,000 kg |
+| Range (planned) | 10,000 km flight distance |
+| First flight | 18 Sep 1928 |
+| Retired | 18 Jun 1937 |
+
+### Lift & Gas
+- **Primary lifting gas:** Hydrogen (~68% more gross lift than air; net lift ~71.05 lbs/1,000 cu ft vs air 76.36 lbs)
+- **Fuel gas (Blau):** ~60% of hydrogen burned
+- **Alternative helium:** ~65.82 net lift per 1,000 cu ft (10.54 lbs) — reduces payload by ~88%
+
+### Propulsion
+- Five Maybach VL II 12-cylinder engines, 410 kW each
+- Two-bladed wooden pusher propellers, 3.4 m diameter
+
+### Gondola / Deck
+- Length: 30 m
+- Width: 6 m
+
+### Key Specs (from Wikipedia/Airships.net)
+- Built at Friedrichshafen on Lake Constance
+- First commercial transatlantic passenger service from 1928
+- 590 flights, ~1.7 million km total distance
+- Top speed 128 km/h; cruising altitude 200 m
+
+### Supplier / Material References (from catalogue)
+- **Envelope fabric:** Vectran (LCP) or Polyester/Dacron with gas-barrier coating — Kuraray, High-performance envelopes.
+- **Frame/structural:** Aluminium 6061-T6 / 2024-T3 or CFRP laminate — Alcoa, Constellium; Toray, Hexcel.
+- **Fins & lifting surfaces:** CFRP tubes/struts, aramid (Kevlar) cord/webbing — Toray, DuPont.
+- **Propulsion motors:** Electric aerospace-grade motors 5–10 kW/kg — Siemens, Rolls-Royce, magniX.
+- **Hydrogen storage:** Air Liquide, Linde, Hexagon Purus, Worthington (350–700 bar compressed / liquid).
+- **Seals/ballonets:** BASF, Covestro, generic.
+
+### Geometry Summary
+- Hull envelope: semi-ellipsoidal with 17 lifting cells for hydrogen + 12 fuel cells for Blau gas.
+- Ballast water management via calcium chloride to prevent freezing at altitude.

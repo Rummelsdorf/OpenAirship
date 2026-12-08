@@ -1,0 +1,66 @@
+{
+  "name": "LZ 127 Graf Zeppelin",
+  "registration": "D-LZ127",
+  "type": "German rigid passenger airship",
+  "model_type": "procedural Blender reconstruction",
+  "generated": "2026-12-08",
+  "blender_version": "4.0.2",
+  "author": {
+    "role": "AI agent",
+    "model": "DeepSeek V4.1 Flash Free",
+    "note": "Geometry generated procedurally with a bpy script; artistic reconstruction, not a certified engineering model."
+  },
+  "units": "metres",
+  "coordinate_system": {
+    "origin": "hull centre",
+    "x": "longitudinal, +X = nose, -X = tail",
+    "y": "lateral, +Y = starboard",
+    "z": "vertical, +Z = up"
+  },
+  "dimensions": {
+    "length_m": 236.6,
+    "diameter_m": 30.5,
+    "overall_height_m": 33.5,
+    "gondola_length_m": 30.0,
+    "gondola_width_m": 6.0,
+    "propeller_diameter_m": 3.4,
+    "engine_count": 5,
+    "engine_type": "Maybach VL II"
+  },
+  "engine_stations_fraction_of_length": {
+    "side_pairs": [
+      0.38,
+      0.51
+    ],
+    "centre": 0.7
+  },
+  "statistics": {
+    "objects": 63,
+    "mesh_vertices": 53308,
+    "triangles": 96660
+  },
+  "files": {
+    "blend": "LZ127_GrafZeppelin.blend",
+    "glb": "LZ127_GrafZeppelin.glb",
+    "cfd_stl": "LZ127_GrafZeppelin_CFD.stl",
+    "renders": [
+      "renders/01_hero.png",
+      "renders/02_side_starboard.png",
+      "renders/03_front.png",
+      "renders/04_top.png",
+      "renders/05_nose_gondola.png",
+      "renders/06_tail_fins.png",
+      "renders/07_rear_quarter.png"
+    ]
+  },
+  "cfd_export": {
+    "file": "LZ127_GrafZeppelin_CFD.stl",
+    "objects": 53,
+    "note": "Separate overlapping shells (hull, fins, gondola, engine cars); no boolean union. Intended for external-flow CFD after repair/union in a meshing tool."
+  },
+  "limitations": [
+    "Hull shape is a smooth body of revolution; internal structure, gas cells and wiring are not modelled.",
+    "Colours and markings are based on period photographs and are approximate.",
+    "Not a certified engineering or aerodynamic dataset."
+  ]
+}
