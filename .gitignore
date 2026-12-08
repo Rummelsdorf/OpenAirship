@@ -1,0 +1,17 @@
+# Local build artifacts
+build/
+dist/
+*.pyc
+__pycache__
+
+# 3D model outputs (generated locally)
+*.blend
+*.glb
+*.stl
+
+# Renderings and previews
+renders/
+
+# IDE / editor
+.vscode/
+.idea/
