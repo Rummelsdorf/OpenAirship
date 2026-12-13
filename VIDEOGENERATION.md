@@ -54,10 +54,13 @@ terminology, and caveats:
   stop and report the blocker. Do not fill gaps from memory.
 - Every external claim must trace to a source you actually opened this run.
   Record it in `sources.json` (see layout below): title, publisher,
-  publication date, URL, date accessed, one-line `why_it_matters`.
+  publication date, URL, date accessed, one-line `why_it_matters`, and —
+  if a PDF still is used — page/figure/table numbers and access basis.
 - Summarise sources in your own words (1–2 sentences per item on screen).
   No copying article text, no paywalled content, no downloaded photos/video
   unless clearly licensed (own work, CC, or public domain — then credit it).
+  The one exception is a cropped PDF figure/table/page still under the
+  conditions in Visual style below.
 - Distinguish three kinds of content on screen, with different labels:
   **External research**, **This repository this week**, **Estimate/opinion**.
 - Dates must fall inside `DATE_RANGE` for "this week" items. Older items may
@@ -139,6 +142,25 @@ terminology, and caveats:
 - Screenshots of `game/` (Open Airship Lab) only if you captured them this
   run (`npm run build` outputs exist); label as "reduced-order game model,
   not CFD".
+- **PDF pages as stills, when appropriate:** for a paper/report you
+  legitimately accessed this run (open-access, author, or publisher copy —
+  never a paywall/login bypass or pirated copy), you may show a cropped
+  rendering of the relevant page region instead of only describing it.
+  Prefer figures, tables, diagrams, and result graphs over dense text
+  pages; extract embedded images with `pdfimages`, or render tight crops
+  with `pdftoppm -r 300 -png -f <page> -l <page>` / PyMuPDF
+  (`fitz`, installed). Never shrink a full A4 page to an unreadable
+  thumbnail: crop to the figure/table (keep axis labels, caption, and
+  credit line), enlarge it on the 1920×1080 slide, and paraphrase the
+  surrounding text yourself. Text-page stills only for a short excerpt
+  needed to discuss a specific claim — not a reproduction of the article.
+  Footer must give short citation + page/figure/table number, matching the
+  `sources.json` entry (`pages_used`, `figures_used`, `access_basis`).
+  If the licence/access basis is unclear, do not copy the figure:
+  recreate the chart/diagram from the underlying facts in
+  Matplotlib/Pillow, or drop the visual. Keep downloaded PDFs and
+  extracted stills as uncommitted intermediates unless a human approves
+  committing them.
 - Motion: slow zoom/pan (`zoompan`) or 0.4 s crossfades between scenes;
   no fast cuts, no unlicensed stock footage.
 
@@ -182,7 +204,7 @@ terminology, and caveats:
 
 ```
 videos/weekly/{{WEEK}}/
-  sources.json     # every external claim: title, publisher, date, url, accessed, why_it_matters
+  sources.json     # every external claim: title, publisher, date, url, accessed, why_it_matters, pages/figures_used, access_basis
   script.md        # full narration, scene by scene
   scenes.json      # per scene: id, title, narration, visual, source_ids, wav
   frames/          # generated slide PNGs (intermediate)
@@ -207,6 +229,9 @@ agent author identity, descriptive message, no human attribution.
 - [ ] Integrated loudness ≈ −14 LUFS (report the measured value); no clipping.
 - [ ] Every external slide footer citation resolves to a `sources.json`
       entry opened this run, dated within `DATE_RANGE` (or labelled older).
+- [ ] Any PDF still is a legible tight crop (not a shrunken full page) with
+      page/figure/table number in the footer and access basis recorded;
+      no unclear-licence figure was copied instead of recreated.
 - [ ] Caveats slide present; scope A/B, helium/hydrogen, and
       estimates-not-allowables stated correctly.
 - [ ] Thumbnail/title/date/week all correct; AI-generation disclosure shown.
@@ -233,6 +258,7 @@ Check before use (`command -v <tool>`); versions may change.
 | Piper TTS (`~/.local/bin/piper`) | ✅ | en: `~/models/vits-piper-en_US-amy-medium/en_US-amy-medium.onnx`; de: `~/models/de_DE-thorsten-high.onnx`, `de_DE-thorsten_emotional-medium.onnx` |
 | Python 3.12, Pillow, NumPy, Matplotlib | ✅ | slide/chart generation |
 | Whisper / faster-whisper, PyTorch | ✅ | optional transcript QC |
+| Poppler (`pdftoppm`, `pdfinfo`, `pdftocairo`, `pdfimages` 24.02), PyMuPDF (`fitz`) | ✅ | render/crop PDF page and figure stills at 200–300 dpi |
 | ImageMagick `convert` 6.9, Inkscape | ✅ | diagrams (v6 syntax: `convert`, not `magick`) |
 | Blender 4.0.2 | ✅ | optional renders; `.blend/.glb/.stl` are git-ignored |
 | Fonts | ✅ | Noto Sans, DejaVu, Ubuntu, Lato families present |
