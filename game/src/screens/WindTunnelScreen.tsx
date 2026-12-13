@@ -1,0 +1,143 @@
+import { isaAtmosphere } from '../physics';
+import { formatNumber } from '../format';
+import type { AirshipDesign, DesignMetrics } from '../types';
+import { AirshipView } from '../three/AirshipView';
+import { Stat, PassPill, WarningList } from '../components/Telemetry';
+
+interface Props {
+  design: AirshipDesign;
+  metrics: DesignMetrics;
+  windSpeed: number;
+  running: boolean;
+  onWindSpeedChange: (value: number) => void;
+  onRunningChange: (value: boolean) => void;
+}
+
+export function WindTunnelScreen({
+  design,
+  metrics,
+  windSpeed,
+  running,
+  onWindSpeedChange,
+  onRunningChange,
+}: Props) {
+  const air = isaAtmosphere(design.cruiseAltitude);
+  const dynamicPressure = 0.5 * air.density * windSpeed ** 2;
+  const drag = dynamicPressure * metrics.dragCoefficient * metrics.refArea;
+  const shaftPower =
+    design.propEfficiency > 0 ? (drag * windSpeed) / design.propEfficiency / 1000 : 0;
+  const reynolds =
+    (air.density * windSpeed * metrics.length) / 1.81e-5;
+
+  return (
+    <div className="tunnel-layout">
+      <section className="viewport-panel tunnel-viewport">
+        <AirshipView
+          design={design}
+          mode="tunnel"
+          windSpeed={windSpeed}
+          running={running}
+        />
+        <div className="viewport-overlay">
+          <span>Wind tunnel · {formatNumber(windSpeed, 1)} m/s</span>
+          <span>{formatNumber(design.cruiseAltitude, 0)} m ISA</span>
+        </div>
+        <div className="tunnel-legend">
+          <span><i className="legend-dot" /> Flow particles</span>
+          <span><i className="legend-line" /> Test-section frame</span>
+        </div>
+      </section>
+
+      <aside className="panel tunnel-panel">
+        <div className="panel-title">
+          <span>Test section</span>
+          <span className="panel-kicker">WT-01</span>
+        </div>
+
+        <label className="control">
+          <span className="control-head">
+            <span>Wind speed</span>
+            <span className="control-value">{windSpeed.toFixed(0)} m/s</span>
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={60}
+            step={1}
+            value={windSpeed}
+            onChange={(event) => onWindSpeedChange(Number(event.target.value))}
+          />
+          <span className="control-hint">
+            Test speed is independent of the design cruise speed.
+          </span>
+        </label>
+
+        <div className="button-row">
+          <button
+            type="button"
+            className={`button ${running ? 'danger' : 'primary'}`}
+            onClick={() => onRunningChange(!running)}
+          >
+            {running ? 'Stop test' : 'Start test'}
+          </button>
+        </div>
+
+        <div className="stat-grid">
+          <Stat
+            label="Drag coefficient"
+            value={metrics.dragCoefficient.toFixed(4)}
+            sub="volume-based C_d"
+            tone="accent"
+          />
+          <Stat
+            label="Drag force"
+            value={`${formatNumber(drag, 0)} N`}
+            sub={`q = ${formatNumber(dynamicPressure, 0)} Pa`}
+          />
+          <Stat
+            label="Shaft power"
+            value={`${formatNumber(shaftPower, 0)} kW`}
+            sub={`at ${formatNumber(design.propEfficiency * 100, 0)}% prop efficiency`}
+            tone={shaftPower <= metrics.availablePower ? 'good' : 'bad'}
+          />
+          <Stat
+            label="Reynolds number"
+            value={reynolds.toExponential(2)}
+            sub="based on hull length"
+          />
+          <Stat
+            label="Maximum speed"
+            value={`${formatNumber(metrics.maxSpeed, 1)} m/s`}
+            sub="power-limited estimate"
+            tone={metrics.maxSpeed >= design.cruiseSpeed ? 'good' : 'bad'}
+          />
+          <Stat
+            label="Expansion ceiling"
+            value={`${formatNumber(metrics.maxAltitude, 0)} m`}
+            sub={`cruise at ${formatNumber(design.cruiseAltitude, 0)} m`}
+            tone={metrics.passesAltitude ? 'good' : 'bad'}
+          />
+        </div>
+
+        <div className="pass-grid">
+          <PassPill label="Lift margin" pass={metrics.passesLift} />
+          <PassPill label="Structure" pass={metrics.passesStructure} />
+          <PassPill label="Stability" pass={metrics.passesStability} />
+          <PassPill label="Altitude" pass={metrics.passesAltitude} />
+          <PassPill label="Budget" pass={metrics.withinBudget} />
+        </div>
+
+        <div className="warning-panel">
+          <h3>Test findings</h3>
+          <WarningList warnings={metrics.warnings} />
+        </div>
+
+        <p className="model-note">
+          Reduced-order model: buoyancy from the standard atmosphere, volume-based
+          drag, fin-volume stability, and a thin-wall envelope stress estimate. It is
+          predictive for trade-offs, not a substitute for CFD or a structural test.
+        </p>
+      </aside>
+    </div>
+  );
+}

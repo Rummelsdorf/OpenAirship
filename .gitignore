@@ -3,6 +3,7 @@ build/
 dist/
 *.pyc
 __pycache__
+node_modules/
 
 # 3D model outputs (generated locally)
 *.blend

@@ -1,0 +1,179 @@
+export type GasType = 'helium' | 'hydrogen';
+export type FrameType = 'nonrigid' | 'semirigid' | 'rigid';
+export type EnvelopeMaterialId =
+  | 'cotton'
+  | 'polyester-pvc'
+  | 'polyester-tpu'
+  | 'vectran-tpu'
+  | 'high-altitude';
+export type StructureMaterialId = 'aluminum' | 'cfrp' | 'titanium';
+export type HullFinish = 'rough' | 'standard' | 'smooth';
+export type EnergyType = 'battery' | 'fuel-cell';
+export type TabId = 'hangar' | 'tunnel' | 'missions' | 'compare' | 'help';
+
+export interface AirshipDesign {
+  name: string;
+  volume: number;
+  fineness: number;
+  gas: GasType;
+  frame: FrameType;
+  envelopeMaterial: EnvelopeMaterialId;
+  structureMaterial: StructureMaterialId;
+  ballonetFraction: number;
+  engineCount: number;
+  enginePower: number;
+  propEfficiency: number;
+  propDiameter: number;
+  finArea: number;
+  hullFinish: HullFinish;
+  payload: number;
+  cruiseAltitude: number;
+  cruiseSpeed: number;
+  energyType: EnergyType;
+  energyMass: number;
+  systemsMass: number;
+  safetySystems: boolean;
+}
+
+export interface EnvelopeMaterial {
+  id: EnvelopeMaterialId;
+  name: string;
+  arealDensity: number;
+  tensileStrength: number;
+  permeability: number;
+  costPerKg: number;
+  uvResistance: number;
+  maxVolume: number;
+  note: string;
+}
+
+export interface StructureMaterial {
+  id: StructureMaterialId;
+  name: string;
+  density: number;
+  yieldStrength: number;
+  costPerKg: number;
+  note: string;
+}
+
+export interface FrameConcept {
+  id: FrameType;
+  name: string;
+  frameFactor: number;
+  pressurePa: number;
+  maxVolume: number;
+  costFactor: number;
+  note: string;
+}
+
+export interface Mission {
+  id: string;
+  name: string;
+  description: string;
+  payload: number;
+  rangeKm: number;
+  altitude: number;
+  windSpeed: number;
+  crew: number;
+  budgetUsd: number;
+  difficulty: 'Intro' | 'Standard' | 'Hard';
+}
+
+export interface HistoricalAirship {
+  id: string;
+  name: string;
+  year: number;
+  country: string;
+  type: 'Rigid' | 'Semi-rigid' | 'Non-rigid';
+  volume: number;
+  length: number;
+  diameter: number;
+  gas: GasType;
+  payload: number;
+  speedKmh: number;
+  rangeKm: number;
+  powerKw: number;
+  source: string;
+  sourceUrl?: string;
+  note?: string;
+}
+
+export interface DesignMetrics {
+  length: number;
+  diameter: number;
+  envelopeArea: number;
+  gasVolumeSea: number;
+  gasMass: number;
+  netLiftSea: number;
+  netLiftCruise: number;
+  maxAltitude: number;
+
+  envelopeMass: number;
+  frameMass: number;
+  finMass: number;
+  propulsionMass: number;
+  systemsMass: number;
+  ballastMass: number;
+  payload: number;
+  totalMass: number;
+  liftMargin: number;
+  payloadFraction: number;
+
+  dragCoefficient: number;
+  refArea: number;
+  dragAtCruise: number;
+  requiredPower: number;
+  availablePower: number;
+  maxSpeed: number;
+  cruiseSpeed: number;
+
+  energyCapacityKWh: number;
+  enduranceHours: number;
+  rangeKm: number;
+
+  finIndex: number;
+  stabilityScore: number;
+  structuralMargin: number;
+  structuralScore: number;
+  safetyScore: number;
+  costUsd: number;
+  costScore: number;
+
+  warnings: string[];
+  passesLift: boolean;
+  passesStructure: boolean;
+  passesStability: boolean;
+  passesAltitude: boolean;
+  withinBudget: boolean;
+}
+
+export interface Scorecard {
+  payload: number;
+  range: number;
+  speed: number;
+  efficiency: number;
+  stability: number;
+  safety: number;
+  cost: number;
+  overall: number;
+  grade: string;
+}
+
+export interface MissionResult {
+  mission: Mission;
+  success: boolean;
+  stars: number;
+  score: number;
+  timeHours: number;
+  groundRangeKm: number;
+  payloadDelivered: number;
+  energyUsedKWh: number;
+  warnings: string[];
+  metrics: DesignMetrics;
+}
+
+export interface SavedDesign {
+  id: string;
+  savedAt: string;
+  design: AirshipDesign;
+}

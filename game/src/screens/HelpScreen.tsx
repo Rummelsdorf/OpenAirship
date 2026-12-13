@@ -1,0 +1,104 @@
+interface Props {
+  onRestart: () => void;
+}
+
+export function HelpScreen({ onRestart }: Props) {
+  return (
+    <div className="help-layout">
+      <section className="panel help-panel">
+        <div className="panel-title">
+          <span>Flight manual</span>
+          <span className="panel-kicker">Open Airship Lab</span>
+        </div>
+
+        <p className="panel-intro">
+          Design a lighter-than-air vehicle, check it in the wind tunnel, and fly it
+          through contracts. Everything runs locally in your browser and is saved in
+          this browser only.
+        </p>
+
+        <h3>The loop</h3>
+        <ol className="help-steps">
+          <li>
+            <strong>Hangar.</strong> Set the envelope, materials, fins, propulsion,
+            energy, and payload. The scorecard updates live.
+          </li>
+          <li>
+            <strong>Wind tunnel.</strong> Vary the test speed, watch the flow, and read
+            drag, shaft power, Reynolds number, and the expansion ceiling.
+          </li>
+          <li>
+            <strong>Missions.</strong> Pick a contract and run the simulation. Success
+            needs payload, range, altitude, structure, stability, and budget.
+          </li>
+          <li>
+            <strong>Compare.</strong> Put your design next to historical airships.
+          </li>
+        </ol>
+
+        <h3>Design levers</h3>
+        <table className="help-table">
+          <thead>
+            <tr>
+              <th>Group</th>
+              <th>What it changes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Envelope</td>
+              <td>Volume sets lift and size; fineness trades drag against structure and stability; gas and material change lift, mass, and safety.</td>
+            </tr>
+            <tr>
+              <td>Structure</td>
+              <td>Frame concept scales mass and cost; fin area sets stability and adds drag; hull finish changes drag.</td>
+            </tr>
+            <tr>
+              <td>Propulsion</td>
+              <td>Engine count and power set top speed; propeller efficiency and diameter trade thrust for mass and drag.</td>
+            </tr>
+            <tr>
+              <td>Energy and payload</td>
+              <td>Energy mass buys endurance; payload competes directly with fuel and structure for lift.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Scoring</h3>
+        <p>
+          Each axis is scored 0–100 and weighted into an overall grade from A to F:
+          payload 20%, range 20%, speed 15%, transport efficiency 15%, stability 10%,
+          safety 10%, and cost 10%. Missions add stars based on delivered payload,
+          achieved ground range, speed, safety, and budget.
+        </p>
+
+        <h3>Physics model</h3>
+        <p>
+          This is a reduced-order model, not CFD. It uses the ISA standard atmosphere
+          for density and pressure, buoyancy from displaced air minus gas mass,
+          prolate-spheroid geometry for length and wetted area, a volume-based drag
+          coefficient, fin-volume stability, and a thin-wall envelope stress estimate.
+          It is built for believable trade-offs and fast iteration.
+        </p>
+        <p className="help-caveat">
+          Known simplifications: no full 6-DOF flight dynamics, no gust or thermal
+          model, no detailed structural FEA, and no validated propulsive or aero
+          coefficients. Historical values are public approximations.
+        </p>
+
+        <h3>Controls</h3>
+        <p>
+          Drag to orbit the 3D view, scroll or pinch to zoom. Use the tabs at the top
+          to move between hangar, wind tunnel, missions, comparison, and this manual.
+          Saved designs stay in this browser&apos;s local storage.
+        </p>
+
+        <div className="button-row">
+          <button type="button" className="button primary" onClick={onRestart}>
+            Reset to default design
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,4 +1,4 @@
-# Rigid Airship Modelcards
+# Rigid Airship List
 
 This directory lists notable **rigid airships** (airships with a rigid framework/carrier frame) and stores known facts for each model under `./examples/<MODELNAME>/Modelcard`.
 
@@ -77,6 +77,50 @@ This directory lists notable **rigid airships** (airships with a rigid framework
 *Source:* Wikipedia "Dyer Airship Patent Drawing" file.
 
 ---
+
+## 8. LZ-4 (Zeppelin LZ 4)
+
+**Modelname:** LZ-4  
+**Type:** Rigid airship — German experimental airship, constructed under Ferdinand von Zeppelin; tethered to a ground anchor and not free-flying.  
+**First flight:** 20 June 1908. Construction started November 1907; design closely followed LZ 3 (1906) with increased diameter/length and 17 gasbags plus a central crew cabin.  
+**History:** First flight on 18 min revealed steering inadequacy; later flights on 23 and 29 June, and a spectacular 12-hour cross-country flight on 1 July over Switzerland to Zürich and back to Lake Constance (386 km, altitude 795 m). Reinflated with fresh hydrogen for a planned 24-hour endurance trial starting 13 July. The next morning the forward engine fan broke; it turned back. Trial flight began 4 August at 06:22 carrying 12 people and fuel for 31 hours. Destroyed when torn from its moorings by a wind gust while being maneuvered out of the hangar, caught fire after landing near Oppenheim (tethered).  
+*Source:* Wikipedia "LZ 4".
+
+
+---
+
+## 9. LZ-8 (Deutschland II/III)
+
+**Modelname:** LZ-8  
+**Type:** Rigid airship — Germany; destroyed in accident on May 16, 1911 when pulled away from hangar by wind, commanded by Hugo Eckene.
+
+*Source:* Airships.net "Anniversary of LZ-8 Accident: May 16, 2013".
+
+---
+
+## 10. LZ-1 (Zeppelin LZ 1)
+
+**Modelname:** Zeppelin LZ 1  
+**Type:** Rigid airship — first successful experimental rigid airship, built by Count Ferdinand von Zeppelin and the Gesellschaft zur Förderung der Luftschifffahrt; designed by Theodor Kober.  
+**First flight:** 2 July 1900 (from a floating shed on Lake Constance near Friedrichshafen).  
+**Construction:** Began 17 June 1898; completed 27 January 1900; first taken out of the shed evening of 2 July 1900.  
+**Powerplant:** Two Daimler NL-1 internal-combustion engines (10.6 kW / 14.2 hp each).  
+**Dimensions:** Length 128.02 m (420 ft), diameter 11.73 m (38 ft 6 in), volume 11,298 m³.  
+**Performance:** Max speed 27 km/h; useful lift 12,428 kg.  
+*Source:* Wikipedia "Zeppelin LZ 1".
+
+
+---
+
+## 11. Santos-Dumont No. 5 (airship)
+
+**Modelname:** Santos-Dumont No. 5  
+**Type:** Rigid airship — built by Alberto Santos-Dumont to attempt the Deutsch de la Meurthe prize; first flight 11 July 1901, won the prize on 19 October 1901 after a successful prize flight and a later prize attempt. Enlarged envelope from No. 4; powered by a 12 hp 4-cylinder inline engine driving a pusher propeller; lengthy flight the next day and prize attempt on 13th: outward flight in ten minutes but return hampered by headwind took half an hour, then engine failed at Saint-Cloud and the airship was blown into surrounding trees. Damaged beyond repair (only engine salvaged). Salvaged and displayed in London 1902.
+
+## 12. Santos-Dumont No. 3 (airship)
+
+**Modelname:** Santos-Dumont No. 3  
+**Type:** Rigid airship — shorter and of greater diameter than the preceding designs, intended to avoid loss of shape caused by insufficient internal pressure; first flight 13 November 1899; capacity 500 m³; bamboo keel suspended from envelope, no ballonet, inflated with coal gas rather than hydrogen.
 
 ## How to use
 For each model, create a folder `./examples/<MODELNAME>/` and place a `Modelcard.md` file inside with the known facts. Sources are cited inline above where available (Wikipedia, patent Google Patents, Britannica).

@@ -1,0 +1,391 @@
+import {
+  ENERGY_DENSITY_KWH_PER_KG,
+  ENVELOPE_MATERIALS,
+  FRAME_CONCEPTS,
+  GAS_DATA,
+  REFERENCE_BUDGET_USD,
+  STRUCTURE_MATERIALS,
+} from './data';
+import type {
+  AirshipDesign,
+  DesignMetrics,
+  Mission,
+  MissionResult,
+  Scorecard,
+} from './types';
+
+const G = 9.80665;
+const R_AIR = 287.05287;
+
+export function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+export function isaAtmosphere(altitudeM: number): {
+  density: number;
+  pressure: number;
+  temperature: number;
+} {
+  const h = Math.max(0, altitudeM);
+  let temperature: number;
+  let pressure: number;
+
+  if (h <= 11_000) {
+    temperature = 288.15 - 0.0065 * h;
+    pressure = 101_325 * Math.pow(temperature / 288.15, 5.25588);
+  } else if (h <= 20_000) {
+    temperature = 216.65;
+    pressure = 22_632.06 * Math.exp((-G * (h - 11_000)) / (R_AIR * temperature));
+  } else {
+    temperature = 216.65 + 0.001 * (h - 20_000);
+    pressure = 5_474.89 * Math.pow(temperature / 216.65, -34.1632);
+  }
+
+  return {
+    density: pressure / (R_AIR * temperature),
+    pressure,
+    temperature,
+  };
+}
+
+/** Prolate-spheroid approximation: V = (pi/6) L D^2, with L = fineness * D. */
+export function hullGeometry(volume: number, fineness: number): {
+  length: number;
+  diameter: number;
+  area: number;
+} {
+  const length = Math.cbrt((6 * volume * fineness * fineness) / Math.PI);
+  const diameter = length / fineness;
+  const a = length / 2;
+  const b = diameter / 2;
+  const eccentricity = Math.sqrt(Math.max(0, 1 - (b * b) / (a * a)));
+  const area =
+    eccentricity > 1e-6
+      ? 2 * Math.PI * b * b * (1 + (a / (b * eccentricity)) * Math.asin(eccentricity))
+      : 4 * Math.PI * b * b;
+
+  return { length, diameter, area };
+}
+
+function findMaxAltitude(volume: number, gasVolumeSea: number, densityRatio: number): number {
+  const gasMass = isaAtmosphere(0).density * densityRatio * gasVolumeSea;
+  let low = 0;
+  let high = 40_000;
+
+  for (let i = 0; i < 64; i += 1) {
+    const mid = (low + high) / 2;
+    const gasVolumeAtAltitude = gasMass / (isaAtmosphere(mid).density * densityRatio);
+    if (gasVolumeAtAltitude < volume) low = mid;
+    else high = mid;
+  }
+
+  return high;
+}
+
+export function evaluateDesign(design: AirshipDesign): DesignMetrics {
+  const gas = GAS_DATA[design.gas];
+  const envelopeMaterial = ENVELOPE_MATERIALS[design.envelopeMaterial];
+  const structureMaterial = STRUCTURE_MATERIALS[design.structureMaterial];
+  const frame = FRAME_CONCEPTS[design.frame];
+
+  const geometry = hullGeometry(design.volume, design.fineness);
+  const seaLevel = isaAtmosphere(0);
+  const cruiseAir = isaAtmosphere(design.cruiseAltitude);
+  const gasVolumeSea = design.volume * (1 - design.ballonetFraction);
+  const gasDensitySea = seaLevel.density * gas.densityRatio;
+  const gasDensityCruise = cruiseAir.density * gas.densityRatio;
+  const gasMass = gasDensitySea * gasVolumeSea;
+  const gasVolumeCruise = gasMass / gasDensityCruise;
+  const effectiveGasVolumeCruise = Math.min(design.volume, gasVolumeCruise);
+
+  const netLiftSea = (seaLevel.density - gasDensitySea) * gasVolumeSea;
+  const netLiftCruise = (cruiseAir.density - gasDensityCruise) * effectiveGasVolumeCruise;
+  const maxAltitude = findMaxAltitude(design.volume, gasVolumeSea, gas.densityRatio);
+
+  const envelopeMass = geometry.area * envelopeMaterial.arealDensity * 1.15;
+  const structureDensityRatio = structureMaterial.density / 2810;
+  const frameMass = envelopeMass * frame.frameFactor * structureDensityRatio;
+  const finMass = design.finArea * 4 * Math.sqrt(structureDensityRatio);
+  const engineMass = design.engineCount * design.enginePower * 2.2;
+  const propellerMass = design.engineCount * design.propDiameter ** 2 * 1.2;
+  const propulsionMass = engineMass + propellerMass;
+  const ballastMass = Math.max(0, netLiftSea * 0.02);
+
+  const totalMass =
+    envelopeMass +
+    frameMass +
+    finMass +
+    propulsionMass +
+    design.energyMass +
+    design.systemsMass +
+    ballastMass +
+    design.payload;
+
+  const liftMargin = totalMass > 0 ? netLiftCruise / totalMass : 0;
+  const payloadFraction = totalMass > 0 ? design.payload / totalMass : 0;
+
+  const refArea = Math.pow(design.volume, 2 / 3);
+  const finishPenalty =
+    design.hullFinish === 'rough' ? 0.01 : design.hullFinish === 'standard' ? 0.003 : 0;
+  const baseCd = 0.021 + 0.0035 * (design.fineness - 5) ** 2;
+  const finIndex = design.finArea / refArea;
+  const finPenalty = 0.018 * finIndex;
+  const gondolaPenalty = 0.0022;
+  const dragCoefficient = baseCd + finishPenalty + finPenalty + gondolaPenalty;
+
+  const availablePower = design.engineCount * design.enginePower * 0.95;
+  const maxSpeed =
+    availablePower > 0 && dragCoefficient > 0
+      ? Math.cbrt(
+          (availablePower * 1000 * design.propEfficiency) /
+            (0.5 * cruiseAir.density * dragCoefficient * refArea),
+        )
+      : 0;
+  const cruiseSpeed = Math.min(design.cruiseSpeed, maxSpeed * 0.95);
+  const dragAtCruise =
+    0.5 * cruiseAir.density * cruiseSpeed ** 2 * dragCoefficient * refArea;
+  const requiredPower =
+    design.propEfficiency > 0 ? (dragAtCruise * cruiseSpeed) / design.propEfficiency / 1000 : 0;
+
+  const energyCapacityKWh =
+    design.energyMass * ENERGY_DENSITY_KWH_PER_KG[design.energyType];
+  const usableEnergyKWh = energyCapacityKWh * 0.9;
+  const enduranceHours = requiredPower > 0 ? usableEnergyKWh / requiredPower : 0;
+  const rangeKm = cruiseSpeed * 3.6 * enduranceHours;
+
+  const finenessPenalty = Math.max(0, Math.abs(design.fineness - 5) - 1) * 10;
+  const stabilityScore = clamp(
+    clamp((finIndex - 0.03) / 0.12, 0, 1) * 100 - finenessPenalty,
+    0,
+    100,
+  );
+
+  const thickness = Math.max(0.00008, envelopeMaterial.arealDensity / 1400);
+  const hoopStressMPa = (frame.pressurePa * geometry.diameter) / (2 * thickness) / 1e6;
+  const dynamicPressure = 0.5 * cruiseAir.density * cruiseSpeed ** 2;
+  const bendingStressMPa =
+    (dynamicPressure * geometry.diameter * 0.08) / (2 * thickness) / 1e6;
+  const stressMPa = (hoopStressMPa + bendingStressMPa) * 1.5;
+  const structuralMargin = envelopeMaterial.tensileStrength / Math.max(stressMPa, 0.001) / 2;
+  const structuralScore = clamp(structuralMargin / 2.5, 0, 1) * 100;
+
+  let safetyScore = 100;
+  safetyScore -= gas.safetyPenalty;
+  if (!design.safetySystems) safetyScore -= 20;
+  if (structuralMargin < 1.2) safetyScore -= 20;
+  if (stabilityScore < 50) safetyScore -= 15;
+  if (design.ballonetFraction < 0.08) safetyScore -= 10;
+  if (design.engineCount < 2) safetyScore -= 10;
+  if (maxAltitude < design.cruiseAltitude + 300) safetyScore -= 15;
+  if (envelopeMaterial.uvResistance < 0.5) safetyScore -= 10;
+  safetyScore = clamp(safetyScore, 0, 100);
+
+  const envelopeCost =
+    geometry.area * envelopeMaterial.arealDensity * envelopeMaterial.costPerKg * 1.15;
+  const frameCost = frameMass * structureMaterial.costPerKg * frame.costFactor;
+  const finCost = finMass * structureMaterial.costPerKg;
+  const propulsionCost = design.engineCount * design.enginePower * 350;
+  const energyCost =
+    design.energyMass * (design.energyType === 'battery' ? 180 : 250);
+  const systemsCost = design.systemsMass * 200;
+  const gasCost = design.volume * gas.costPerM3;
+  const costUsd =
+    envelopeCost + frameCost + finCost + propulsionCost + energyCost + systemsCost + gasCost;
+  const costScore = clamp(1 - costUsd / (REFERENCE_BUDGET_USD * 1.25), 0, 1) * 100;
+
+  const warnings: string[] = [];
+  if (liftMargin < 1.2) warnings.push('Lift margin is below the 20% design target.');
+  if (maxAltitude < design.cruiseAltitude + 300) {
+    warnings.push('Cruise altitude leaves too little ballonet/venting margin.');
+  }
+  if (maxSpeed < design.cruiseSpeed * 0.9) {
+    warnings.push(
+      `Power-limited: estimated maximum speed is ${maxSpeed.toFixed(1)} m/s.`,
+    );
+  }
+  if (structuralMargin < 1.1) warnings.push('Envelope structural margin is below 1.1.');
+  if (stabilityScore < 45) warnings.push('Stability is below the safe threshold.');
+  if (costUsd > REFERENCE_BUDGET_USD) warnings.push('Design exceeds the reference budget.');
+  if (design.volume > envelopeMaterial.maxVolume) {
+    warnings.push('Volume exceeds the practical limit of the selected envelope material.');
+  }
+  if (design.volume > frame.maxVolume) {
+    warnings.push('Volume exceeds the practical limit of the selected frame concept.');
+  }
+  if (design.ballonetFraction < 0.08) warnings.push('Ballonet volume is too small.');
+  if (design.fineness < 4 || design.fineness > 6) {
+    warnings.push('Fineness ratio is outside the efficient 4–6 range.');
+  }
+  if (design.energyMass / Math.max(totalMass, 1) > 0.4) {
+    warnings.push('Energy storage dominates the mass budget.');
+  }
+  if (design.gas === 'hydrogen') warnings.push('Hydrogen requires a rigorous safety case.');
+  if (design.propEfficiency < 0.6) warnings.push('Propeller efficiency is low.');
+
+  return {
+    length: geometry.length,
+    diameter: geometry.diameter,
+    envelopeArea: geometry.area,
+    gasVolumeSea,
+    gasMass,
+    netLiftSea,
+    netLiftCruise,
+    maxAltitude,
+    envelopeMass,
+    frameMass,
+    finMass,
+    propulsionMass,
+    systemsMass: design.systemsMass,
+    ballastMass,
+    payload: design.payload,
+    totalMass,
+    liftMargin,
+    payloadFraction,
+    dragCoefficient,
+    refArea,
+    dragAtCruise,
+    requiredPower,
+    availablePower,
+    maxSpeed,
+    cruiseSpeed,
+    energyCapacityKWh,
+    enduranceHours,
+    rangeKm,
+    finIndex,
+    stabilityScore,
+    structuralMargin,
+    structuralScore,
+    safetyScore,
+    costUsd,
+    costScore,
+    warnings,
+    passesLift: liftMargin >= 1.2,
+    passesStructure: structuralMargin >= 1.1,
+    passesStability: stabilityScore >= 45,
+    passesAltitude: maxAltitude >= design.cruiseAltitude + 300,
+    withinBudget: costUsd <= REFERENCE_BUDGET_USD,
+  };
+}
+
+function gradeFor(overall: number): string {
+  if (overall >= 90) return 'A';
+  if (overall >= 80) return 'B';
+  if (overall >= 70) return 'C';
+  if (overall >= 60) return 'D';
+  return 'F';
+}
+
+export function scoreDesign(design: AirshipDesign, metrics: DesignMetrics): Scorecard {
+  const payload = clamp(design.payload / Math.max(metrics.netLiftCruise * 0.15, 1), 0, 1) * 100;
+  const range = clamp(metrics.rangeKm / 4000, 0, 1) * 100;
+  const speed = clamp(metrics.cruiseSpeed / 40, 0, 1) * 100;
+  const efficiency =
+    clamp((design.payload * metrics.rangeKm) / 20_000_000, 0, 1) * 100;
+  const stability = metrics.stabilityScore;
+  const safety = metrics.safetyScore;
+  const cost = metrics.costScore;
+  const overall =
+    0.2 * payload +
+    0.2 * range +
+    0.15 * speed +
+    0.15 * efficiency +
+    0.1 * stability +
+    0.1 * safety +
+    0.1 * cost;
+
+  return {
+    payload,
+    range,
+    speed,
+    efficiency,
+    stability,
+    safety,
+    cost,
+    overall,
+    grade: gradeFor(overall),
+  };
+}
+
+export function simulateMission(
+  design: AirshipDesign,
+  mission: Mission,
+): MissionResult {
+  const flightDesign: AirshipDesign = { ...design, cruiseAltitude: mission.altitude };
+  const metrics = evaluateDesign(flightDesign);
+  const warnings = [...metrics.warnings];
+  let success = true;
+
+  if (design.payload < mission.payload) {
+    success = false;
+    warnings.push(
+      `Payload ${design.payload.toLocaleString()} kg is below the ${mission.payload.toLocaleString()} kg requirement.`,
+    );
+  }
+
+  if (!metrics.passesAltitude) {
+    success = false;
+    warnings.push('The design cannot reach the mission altitude with adequate margin.');
+  }
+
+  if (!metrics.passesStability) {
+    success = false;
+    warnings.push('Stability is below the mission minimum.');
+  }
+
+  if (!metrics.passesStructure) {
+    success = false;
+    warnings.push('Structural margin is below the mission minimum.');
+  }
+
+  if (metrics.costUsd > mission.budgetUsd) {
+    success = false;
+    warnings.push('The design exceeds the mission budget.');
+  }
+
+  const groundSpeed = Math.max(0, metrics.cruiseSpeed - mission.windSpeed);
+  const groundRangeKm = groundSpeed * 3.6 * metrics.enduranceHours;
+  if (groundSpeed <= 0.5) {
+    success = false;
+    warnings.push('Headwind is too strong for the design to make progress.');
+  } else if (groundRangeKm < mission.rangeKm) {
+    success = false;
+    warnings.push(
+      `Ground range ${groundRangeKm.toFixed(0)} km is below the ${mission.rangeKm.toLocaleString()} km requirement.`,
+    );
+  }
+
+  const timeHours =
+    groundSpeed > 0.5 ? mission.rangeKm / (groundSpeed * 3.6) : Number.POSITIVE_INFINITY;
+  const energyUsedKWh = Number.isFinite(timeHours) ? metrics.requiredPower * timeHours : 0;
+  if (energyUsedKWh > metrics.energyCapacityKWh * 0.9) {
+    success = false;
+    warnings.push('Usable energy is insufficient for the mission.');
+  }
+
+  const payloadScore = clamp(design.payload / mission.payload, 0, 1) * 100;
+  const rangeScore = clamp(groundRangeKm / mission.rangeKm, 0, 1) * 100;
+  const speedScore = clamp(groundSpeed / 30, 0, 1) * 100;
+  const safetyScore = metrics.safetyScore;
+  const costScore = clamp(1 - metrics.costUsd / mission.budgetUsd, 0, 1) * 100;
+  const score = success
+    ? 0.3 * payloadScore +
+      0.3 * rangeScore +
+      0.15 * speedScore +
+      0.15 * safetyScore +
+      0.1 * costScore
+    : 0;
+  const stars = !success ? 0 : score >= 90 ? 5 : score >= 75 ? 4 : score >= 60 ? 3 : score >= 45 ? 2 : 1;
+
+  return {
+    mission,
+    success,
+    stars,
+    score,
+    timeHours,
+    groundRangeKm,
+    payloadDelivered: success ? Math.min(design.payload, mission.payload) : 0,
+    energyUsedKWh,
+    warnings,
+    metrics,
+  };
+}

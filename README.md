@@ -1,10 +1,37 @@
-# Open Airship — Concept Project
+# Open Airship — Engineering Notes and Design Game
 
-A concept-stage study for a new atmospheric airship (dirigible), from first
-principles through a plan for first commercial flight.
+This repository contains the original concept-stage study for a new atmospheric
+airship (dirigible) and **Open Airship Lab**, a browser-based design game built on
+the same engineering notes. The documents below cover first principles through a
+plan for first commercial flight; the game turns those notes into a playable
+design, test, and rating sandbox.
 
-**Status:** Planning / concept phase. No vehicle has been built. The documents
-below are engineering notes and a project checklist, not a certified design.
+**Status:** Planning / concept phase. No vehicle has been built. The engineering
+documents are notes and a project checklist, not a certified design. The game is a
+reduced-order simulation, not CFD or a certification tool.
+
+---
+
+## Playable design game: Open Airship Lab
+
+[`game/`](game/) is a browser-based airship design sandbox built on the same
+engineering notes. Design an envelope, choose materials and propulsion, test the
+result in a wind tunnel with reduced-order physics, fly contracts, and compare
+your design with historical airships. It runs locally with no backend; saves use
+the browser's local storage.
+
+```bash
+cd game
+npm install
+npm run dev      # local dev server
+npm test         # physics and scoring tests
+npm run build    # production build in game/dist
+```
+
+The game is a reduced-order model, not CFD or a structural certification tool.
+Historical specifications are rounded public figures with sources listed in the
+Compare screen and in [`game/src/data.ts`](game/src/data.ts). See
+[`game/README.md`](game/README.md) for controls, scoring, and model limits.
 
 ---
 
@@ -62,7 +89,8 @@ Other baseline assumptions:
   airship; it implies roughly a 65:1 volume expansion from sea level or a
   venting/superpressure strategy.
 - No regulatory approval, flight test, or supplier quote has been obtained yet.
-- The directory is not currently a Git repository, so no commit history exists.
+- The repository is under Git; the game and the engineering notes are versioned
+  together.
 
 ---
 
@@ -77,4 +105,4 @@ Other baseline assumptions:
 
 ---
 
-*Last revised: 2026-12-08 — added the LZ 127 Blender example.*
+*Last revised: 2026-12-09 — added the Open Airship Lab browser game.*

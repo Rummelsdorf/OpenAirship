@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import { DEFAULT_DESIGN } from '../src/data';
+import { hullGeometry } from '../src/physics';
+import { buildAirship } from '../src/three/airshipModel';
+
+describe('procedural airship model', () => {
+  it('builds a hull with the expected overall dimensions', () => {
+    const group = buildAirship(DEFAULT_DESIGN);
+    const box = new THREE.Box3().setFromObject(group);
+    const size = box.getSize(new THREE.Vector3());
+    const { length, diameter } = hullGeometry(DEFAULT_DESIGN.volume, DEFAULT_DESIGN.fineness);
+
+    expect(size.x).toBeGreaterThan(length * 0.95);
+    expect(size.x).toBeLessThan(length * 1.05);
+    expect(size.y).toBeGreaterThan(diameter * 0.8);
+    expect(size.z).toBeGreaterThan(diameter * 0.8);
+  });
+
+  it('creates one propeller per engine and keeps the model centred', () => {
+    const group = buildAirship(DEFAULT_DESIGN);
+    const propellers = group.userData.propellers as THREE.Object3D[];
+    const dimensions = group.userData.dimensions as {
+      length: number;
+      diameter: number;
+    };
+
+    expect(propellers).toHaveLength(DEFAULT_DESIGN.engineCount);
+    expect(dimensions.length).toBeGreaterThan(0);
+    expect(dimensions.diameter).toBeGreaterThan(0);
+
+    const box = new THREE.Box3().setFromObject(group);
+    const center = box.getCenter(new THREE.Vector3());
+    expect(Math.abs(center.x)).toBeLessThan(1);
+  });
+});

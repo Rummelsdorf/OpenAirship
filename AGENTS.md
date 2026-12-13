@@ -22,6 +22,7 @@ are expected to follow these guidelines.
 - Commit messages should be clear, descriptive, and follow the project's conventions.
 - Never attribute AI-generated work to a human contributor without explicit authorization.
 - Never rewrite, amend, or remove another contributor's commits without authorization.
+- Commit every modification you do.
 
 Suggested commit format:
 
