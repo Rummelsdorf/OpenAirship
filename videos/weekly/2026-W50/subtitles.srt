@@ -1,0 +1,168 @@
+1
+00:00:00,000 --> 00:00:02,967
+OpenAirship Weekly, week 50.
+
+2
+00:00:02,967 --> 00:00:10,066
+An A I generated research summary, 28 November to 13 December 2026.
+
+3
+00:00:10,066 --> 00:00:15,363
+Run date 13 December 2026, by Muse Ember 1.1 Free.
+
+4
+00:00:15,363 --> 00:00:15,851
+Agenda.
+
+5
+00:00:15,851 --> 00:00:28,670
+Eight external research items, then this repository this week, a deep dive on the slipstream rudder numbers, risks and next week, this week in airship history, and sources and caveats.
+
+6
+00:00:28,670 --> 00:00:40,281
+On the 7th of December 2026, Pathfinder 1 left Moffett Federal Airfield and flew east across the Carquinez Strait to Castle Airport in Merced County, California.
+
+7
+00:00:40,281 --> 00:00:44,896
+It was the farthest the airship had travelled over land to date.
+
+8
+00:00:44,896 --> 00:00:56,723
+In drier air, the crew practised managing humidity effects: denser air increases static lift, and also increases hull and fin aerodynamic force at a given airspeed.
+
+9
+00:00:56,723 --> 00:01:07,998
+An all-moving rudder partly immersed in the propeller slipstream is predicted to give yaw moment augmentation ratios greater than one, peaking at twenty point five five.
+
+10
+00:01:07,998 --> 00:01:13,269
+Net longitudinal propulsive force is predicted to fall by up to eleven percent.
+
+11
+00:01:13,269 --> 00:01:27,546
+Matched scale indoor flight tests against a bow propeller baseline showed yaw manoeuvrability at near zero airspeed, and a thirteen point seven percent reduction in mean peak horizontal acceleration during startup.
+
+12
+00:01:27,546 --> 00:01:31,082
+Closed loop performance still remains to be assessed.
+
+13
+00:01:31,082 --> 00:01:41,204
+A journal paper dated the 28th of November 2026 reports implementing a fuzzy logic controller for an uncrewed airship carrying a slung payload.
+
+14
+00:01:41,204 --> 00:01:48,000
+Title and metadata only were fetched this run, so details beyond the title are not claimed here.
+
+15
+00:01:48,000 --> 00:01:59,926
+An open access journal paper dated the 10th of December 2026 proposes an adaptive interval, hierarchical reinforcement learning, path planning method for a stratospheric airship.
+
+16
+00:01:59,926 --> 00:02:05,822
+This is scope B material: a stratospheric vehicle, not the conventional scope A airship.
+
+17
+00:02:05,822 --> 00:02:16,780
+A preprint dated the 2nd of December 2026 proposes unified, constraint embedded dynamic inversion for multi envelope trajectory tracking of unmanned airships.
+
+18
+00:02:16,780 --> 00:02:26,420
+Its figures compare three dimensional trajectories under the proposed controller against baselines, nominally and in a transient gust test.
+
+19
+00:02:26,420 --> 00:02:35,536
+A December 2026 journal paper describes STRATOS, a software tool for rapid airship transformation and optimised shaping.
+
+20
+00:02:35,536 --> 00:02:43,361
+Crossref metadata only was available this run, with no abstract, so no performance numbers are claimed.
+
+21
+00:02:43,361 --> 00:02:52,292
+A December 2026 paper in Aerospace Science and Technology studies airship dynamics during a tethered docking manoeuvre.
+
+22
+00:02:52,292 --> 00:02:57,771
+Metadata only this run, so details beyond the title are not claimed here.
+
+23
+00:02:57,771 --> 00:03:13,522
+A December 2026 Chinese Journal of Aeronautics paper addresses multi time scale joint estimation of battery state of charge and state of health for stratospheric airship energy storage, based on the D A E K F method.
+
+24
+00:03:13,522 --> 00:03:15,199
+Metadata only this run.
+
+25
+00:03:15,199 --> 00:03:19,431
+This repository this week, from committed git history only.
+
+26
+00:03:19,431 --> 00:03:23,305
+The repository was initialised on the 8th of December.
+
+27
+00:03:23,305 --> 00:03:31,053
+On the 13th of December, the weekly video generation prompt and the cropped P D F still rule were committed.
+
+28
+00:03:31,053 --> 00:03:39,016
+Research and video working tree files from this run are uncommitted, and are not counted as committed progress.
+
+29
+00:03:39,016 --> 00:03:44,095
+Deep dive: the slipstream rudder numbers, recreated from the abstract.
+
+30
+00:03:44,095 --> 00:03:48,594
+Yaw moment peaks at twenty point five five times the baseline.
+
+31
+00:03:48,594 --> 00:03:53,020
+Predicted net propulsive force falls by up to eleven percent.
+
+32
+00:03:53,020 --> 00:03:58,317
+Startup peak acceleration falls by thirteen point seven percent in tests.
+
+33
+00:03:58,317 --> 00:04:03,252
+Each bar uses its own scale, so lengths are not directly comparable.
+
+34
+00:04:03,252 --> 00:04:12,902
+The authors state closed loop performance remains to be assessed, so treat this as open loop evidence, not a flight ready controller.
+
+35
+00:04:12,902 --> 00:04:34,426
+Risks tracked in the checklist include envelope failure, insufficient buoyancy margin, propulsion failure, regulatory delay, material cost overruns, weather variability, helium supply and cost, hangar infrastructure, envelope ageing, certification uncertainty, thermal and altitude control, and ground handling accidents.
+
+36
+00:04:34,426 --> 00:04:41,534
+Next week, watch the slipstream rudder closed loop question, and progress towards phase four to six tasks.
+
+37
+00:04:41,534 --> 00:04:45,624
+This week in airship history, the 13th of December 1872.
+
+38
+00:04:45,624 --> 00:04:54,971
+Paul Haenlein tested the first airship powered by an internal combustion engine at Brunn, reaching nineteen kilometres per hour.
+
+39
+00:04:54,971 --> 00:04:59,207
+The engine ran on coal gas taken from the envelope itself.
+
+40
+00:04:59,207 --> 00:05:11,841
+Why it matters today: burning lift gas trades buoyancy for propulsion, a safety and mass budget lesson that still shapes our helium baseline and propulsion integration work.
+
+41
+00:05:11,841 --> 00:05:17,409
+Sources in short form are on screen, with full links in the episode notes.
+
+42
+00:05:17,409 --> 00:05:26,588
+Caveats: concept phase, nothing certified, scope A versus B undecided, and materials are estimates, not design allowables.
+

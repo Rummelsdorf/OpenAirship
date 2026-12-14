@@ -1,0 +1,172 @@
+[
+  {
+    "id": "s1",
+    "title": "Title - OpenAirship Weekly - 2026-W50",
+    "narration": "OpenAirship Weekly, week 50. An A I generated research summary, 28 November to 13 December 2026. Run date 13 December 2026, by Muse Ember 1.1 Free.",
+    "visual": "generated title slide frames/s01.png",
+    "source_ids": [],
+    "wav": [
+      "audio/s01.wav"
+    ]
+  },
+  {
+    "id": "s2",
+    "title": "Agenda - external items + repo + deep dive + history",
+    "narration": "Agenda. Eight external research items, then this repository this week, a deep dive on the slipstream rudder numbers, risks and next week, this week in airship history, and sources and caveats.",
+    "visual": "generated agenda slide frames/s02.png",
+    "source_ids": [],
+    "wav": [
+      "audio/s02.wav"
+    ]
+  },
+  {
+    "id": "s3",
+    "title": "External 1 - Pathfinder 1 Castle Airport flight (2026-12-07)",
+    "narration": "On the 7th of December 2026, Pathfinder 1 left Moffett Federal Airfield and flew east across the Carquinez Strait to Castle Airport in Merced County, California. It was the farthest the airship had travelled over land to date. In drier air, the crew practised managing humidity effects: denser air increases static lift, and also increases hull and fin aerodynamic force at a given airspeed.",
+    "visual": "generated slide frames/s03.png + route schematic (recreated); asset 2026-W50-001 link-only - not embedded",
+    "source_ids": [
+      "url:ltaresearch.com/updates/pathfinder-1-flies-inland-to-castle-airport"
+    ],
+    "wav": [
+      "audio/s03.wav"
+    ]
+  },
+  {
+    "id": "s4",
+    "title": "External 2 - Slipstream rudder (Aeronautical Journal, 2026-11-30)",
+    "narration": "An all-moving rudder partly immersed in the propeller slipstream is predicted to give yaw moment augmentation ratios greater than one, peaking at twenty point five five. Net longitudinal propulsive force is predicted to fall by up to eleven percent. Matched scale indoor flight tests against a bow propeller baseline showed yaw manoeuvrability at near zero airspeed, and a thirteen point seven percent reduction in mean peak horizontal acceleration during startup. Closed loop performance still remains to be assessed.",
+    "visual": "generated slide frames/s04.png (text; no asset embedded)",
+    "source_ids": [
+      "doi:10.1017/aer.2026.10276"
+    ],
+    "wav": [
+      "audio/s04.wav"
+    ]
+  },
+  {
+    "id": "s5",
+    "title": "External 3 - Fuzzy Logic Controller, slung payload (DSA, 2026-11-28)",
+    "narration": "A journal paper dated the 28th of November 2026 reports implementing a fuzzy logic controller for an uncrewed airship carrying a slung payload. Title and metadata only were fetched this run, so details beyond the title are not claimed here.",
+    "visual": "generated slide frames/s05.png",
+    "source_ids": [
+      "doi:10.1139/dsa-2026-0037"
+    ],
+    "wav": [
+      "audio/s05.wav"
+    ]
+  },
+  {
+    "id": "s6",
+    "title": "External 4 - RL path-planning, stratospheric (Drones, 2026-12-10)",
+    "narration": "An open access journal paper dated the 10th of December 2026 proposes an adaptive interval, hierarchical reinforcement learning, path planning method for a stratospheric airship. This is scope B material: a stratospheric vehicle, not the conventional scope A airship.",
+    "visual": "generated slide frames/s06.png",
+    "source_ids": [
+      "doi:10.3390/drones10120920"
+    ],
+    "wav": [
+      "audio/s06.wav"
+    ]
+  },
+  {
+    "id": "s7",
+    "title": "External 5 - Trajectory tracking, CBDI (arXiv, 2026-12-02)",
+    "narration": "A preprint dated the 2nd of December 2026 proposes unified, constraint embedded dynamic inversion for multi envelope trajectory tracking of unmanned airships. Its figures compare three dimensional trajectories under the proposed controller against baselines, nominally and in a transient gust test.",
+    "visual": "generated slide frames/s07.png + trajectory schematic (recreated); assets 2026-W50-002..004 link-only - not embedded",
+    "source_ids": [
+      "arxiv:2612.04255"
+    ],
+    "wav": [
+      "audio/s07.wav"
+    ]
+  },
+  {
+    "id": "s8",
+    "title": "External 6 - STRATOS tool (SoftwareX, 2026-12)",
+    "narration": "A December 2026 journal paper describes STRATOS, a software tool for rapid airship transformation and optimised shaping. Crossref metadata only was available this run, with no abstract, so no performance numbers are claimed.",
+    "visual": "generated slide frames/s08.png",
+    "source_ids": [
+      "doi:10.1016/j.softx.2026.103036"
+    ],
+    "wav": [
+      "audio/s08.wav"
+    ]
+  },
+  {
+    "id": "s9",
+    "title": "External 7 - Tethered docking dynamics (AST, 2026-12)",
+    "narration": "A December 2026 paper in Aerospace Science and Technology studies airship dynamics during a tethered docking manoeuvre. Metadata only this run, so details beyond the title are not claimed here.",
+    "visual": "generated slide frames/s09.png",
+    "source_ids": [
+      "doi:10.1016/j.ast.2026.113305"
+    ],
+    "wav": [
+      "audio/s09.wav"
+    ]
+  },
+  {
+    "id": "s10",
+    "title": "External 8 - Battery SOC/SOH, DAEKF (CJA, 2026-12)",
+    "narration": "A December 2026 Chinese Journal of Aeronautics paper addresses multi time scale joint estimation of battery state of charge and state of health for stratospheric airship energy storage, based on the D A E K F method. Metadata only this run.",
+    "visual": "generated slide frames/s10.png",
+    "source_ids": [
+      "doi:10.1016/j.cja.2026.104173"
+    ],
+    "wav": [
+      "audio/s10.wav"
+    ]
+  },
+  {
+    "id": "s11",
+    "title": "This repository this week (committed git history only)",
+    "narration": "This repository this week, from committed git history only. The repository was initialised on the 8th of December. On the 13th of December, the weekly video generation prompt and the cropped P D F still rule were committed. Research and video working tree files from this run are uncommitted, and are not counted as committed progress.",
+    "visual": "generated slide frames/s11.png (git history facts)",
+    "source_ids": [],
+    "wav": [
+      "audio/s11.wav"
+    ]
+  },
+  {
+    "id": "s12",
+    "title": "Deep dive - slipstream rudder numbers (recreated chart)",
+    "narration": "Deep dive: the slipstream rudder numbers, recreated from the abstract. Yaw moment peaks at twenty point five five times the baseline. Predicted net propulsive force falls by up to eleven percent. Startup peak acceleration falls by thirteen point seven percent in tests. Each bar uses its own scale, so lengths are not directly comparable. The authors state closed loop performance remains to be assessed, so treat this as open loop evidence, not a flight ready controller.",
+    "visual": "generated slide frames/s12.png with recreated bar chart from abstract values",
+    "source_ids": [
+      "doi:10.1017/aer.2026.10276"
+    ],
+    "wav": [
+      "audio/s12.wav"
+    ]
+  },
+  {
+    "id": "s13",
+    "title": "Risks and next week",
+    "narration": "Risks tracked in the checklist include envelope failure, insufficient buoyancy margin, propulsion failure, regulatory delay, material cost overruns, weather variability, helium supply and cost, hangar infrastructure, envelope ageing, certification uncertainty, thermal and altitude control, and ground handling accidents. Next week, watch the slipstream rudder closed loop question, and progress towards phase four to six tasks.",
+    "visual": "generated slide frames/s13.png",
+    "source_ids": [],
+    "wav": [
+      "audio/s13.wav"
+    ]
+  },
+  {
+    "id": "s14",
+    "title": "History - Haenlein IC-engine test, 13 Dec 1872",
+    "narration": "This week in airship history, the 13th of December 1872. Paul Haenlein tested the first airship powered by an internal combustion engine at Brunn, reaching nineteen kilometres per hour. The engine ran on coal gas taken from the envelope itself. Why it matters today: burning lift gas trades buoyancy for propulsion, a safety and mass budget lesson that still shapes our helium baseline and propulsion integration work.",
+    "visual": "archival-card slide frames/s14.png (no image embedded; rights/citation in footer)",
+    "source_ids": [
+      "history:haenlein-1872-12-13"
+    ],
+    "wav": [
+      "audio/s14.wav"
+    ]
+  },
+  {
+    "id": "s15",
+    "title": "Sources and caveats",
+    "narration": "Sources in short form are on screen, with full links in the episode notes. Caveats: concept phase, nothing certified, scope A versus B undecided, and materials are estimates, not design allowables.",
+    "visual": "generated slide frames/s15.png (short source list)",
+    "source_ids": [],
+    "wav": [
+      "audio/s15.wav"
+    ]
+  }
+]
