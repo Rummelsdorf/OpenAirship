@@ -32,15 +32,15 @@ A preprint dated the 2nd of December 2026 proposes unified, constraint embedded 
 
 ## s8 - External 6 - STRATOS tool (SoftwareX, 2026-12)
 
-A December 2026 journal paper describes STRATOS, a software tool for rapid airship transformation and optimised shaping. Crossref metadata only was available this run, with no abstract, so no performance numbers are claimed.
+A December 2026 journal paper describes STRATOS, a software tool for rapid airship transformation and optimised shaping. The paper's own architecture diagram and interface screenshots are shown on screen, under a C C B Y licence. No performance numbers are claimed here.
 
 ## s9 - External 7 - Tethered docking dynamics (AST, 2026-12)
 
-A December 2026 paper in Aerospace Science and Technology studies airship dynamics during a tethered docking manoeuvre. Metadata only this run, so details beyond the title are not claimed here.
+A December 2026 paper in Aerospace Science and Technology studies airship dynamics during a tethered docking manoeuvre. Its reference frame diagram is shown on screen, under a C C B Y licence.
 
 ## s10 - External 8 - Battery SOC/SOH, DAEKF (CJA, 2026-12)
 
-A December 2026 Chinese Journal of Aeronautics paper addresses multi time scale joint estimation of battery state of charge and state of health for stratospheric airship energy storage, based on the D A E K F method. Metadata only this run.
+A December 2026 Chinese Journal of Aeronautics paper addresses multi time scale joint estimation of battery state of charge and state of health for stratospheric airships, based on the D A E K F method. The system schematic and cell voltage results from the paper are shown on screen.
 
 ## s11 - This repository this week (committed git history only)
 

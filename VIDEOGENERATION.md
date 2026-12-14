@@ -60,8 +60,30 @@ terminology, and caveats:
   publication date, URL, date accessed, one-line `why_it_matters`, and —
   if a PDF still is used — page/figure/table numbers and access basis.
 - Summarise sources in your own words (2–5 sentences per item on screen).
-- Using downloaded photos/videos is prefered. Always display source/URL when
-  working with photos or video.
+- **Media-first (mandatory; owner direction 2026-12-14/15 after the text-only
+  2026-W50 episode):** every external/history item must show real media of
+  that news item that you actually downloaded and opened this run — not a
+  text-only slide. Minimum: **1 real image per external item** (operator/
+  press photo, paper figure, or productshot with credit); target **2**
+  (hero + evidence figure, or a two-image slideshow across the scene).
+  Where a relevant video of the vehicle/subject is obtainable this run,
+  embed a muted, trimmed segment (6–15 s, looped/padded to the scene
+  length, original audio dropped) as a video panel or B-roll.
+  Always display credit + source/URL on screen for every photo/video.
+  A text-only external slide is allowed **only** when media genuinely
+  could not be obtained/accessed this run; the slide itself must then say
+  why (e.g. "publisher full text unavailable — schematic recreated") and
+  the episode `README.md` must list the item as media-missing. Never emit
+  a silent text-only episode because harvesting was skipped.
+  *Local embed vs publication:* embedding locally downloaded media in the
+  local (unpublished) episode MP4 with on-screen credit is the default
+  under the owner's download-all policy (`research/README.md`). This does
+  **not** clear committing or publishing the media: binaries stay in
+  gitignored `research/assets-local/<week>/` (or episode `media/`, also
+  uncommitted), and commit/publication still needs the licence check /
+  human approval per the rights table — especially `link-only` press
+  photos/video and CC BY-NC-ND figures (show those unmodified, local
+  non-commercial use only).
 - Sources available as PDF (scientific papers) must be displayed by title
   page. Important figures and tables must be presented.
 - Distinguish three kinds of content on screen, with different labels:
@@ -88,6 +110,33 @@ terminology, and caveats:
   genuine novelty within `DATE_RANGE`, verifiability, and a concrete
   "so what" for a checklist phase (T1–T6) or TODO item. Drop items you
   cannot verify.
+- **Harvest media for every selected item before scripting** (media-first
+  rule above), even if `research/assets.jsonl` has none/short coverage for
+  the week — go back to the source this run: operator news page gallery/
+  video, arXiv HTML figures, open-access publisher figures, or the
+  publisher CDN. Patterns verified on this workstation (2026-12-15):
+  Elsevier OA figures at
+  `https://ars.els-cdn.com/content/image/1-s2.0-<PII>-gr<N>_lrg.jpg`
+  (licence from the Crossref record — these papers proved CC BY /
+  CC BY-NC-ND, not paywalled, even when the ScienceDirect PDF itself
+  bot-walls); MDPI figures at
+  `https://mdpi-res.com/d_attachment/<journal>/…/html/images/<file>-g<NNN>.png`
+  (CC BY — confirm in the PDF/Crossref); arXiv HTML figure PNGs.
+  Record new harvests as appended `research/assets.jsonl` lines and run
+  `research/tools/fetch_assets.py --week <WEEK>`. Open/inspect every image
+  (dimensions, legibility at panel size) before placing it; never invent
+  a paper caption you did not read — if only the image was accessible,
+  caption it descriptively from what is labelled in the image and say so
+  in `sources.json`.
+- **Video:** prefer the operator's/manufacturer's own channel/page video
+  of the vehicle/event. If the only obtainable video is of the same
+  vehicle on a different date, it may be used as B-roll **only** with an
+  on-screen label giving its true date (never present it as footage of
+  the reported event). `yt-dlp` is installed but the system build
+  (2024.04.09) failed on current YouTube formats (SABR); a current
+  release binary run from a temp dir worked on 2026-12-15. Verify with
+  `yt-dlp --version`, record the version actually used, and do not
+  `sudo`/`pip install` replacements without human approval.
 
 **History — "This week in airship history" (every episode):**
 
@@ -127,7 +176,7 @@ terminology, and caveats:
 |---|---|---|---|
 | 1 | Title | ~10 s | "OpenAirship Weekly — {{WEEK}}", date range, "AI-generated research summary" disclosure |
 | 2 | Agenda | ~15 s | 3 external items + internal progress + deep dive + this week in airship history |
-| 3–5 | External items ×7 | <60 s each | What happened · why it matters for OpenAirship · source + date footer |
+| 3–5 | External items ×7 | <60 s each | Real photo/figure/video panel with on-screen credit + source URL · what happened · why it matters for OpenAirship · source + date footer (text-only only with the on-screen reason required by the media-first rule) |
 | 6 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes |
 | 7 | Deep dive | ~50 s | One topic visualised (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
 | 8 | Risks & next week | ~25 s | Open questions from `checklist.md` §9 touched this week; what to watch |
@@ -170,11 +219,15 @@ if time is short, shorten other segments first; never drop it.
   not CFD".
 - **Harvested research assets (`research/assets.jsonl`):** before scripting,
   load this week's assets and map each selected item to an `asset_id` in
-  `scenes.json` (`visual` may reference an asset file, a recreated chart, or
-  a generated slide). Honour `rights_status`/`license` per asset (see
-  Factual rules): `cleared-to-commit` = use + credit; PDF-still exception =
-  use cropped still with `access_basis`/page/figure in `sources.json`;
-  `link-only`/`local-only` = link/recreate only. Copy the asset `caption`
+  `scenes.json` (`visual` may reference a downloaded asset file placed in
+  the media panel, a video panel, a slideshow, a recreated chart, or a
+  generated slide; record the placed files + on-screen credit in
+  `media_files`/`media_credit`). Honour `rights_status`/`license` per asset
+  (see Factual rules + media-first rule): `cleared-to-commit` = use +
+  credit; PDF-still exception = use cropped still with
+  `access_basis`/page/figure in `sources.json`; `link-only`/`local-only` =
+  embed in the **local** episode MP4 with on-screen credit only (never
+  commit/publish), or link/recreate for any published version. Copy the asset `caption`
   and `credit` into the episode `sources.json` entry — do not invent
   captions for images you did not open.
 - **PDF pages as stills, when appropriate:** for a paper/report you
@@ -201,6 +254,23 @@ if time is short, shorten other segments first; never drop it.
   image/render/PDF still where rights permit (harvested-asset and
   PDF-still rules above), otherwise a clean text card. Always show the
   full historical date and the source footer.
+- **Media-first layouts (default for external/history items):** title at
+  top; text column left (~45–50 % width, ≤ 3 short bullets — shorten them
+  to fit beside the media, do not shrink the image to save text);
+  media panel right (≥ 40 % of frame width, image fitted on a white or
+  matching backing, never stretched) with a credit/caption line directly
+  under the image (≥ 24 px, includes credit + short source/DOI/URL) and
+  the usual source/date footer at the bottom. Variants: (a) *slideshow* —
+  when an item has two strong figures, crossfade between them at the
+  narration midpoint (two slide frames, one scene; each figure full
+  panel size in its half); (b) *video panel* — muted trimmed clip
+  covering the panel (16:9 crop), slide text/bullets unchanged beside it,
+  on-screen label with the clip's true date/credit; (c) title slide may
+  use a full-bleed darkened news photo as background. Recreated
+  schematics/charts are the fallback only (see media-first rule) and keep
+  their "SCHEMATIC/RECREATED" label. Check every placed image at panel
+  size for legibility before assembly — a figure whose axis labels vanish
+  at panel size must be cropped to the relevant sub-figure or replaced.
 - Motion: slow zoom/pan (`zoompan`) or 0.4 s crossfades between scenes;
   no fast cuts, no unlicensed stock footage.
 
@@ -214,6 +284,8 @@ if time is short, shorten other segments first; never drop it.
 - `LANGUAGE=en` → `~/models/vits-piper-en_US-amy-medium/en_US-amy-medium.onnx`
 - `LANGUAGE=de` → `~/models/de_DE-thorsten-high.onnx`
   (fallback: `~/models/de_DE-thorsten_emotional-medium.onnx`)
+- Mention the piper model name in the introduction of the narration ('Hello,
+  i am Amy Medium, welcome to...').
 - Verify the model file exists first; if missing, stop and report the exact
   missing path. Never `sudo apt`/`pip install` without explicit human approval.
 - Per scene:
@@ -228,6 +300,15 @@ if time is short, shorten other segments first; never drop it.
 - Build scene clips from stills (`-loop 1`, `scale=1920:1080`,
   `zoompan` for gentle motion, `fade` in/out), then concatenate
   (`xfade` transitions or concat filter) and mux narration wavs in sync.
+  Per-scene clip types: *still* (zoompan), *slideshow* (two stills,
+  crossfade at the narration midpoint), *video panel* (still slide +
+  muted source clip trimmed to the scene length — `trim`/`setpts`, loop
+  or pad-freeze if short, `scale`/`crop` to the panel rectangle,
+  `overlay` — original clip audio dropped). Assembly must be
+  reproducible from a script committed with the episode (e.g.
+  `build_video.py` including the ffmpeg clip/concat/loudnorm/thumb
+  steps), not manual one-off commands — record any command that cannot
+  be scripted in the episode `README.md`.
 - Music: only if a licensed file is provided under `assets/music/`;
   otherwise silent narration only. If used: duck under voice
   (`sidechaincompress`) and keep it ≥ 20 dB below narration.
@@ -247,7 +328,9 @@ if time is short, shorten other segments first; never drop it.
 videos/weekly/{{WEEK}}/
   sources.json     # every external claim: title, publisher, date, url, accessed, why_it_matters, pages/figures_used, access_basis, asset_ids (from research/assets.jsonl week filter); history items also: type="history", historical_date
   script.md        # full narration, scene by scene
-  scenes.json      # per scene: id, title, narration, visual, source_ids, wav
+  scenes.json      # per scene: id, title, narration, visual, source_ids, wav,
+                   # plus media_files/media_credit (placed images/video + on-screen credit)
+  media/           # local copies of placed news media actually used (uncommitted)
   frames/          # generated slide PNGs (intermediate)
   audio/           # per-scene Piper wavs (intermediate)
   subtitles.srt
@@ -282,7 +365,18 @@ agent author identity, descriptive message, no human attribution.
       with no overflow or truncation.
 - [ ] Every embedded harvested asset resolves to a `research/assets.jsonl`
       entry whose `rights_status` permits that use, with credit on screen;
-      no `link-only`/`local-only` asset was embedded or committed.
+      no `link-only`/`local-only` asset was committed or published (local
+      episode embed with credit is permitted — see media-first rule).
+- [ ] **Media-first:** every external/history item shows ≥ 1 real downloaded
+      image (target 2 incl. slideshow second halves) opened this run, with
+      credit + source on screen; extract one frame per such scene from the
+      final MP4 and inspect it (legible, correctly credited, no placeholder).
+      Any text-only external item states its reason on the slide and in the
+      episode README. Report the count (e.g. "8/8 external items with
+      media: N images, M video segments").
+- [ ] Any embedded video segment is muted, correctly trimmed, and labelled
+      with its true date/credit; no B-roll is presented as footage of an
+      event it does not show.
 - [ ] Caveats slide present; scope A/B, helium/hydrogen, and
       estimates-not-allowables stated correctly.
 - [ ] Thumbnail/title/date/week all correct; AI-generation disclosure shown.
@@ -313,6 +407,7 @@ Check before use (`command -v <tool>`); versions may change.
 | ImageMagick `convert` 6.9, Inkscape | ✅ | diagrams (v6 syntax: `convert`, not `magick`) |
 | Blender 4.0.2 | ✅ | optional renders; `.blend/.glb/.stl` are git-ignored |
 | Fonts | ✅ | Preferred: Courier 10 Pitch Bold (`fc-match "Courier 10 Pitch:bold"` resolves to Type1 `.pfb`); Pillow-usable equivalents: Nimbus Mono PS Bold (OTF, urw-base35), Liberation Mono Bold (TTF). Noto Sans, DejaVu, Ubuntu, Lato also present |
+| yt-dlp | ⚠️ system 2024.04.09 too old for current YouTube (SABR formats unavailable/403); current release binary (2026.12.12, run 2026-12-15 from a temp dir, no system install) downloaded operator video fine. Check `yt-dlp --version` and record the version used; do not apt/pip-replace it without human approval |
 | moviepy, manim, opencv, sox, rsvg-convert | ❌ | not installed; the pipeline above does not need them |
 
 ## Appendix B — Known pitfalls
@@ -327,3 +422,15 @@ Check before use (`command -v <tool>`); versions may change.
   paths you created for the episode.
 - Piper mispronounces symbols and some acronyms: always expand units and
   acronyms in narration text, and QC-listen to the deep-dive segment.
+- **Text-only trap (2026-W50 lesson):** the first automated episode came
+  out as 15 text slides because only 4 assets existed for 8 items, all
+  `link-only`, and the builder treated link-only as "never show". Link-only
+  governs committing/publishing, not the local embed (media-first rule).
+  Harvest media per item *before* scripting; when a publisher PDF/image
+  bot-walls (ScienceDirect, Polimi repo, Canadian Science Publishing all
+  did on 2026-12-15), try the publisher CDN figure URLs, Crossref/Unpaywall/
+  OpenAlex/Semantic Scholar OA locations and repository copies before
+  falling back to a labelled schematic.
+- Old `yt-dlp` builds silently yield only storyboard formats on current
+  YouTube: check `-F` output (or `--version`) before concluding a video is
+  unavailable.

@@ -71,98 +71,102 @@ A preprint dated the 2nd of December 2026 proposes unified, constraint embedded 
 Its figures compare three dimensional trajectories under the proposed controller against baselines, nominally and in a transient gust test.
 
 19
-00:02:26,420 --> 00:02:35,536
+00:02:26,420 --> 00:02:35,914
 A December 2026 journal paper describes STRATOS, a software tool for rapid airship transformation and optimised shaping.
 
 20
-00:02:35,536 --> 00:02:43,361
-Crossref metadata only was available this run, with no abstract, so no performance numbers are claimed.
+00:02:35,914 --> 00:02:44,459
+The paper's own architecture diagram and interface screenshots are shown on screen, under a C C B Y licence.
 
 21
-00:02:43,361 --> 00:02:52,292
-A December 2026 paper in Aerospace Science and Technology studies airship dynamics during a tethered docking manoeuvre.
+00:02:44,459 --> 00:02:47,623
+No performance numbers are claimed here.
 
 22
-00:02:52,292 --> 00:02:57,771
-Metadata only this run, so details beyond the title are not claimed here.
+00:02:47,623 --> 00:02:56,934
+A December 2026 paper in Aerospace Science and Technology studies airship dynamics during a tethered docking manoeuvre.
 
 23
-00:02:57,771 --> 00:03:13,522
-A December 2026 Chinese Journal of Aeronautics paper addresses multi time scale joint estimation of battery state of charge and state of health for stratospheric airship energy storage, based on the D A E K F method.
+00:02:56,934 --> 00:03:02,567
+Its reference frame diagram is shown on screen, under a C C B Y licence.
 
 24
-00:03:13,522 --> 00:03:15,199
-Metadata only this run.
+00:03:02,567 --> 00:03:16,623
+A December 2026 Chinese Journal of Aeronautics paper addresses multi time scale joint estimation of battery state of charge and state of health for stratospheric airships, based on the D A E K F method.
 
 25
-00:03:15,199 --> 00:03:19,431
-This repository this week, from committed git history only.
+00:03:16,623 --> 00:03:22,259
+The system schematic and cell voltage results from the paper are shown on screen.
 
 26
-00:03:19,431 --> 00:03:23,305
-The repository was initialised on the 8th of December.
+00:03:22,259 --> 00:03:26,492
+This repository this week, from committed git history only.
 
 27
-00:03:23,305 --> 00:03:31,053
-On the 13th of December, the weekly video generation prompt and the cropped P D F still rule were committed.
+00:03:26,492 --> 00:03:30,366
+The repository was initialised on the 8th of December.
 
 28
-00:03:31,053 --> 00:03:39,016
-Research and video working tree files from this run are uncommitted, and are not counted as committed progress.
+00:03:30,366 --> 00:03:38,114
+On the 13th of December, the weekly video generation prompt and the cropped P D F still rule were committed.
 
 29
-00:03:39,016 --> 00:03:44,095
-Deep dive: the slipstream rudder numbers, recreated from the abstract.
+00:03:38,114 --> 00:03:46,076
+Research and video working tree files from this run are uncommitted, and are not counted as committed progress.
 
 30
-00:03:44,095 --> 00:03:48,594
-Yaw moment peaks at twenty point five five times the baseline.
+00:03:46,076 --> 00:03:51,156
+Deep dive: the slipstream rudder numbers, recreated from the abstract.
 
 31
-00:03:48,594 --> 00:03:53,020
-Predicted net propulsive force falls by up to eleven percent.
+00:03:51,156 --> 00:03:55,655
+Yaw moment peaks at twenty point five five times the baseline.
 
 32
-00:03:53,020 --> 00:03:58,317
-Startup peak acceleration falls by thirteen point seven percent in tests.
+00:03:55,655 --> 00:04:00,081
+Predicted net propulsive force falls by up to eleven percent.
 
 33
-00:03:58,317 --> 00:04:03,252
-Each bar uses its own scale, so lengths are not directly comparable.
+00:04:00,081 --> 00:04:05,378
+Startup peak acceleration falls by thirteen point seven percent in tests.
 
 34
-00:04:03,252 --> 00:04:12,902
-The authors state closed loop performance remains to be assessed, so treat this as open loop evidence, not a flight ready controller.
+00:04:05,378 --> 00:04:10,312
+Each bar uses its own scale, so lengths are not directly comparable.
 
 35
-00:04:12,902 --> 00:04:34,426
-Risks tracked in the checklist include envelope failure, insufficient buoyancy margin, propulsion failure, regulatory delay, material cost overruns, weather variability, helium supply and cost, hangar infrastructure, envelope ageing, certification uncertainty, thermal and altitude control, and ground handling accidents.
+00:04:10,312 --> 00:04:19,963
+The authors state closed loop performance remains to be assessed, so treat this as open loop evidence, not a flight ready controller.
 
 36
-00:04:34,426 --> 00:04:41,534
-Next week, watch the slipstream rudder closed loop question, and progress towards phase four to six tasks.
+00:04:19,963 --> 00:04:41,609
+Risks tracked in the checklist include envelope failure, insufficient buoyancy margin, propulsion failure, regulatory delay, material cost overruns, weather variability, helium supply and cost, hangar infrastructure, envelope ageing, certification uncertainty, thermal and altitude control, and ground handling accidents.
 
 37
-00:04:41,534 --> 00:04:45,624
-This week in airship history, the 13th of December 1872.
+00:04:41,609 --> 00:04:48,757
+Next week, watch the slipstream rudder closed loop question, and progress towards phase four to six tasks.
 
 38
-00:04:45,624 --> 00:04:54,971
-Paul Haenlein tested the first airship powered by an internal combustion engine at Brunn, reaching nineteen kilometres per hour.
+00:04:48,757 --> 00:04:52,847
+This week in airship history, the 13th of December 1872.
 
 39
-00:04:54,971 --> 00:04:59,207
-The engine ran on coal gas taken from the envelope itself.
+00:04:52,847 --> 00:05:02,195
+Paul Haenlein tested the first airship powered by an internal combustion engine at Brunn, reaching nineteen kilometres per hour.
 
 40
-00:04:59,207 --> 00:05:11,841
-Why it matters today: burning lift gas trades buoyancy for propulsion, a safety and mass budget lesson that still shapes our helium baseline and propulsion integration work.
+00:05:02,195 --> 00:05:06,430
+The engine ran on coal gas taken from the envelope itself.
 
 41
-00:05:11,841 --> 00:05:17,409
-Sources in short form are on screen, with full links in the episode notes.
+00:05:06,430 --> 00:05:19,064
+Why it matters today: burning lift gas trades buoyancy for propulsion, a safety and mass budget lesson that still shapes our helium baseline and propulsion integration work.
 
 42
-00:05:17,409 --> 00:05:26,588
+00:05:19,064 --> 00:05:24,632
+Sources in short form are on screen, with full links in the episode notes.
+
+43
+00:05:24,632 --> 00:05:33,811
 Caveats: concept phase, nothing certified, scope A versus B undecided, and materials are estimates, not design allowables.
 
