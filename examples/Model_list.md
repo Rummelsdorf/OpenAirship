@@ -122,5 +122,13 @@ This directory lists notable **rigid airships** (airships with a rigid framework
 **Modelname:** Santos-Dumont No. 3  
 **Type:** Rigid airship — shorter and of greater diameter than the preceding designs, intended to avoid loss of shape caused by insufficient internal pressure; first flight 13 November 1899; capacity 500 m³; bamboo keel suspended from envelope, no ballonet, inflated with coal gas rather than hydrogen.
 
+## 13. OpenAirship Concept A (OA-01) — own concept, Scope A
+
+**Modelname:** OA-01 Concept A  
+**Type:** Concept airship (this project's own design study; not a historical aircraft, not yet built)  
+**Notes:** Procedural Blender artist's rendition (72 m × 14.4 m, fineness 5.0, X fins, 3 electric pusher pods) of the Scope-(A) conventional commercial airship in `README.md`/`checklist.md` T1.1. Dimensions are illustrative Phase-1 starting points, not mass-closed. See [`OpenAirshipConceptA/README.md`](OpenAirshipConceptA/README.md) and its `Modelcard.md`.
+
+---
+
 ## How to use
 For each model, create a folder `./examples/<MODELNAME>/` and place a `Modelcard.md` file inside with the known facts. Sources are cited inline above where available (Wikipedia, patent Google Patents, Britannica).

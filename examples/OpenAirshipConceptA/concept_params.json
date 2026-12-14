@@ -1,0 +1,10 @@
+{
+  "comment": "OpenAirship Concept A (Scope A: conventional 1-4 km commercial airship). Edit values, re-run: blender --background --python build_concept.py . Illustrative concept dimensions only - NOT mass-closed (see README.md limitations).",
+  "length_m": 72.0,
+  "diameter_m": 14.4,
+  "fin_tip_radius_m": 11.2,
+  "gondola_length_m": 16.0,
+  "gondola_width_m": 3.4,
+  "main_propeller_diameter_m": 3.4,
+  "aft_propeller_diameter_m": 2.7
+}

@@ -1,0 +1,101 @@
+{
+  "name": "OpenAirship Concept A (OA-01)",
+  "type": "Conceptual conventional commercial airship (Scope A)",
+  "model_type": "procedural Blender artist's rendition",
+  "generated": "2026-12-14",
+  "blender_version": "4.0.2",
+  "author": {
+    "role": "AI agent",
+    "model": "Muse Ember 1.1 Free",
+    "provider": "opencode",
+    "note": "Geometry generated procedurally with a bpy script from concept_params.json. Artist's rendition of an unbuilt concept; not a certified engineering, mass, or CFD model."
+  },
+  "units": "metres",
+  "coordinate_system": {
+    "origin": "hull centre",
+    "x": "longitudinal, +X = nose, -X = tail",
+    "y": "lateral, +Y = starboard",
+    "z": "vertical, +Z = up"
+  },
+  "scope": {
+    "definition": "Scope (A) per README.md / checklist.md T1.1: conventional commercial airship, cruise 1-4 km, payload capability >= 500 kg, range 2,000 km, cruise speed 30-40 m/s. Scope (B) stratospheric demonstrator is a different vehicle and is not shown.",
+    "lift_gas": "helium (baseline)",
+    "status": "concept phase; no vehicle built; nothing certified; dimensions illustrative and NOT mass-closed"
+  },
+  "parameters": {
+    "length_m": 72.0,
+    "diameter_m": 14.4,
+    "fin_tip_radius_m": 11.2,
+    "gondola_length_m": 16.0,
+    "gondola_width_m": 3.4,
+    "main_propeller_diameter_m": 3.4,
+    "aft_propeller_diameter_m": 2.7
+  },
+  "dimensions": {
+    "length_m": 72.0,
+    "diameter_m": 14.4,
+    "fineness_ratio_L_over_D": 5.0,
+    "bbox_min_m": [
+      -36.05,
+      -9.888,
+      -10.583
+    ],
+    "bbox_max_m": [
+      37.07,
+      10.213,
+      8.079
+    ],
+    "bbox_size_m": [
+      73.12,
+      20.101,
+      18.661
+    ],
+    "gondola_length_m": 16.0,
+    "gondola_width_m": 3.4,
+    "fin_configuration": "X (45 deg cruciform), fixed + teal control surfaces",
+    "propulsion": "3 electric pusher pods (port, starboard, aft centreline), sizes illustrative"
+  },
+  "first_order_estimates": {
+    "hull_volume_m3": 8080.0,
+    "hull_surface_m2": 2651.1,
+    "net_helium_lift_kg_by_altitude_ISA": {
+      "0_m": 8532.5,
+      "1000_m": 7742.9,
+      "2000_m": 7010.5,
+      "3000_m": 6332.3,
+      "4000_m": 5705.5
+    },
+    "note": "Volume/surface integrated from the hull profile; lift from airship-equation.md relations with ISA densities. Structure+systems mass budget (Phase 1) is still open, so payload capability cannot be closed from this model."
+  },
+  "statistics": {
+    "objects": 76,
+    "mesh_vertices": 41900,
+    "triangles": 73584
+  },
+  "files": {
+    "blend": "OpenAirshipConceptA.blend",
+    "glb": "OpenAirshipConceptA.glb",
+    "cfd_stl": "OpenAirshipConceptA_CFD.stl",
+    "renders": [
+      "renders/01_hero.png",
+      "renders/02_side_starboard.png",
+      "renders/03_front.png",
+      "renders/04_top.png",
+      "renders/05_gondola.png",
+      "renders/06_tail_fins.png",
+      "renders/07_rear_quarter.png"
+    ]
+  },
+  "cfd_export": {
+    "file": "OpenAirshipConceptA_CFD.stl",
+    "objects": 16,
+    "note": "Separate overlapping shells (hull, fins, gondola body, pod nacelles); no boolean union. Intended for external-flow CFD after repair/union in a meshing tool."
+  },
+  "limitations": [
+    "Artist's rendition of an unbuilt concept vehicle; dimensions are Phase-1 starting points, not a closed design (checklist.md T1.1-T1.3 still open).",
+    "Not mass-closed: no structure/systems mass budget, so the >= 500 kg payload capability of Scope (A) is a target, not a demonstrated result of this model.",
+    "Internal structure, ballonets, gas cells, cabling and cargo handling equipment are not modelled.",
+    "Solar panels and electric pods are concept features drawn at illustrative size; neither is sized for the 2,000 km / 20 h mission.",
+    "Colours, markings and details are design intent only. Not a certified engineering or aerodynamic dataset; the game's reduced-order model is likewise not CFD."
+  ]
+}

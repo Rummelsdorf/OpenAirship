@@ -49,6 +49,7 @@ Compare screen and in [`game/src/data.ts`](game/src/data.ts). See
 | Example | Purpose |
 | --- | --- |
 | [`examples/LZ127GrafZeppelin/`](examples/LZ127GrafZeppelin/README.md) | Procedural Blender reconstruction of LZ 127 “Graf Zeppelin” with `.blend`, `.glb`, CFD `.stl`, manifest and preview renders. |
+| [`examples/OpenAirshipConceptA/`](examples/OpenAirshipConceptA/README.md) | Parametric Blender artist's rendition of this project's own Scope-(A) concept airship (OA-01), with preview renders, `.glb`, CFD `.stl` and manifest. Concept only — not built, not mass-closed. |
 
 ---
 
