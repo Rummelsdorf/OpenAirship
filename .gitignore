@@ -16,3 +16,7 @@ renders/
 # IDE / editor
 .vscode/
 .idea/
+
+# Research-run local asset downloads (rights-restricted; see
+# research/assets.jsonl rights_status) — manifest is committed, binaries are not
+research/assets-local/

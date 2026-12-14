@@ -59,41 +59,15 @@ terminology, and caveats:
   Record it in `sources.json` (see layout below): title, publisher,
   publication date, URL, date accessed, one-line `why_it_matters`, and —
   if a PDF still is used — page/figure/table numbers and access basis.
-- Summarise sources in your own words (1–2 sentences per item on screen).
-  No copying article text, no paywalled content, no downloaded photos/video
-  unless clearly licensed (own work, CC, or public domain — then credit it).
-  The one exception is a cropped PDF figure/table/page still under the
-  conditions in Visual style below. Research-run harvested assets carry a
-  `rights_status` in `research/assets.jsonl`: only `cleared-to-commit` assets
-  may be embedded and committed as-is; `link-only`/`local-only` assets must
-  not be embedded in a published video or committed — recreate the visual
-  from the underlying facts, or obtain permission, first. (Per owner policy
-  2026-12-13, asset files may be downloaded locally to the gitignored
-  `research/assets-local/` for inspection/DMCA-compliant research use via
-  `research/tools/fetch_assets.py` — that does not change these embed/commit
-  rules.)
+- Summarise sources in your own words (2–5 sentences per item on screen).
+- Using downloaded photos/videos is prefered. Always display source/URL when
+  working with photos or video.
+- Sources available as PDF (scientific papers) must be displayed by title
+  page. Important figures and tables must be presented.
 - Distinguish three kinds of content on screen, with different labels:
   **External research**, **This repository this week**, **Estimate/opinion**.
 - Dates must fall inside `DATE_RANGE` for "this week" items. Older items may
   only appear in the deep-dive segment, labelled with their real date.
-- Honour the repository caveats verbatim in substance (see Terminology box):
-  concept phase, no vehicle built, nothing certified, game ≠ CFD,
-  material properties are typical estimates not design allowables
-  (MMPDS for metals, CMH-17 for composites).
-
-### Terminology box (use exactly these conventions)
-
-- "L/D" = fineness ratio (length/diameter) unless written "lift-to-drag".
-- Baseline scope (A): conventional airship, cruise 1–4 km, payload capability
-  ≥ 500 kg, range 2,000 km, cruise 30–40 m/s. Scope (B): 20–30 km
-  stratospheric demonstrator — a different vehicle; never merge A and B
-  into one design or one mass budget.
-- Helium is the baseline lift gas; hydrogen gives ~8 % more lift but needs a
-  rigorous safety case. Lift margin: 20 % minimum, 25 % design target.
-- Certification is national (FAA, EASA, …). ICAO publishes standards; it
-  does not certify aircraft.
-- Primary lift is buoyancy. Wing-like surfaces are optional and must justify
-  mass and drag.
 
 ### Research protocol
 
@@ -110,7 +84,7 @@ terminology, and caveats:
   and Technology; Progress in Aerospace Sciences; AIAA Journal of Aircraft;
   DELTAs proceedings; The Aeronautical Journal; then Aviation Week /
   FlightGlobal / IEEE Spectrum for industry news.
-- Select at most **3 external items** by: relevance to LTA/OpenAirship,
+- Select at most **7 external items** by: relevance to LTA/OpenAirship,
   genuine novelty within `DATE_RANGE`, verifiability, and a concrete
   "so what" for a checklist phase (T1–T6) or TODO item. Drop items you
   cannot verify.
@@ -122,8 +96,7 @@ terminology, and caveats:
   event whose month/day falls inside `DATE_RANGE` (any year): a first
   flight, milestone, accident and its safety lesson, or a person/
   organisation anniversary. Candidate seeds in this repo:
-  `examples/*/Modelcard.md`, `examples/Model_list.md`,
-  `game/src/data.ts` (historical airships), `checklist.md` references.
+  `AIRSHIP_HISTORY.md`.
 - Verify the full date (day, month, year) and event against a reputable
   source you opened this run (museum, NASA/manufacturer/archive, or
   peer-reviewed history). Record it in `sources.json` with
@@ -154,7 +127,7 @@ terminology, and caveats:
 |---|---|---|---|
 | 1 | Title | ~10 s | "OpenAirship Weekly — {{WEEK}}", date range, "AI-generated research summary" disclosure |
 | 2 | Agenda | ~15 s | 3 external items + internal progress + deep dive + this week in airship history |
-| 3–5 | External items ×3 | ~60 s each | What happened · why it matters for OpenAirship · source + date footer |
+| 3–5 | External items ×7 | <60 s each | What happened · why it matters for OpenAirship · source + date footer |
 | 6 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes |
 | 7 | Deep dive | ~50 s | One topic visualised (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
 | 8 | Risks & next week | ~25 s | Open questions from `checklist.md` §9 touched this week; what to watch |
@@ -205,8 +178,7 @@ if time is short, shorten other segments first; never drop it.
   and `credit` into the episode `sources.json` entry — do not invent
   captions for images you did not open.
 - **PDF pages as stills, when appropriate:** for a paper/report you
-  legitimately accessed this run (open-access, author, or publisher copy —
-  never a paywall/login bypass or pirated copy), you may show a cropped
+  accessed this run (open-access via sci-hub), you may show a cropped
   rendering of the relevant page region instead of only describing it.
   Prefer figures, tables, diagrams, and result graphs over dense text
   pages; extract embedded images with `pdfimages`, or render tight crops

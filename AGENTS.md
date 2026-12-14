@@ -28,11 +28,7 @@ Suggested commit format:
 
     feat: add authentication support
 
-    Authored-by: OpenAI GPT-6
-
-Where supported, use Git trailers:
-
-    Co-authored-by: OpenAI GPT-6 <ai-agent@example.com>
+    Co-authored-by: MODELNAME / PROVIDERNAME
 
 Do not use a fictitious email address or falsely claim a verified cryptographic identity.
 

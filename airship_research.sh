@@ -1,4 +1,8 @@
 #!/bin/bash
+# SUPERSEDED 2026-12-13 by research/README.md (manual weekly agent-run workflow).
+# Retained for reference only — do not use; its DuckDuckGo HTML scraping has no
+# date window, dedup, or relevance filtering. See research/sources.md for the
+# tested replacement sources.
 # Airship research routine - runs weekly/monthly
 # This script performs periodic airship design progress research
 # Based on RESEARCHAGENT.md recommendations for prioritized airship research
