@@ -1,0 +1,64 @@
+[
+  {
+    "id": "doi:10.1017/aer.2026.10276",
+    "title": "Slipstream rudder configuration for airships: design, interference analysis, and flight validation",
+    "publisher": "The Aeronautical Journal (Cambridge)",
+    "date": "2026-11-30",
+    "url": "https://doi.org/10.1017/aer.2026.10276",
+    "date_accessed": "2026-12-15",
+    "access_basis": "Peer-reviewed; abstract fetched via Crossref in the 2026-W50 baseline run (2026-12-13). First reported in the W50 baseline episode; covered again here as a W49-dated item per owner-requested W49 run 2026-12-15. Publisher full text purchase unavailable (checked 2026-12-15).",
+    "why_it_matters": "Yaw augmentation >1 (peak 20.55), up to 11% predicted net propulsive force reduction, near-zero-airspeed yaw in tests; closed-loop unassessed (T2.4/T1.2).",
+    "asset_ids": [],
+    "rights_status": "n/a (no figure embedded; s03 schematic recreated and labelled)"
+  },
+  {
+    "id": "arxiv:2612.04255",
+    "title": "Unified Constraint-Embedded Dynamic Inversion for Multi-Envelope Trajectory Tracking of Unmanned Airships",
+    "publisher": "arXiv",
+    "date": "2026-12-02",
+    "url": "https://arxiv.org/abs/2612.04255v1",
+    "date_accessed": "2026-12-15",
+    "access_basis": "Preprint; abstract via arXiv API and figure captions/URLs in arXiv HTML (2026-W50 baseline run 2026-12-13). First reported in W50 baseline; W49 episode reuses the same harvested figures (assets 2026-W50-003/004).",
+    "why_it_matters": "Multi-envelope trajectory tracking (T3.2/T2.4) with nominal vs gust comparisons (Fig.2/Fig.14).",
+    "asset_ids": [
+      "2026-W50-003",
+      "2026-W50-004"
+    ],
+    "rights_status": "link-only (Figs. 2/14 shown in local episode slideshow s04 with credit; not committed/published)",
+    "license": "unknown - arXiv licence unconfirmed"
+  },
+  {
+    "id": "doi:10.1016/j.asr.2026.08.060",
+    "title": "Pontryagin Maximum Principle–Based guidance method for differential thrust turning stratospheric airships",
+    "publisher": "Advances in Space Research (Elsevier)",
+    "date": "2026-12 (month precision; Crossref)",
+    "url": "https://doi.org/10.1016/j.asr.2026.08.060",
+    "date_accessed": "2026-12-15",
+    "access_basis": "Peer-reviewed, closed access: title/authors (Yao, Miao, Zhou) via Crossref; no abstract in Crossref/Semantic Scholar; ScienceDirect landing bot-walled 2026-12-15. Figures gr1/gr2/gr4 fetched from publisher CDN (ars.els-cdn.com 1-s2.0-S0273117726011968-*) and inspected 2026-12-15; paper captions not retrieved — on-screen text is descriptive from in-image labels only.",
+    "why_it_matters": "Scope B (stratospheric) turning guidance by differential thrust (T1/T2 side thrusters in the schematic) — a slow minutes-long guidance problem (T3.2/T2.4); title/figure-level evidence only in this episode.",
+    "asset_ids": [
+      "2026-W49-001",
+      "2026-W49-002",
+      "2026-W49-003"
+    ],
+    "rights_status": "link-only (closed access, no CC licence found; figures shown unmodified in local episode with credit s05/s07, not committed/published)",
+    "license": "unknown — all rights reserved (Crossref carries only Elsevier TDM licences)"
+  },
+  {
+    "id": "history:meusnier-1783-12-03",
+    "type": "history",
+    "historical_date": "1783-12-03",
+    "title": "Jean-Baptiste-Marie Meusnier presents his aerostatic memoir/design to the French Academy of Sciences",
+    "publisher": "Repository calendar AIRSHIP_HISTORY.md; Complete Dictionary of Scientific Biography (encyclopedia.com); Wikipedia, Jean Baptiste Meusnier",
+    "date": "1783-12-03 (exact day per repo calendar; month/year cross-checked)",
+    "url": "https://en.wikipedia.org/wiki/Jean_Baptiste_Meusnier",
+    "date_accessed": "2026-12-15",
+    "access_basis": "Repo calendar row (DOY 337) gives 3 Dec 1783. Encyclopedia.com biography opened 2026-12-15: 'In December 1783 he read before the Academy his Memoire sur l'equilibre des machines aerostatiques' (detailed dirigible plans followed in the Nov 1784 precis). Design details (84 m elliptical envelope, internal ballonet, three propellers powered by 80 men, boat gondola) per Wikipedia Meusnier page opened 2026-12-15. Slide/narration wording follows those bases.",
+    "why_it_matters": "Ballonet pressure trim, streamlined envelope, stern rudder/propulsion and suspended gondola — the baseline dirigible configuration our checklist (T1/T2) still assumes, articulated in 1783-84.",
+    "asset_ids": [
+      "2026-W49-004"
+    ],
+    "rights_status": "cleared-to-commit (public domain engraving via Wikimedia Commons; shown s09 with credit)",
+    "license": "Public domain"
+  }
+]
