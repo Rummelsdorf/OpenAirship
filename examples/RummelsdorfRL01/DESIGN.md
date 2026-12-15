@@ -106,8 +106,12 @@ gas mass itself is already deducted in the net-lift figures above.
 ## 5. What the model shows (and what it does not)
 
 Shown: opaque lower hull + transparent upper canopy (±82° sector)
-with aluminium ribs/rings plus a diagonal metal lattice (two
-crossing helical ribbon families over the canopy); pale-champagne
+with aluminium ribs/rings plus a fine diagonal metal mesh (two
+crossing helical ribbon families, ~0.6 m diamonds with 0.075 m
+strands — ~24 % coverage at max diameter, ~76 % open to sunlight —
+running nose tip to tail over the canopy as a Faraday-cage-style
+conductive skin; at ~0.6 m aperture this is schematic — a real
+lightning/RF mesh would be far finer and bonded throughout); pale-champagne
 H₂ cell body at 0.86 R with cell seams (the 0.86–1.0 R shell space
 around it is the helium blanket — represented as volume, not meshed
 as a separate surface); curved solar shell 2 m below the canopy

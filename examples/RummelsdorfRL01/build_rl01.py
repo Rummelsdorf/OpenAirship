@@ -636,28 +636,35 @@ def _longitudinal_ribbon(theta_deg, r_offset, half_width_deg, u0, u1,
 
 
 def build_diagonal_lattice(col):
-    """Diamond lattice of helical metal ribbons over the canopy.
+    """Fine diamond metal mesh over the whole transparent canopy,
+    nose tip to tail tip (Faraday-cage style lightning/RF mesh).
 
-    Two families of helices (theta wraps linearly with x at
-    +-5.5 deg/m, i.e. ~38 deg to the longitudinal axis on the hull
-    surface) cross over the transparent sector. Only segments
-    inside the canopy sector (|theta| <= 80 deg from top) are built,
-    as one ribbon mesh per family, 0.09 m proud of the canopy.
+    Two crossing families of thin helical ribbons: helices every
+    6 deg of start offset, wrapping at +-7 deg/m (~43 deg to the
+    longitudinal axis at maximum diameter), 0.075 m wide strands
+    at ~0.6 m perpendicular spacing — about 24 % coverage at max
+    diameter (similar openness to a coarse lattice, but ~3x finer
+    diamonds and 3x thinner strands, so little extra sun is blocked
+    while the surface reads as a continuous conductive cage; see
+    DESIGN.md for the aperture caveat). Only segments inside the
+    canopy sector (|theta| <= 80 deg from top) are built, from
+    x = -29 m to +29 m (converging toward the tips), as one ribbon
+    mesh per family, 0.09 m proud of the canopy.
     """
     objs = []
-    rate_deg_per_m = 5.5
-    half_width_deg = 0.9
-    xs = [float(x) for x in np.arange(-26.0, 26.1, 1.3)]
+    rate_deg_per_m = 7.0
+    half_width_deg = 0.28
+    xs = [float(x) for x in np.arange(-29.0, 29.1, 1.0)]
     for sign, tag in ((1, "Rising"), (-1, "Falling")):
         verts, faces = [], []
-        for start_deg in range(0, 360, 18):
+        for start_deg in range(0, 360, 6):
             prev = None
             for x in xs:
                 r = hull_radius_at_x(x)
-                if r < 1.6:
+                if r < 0.35:
                     prev = None
                     continue
-                th_raw = start_deg + sign * rate_deg_per_m * (x + 26.0)
+                th_raw = start_deg + sign * rate_deg_per_m * (x + 29.0)
                 th_norm = ((th_raw + 180.0) % 360.0) - 180.0
                 if abs(th_norm) > 80.0:
                     prev = None
@@ -805,31 +812,47 @@ def build_solar_shell_and_deck(col):
     log(f"solar shell: {idx} stations x {len(rows_deg)} rows, "
         f"2.0 m below canopy, centre skylight strip open")
 
-    # Deck floor, with a stairwell gap at the aft centre (x -10.6..-9.7,
-    # y +-0.95) where the gondola staircase arrives: main floor forward,
-    # aft landing behind the gap, side strips beside the gap.
+    # Deck floor, with a stairwell slot along the aft centreline
+    # (x -10.6..-5.2, y +-0.95) where the gondola staircase arrives:
+    # the slot is long enough for headroom over the upper flight
+    # (eye height clears the floor underside only east of x ~-5).
+    # Main floor forward of the slot, aft landing behind it, side
+    # strips beside it, guard rails along the slot sides.
     objs.append(add_rounded_box(
-        "SunDeck_Floor_Main", (21.2, 2 * DECK_HALF_WIDTH, 0.18),
-        (0.9, 0.0, DECK_Z), col, MAT["deck"], bevel=0.04, segments=2))
+        "SunDeck_Floor_Main", (16.7, 2 * DECK_HALF_WIDTH, 0.18),
+        (3.15, 0.0, DECK_Z), col, MAT["deck"], bevel=0.04, segments=2))
     objs.append(add_rounded_box(
         "SunDeck_Floor_AftLanding", (0.9, 2 * DECK_HALF_WIDTH, 0.18),
         (-11.05, 0.0, DECK_Z), col, MAT["deck"], bevel=0.04, segments=2))
     for side in (-1.0, 1.0):
         objs.append(add_rounded_box(
             f"SunDeck_Floor_StairStrip_{int(side):+d}",
-            (0.9, 1.55, 0.18), (-10.15, side * 1.725, DECK_Z), col,
+            (5.4, 1.55, 0.18), (-7.9, side * 1.725, DECK_Z), col,
             MAT["deck"], bevel=0.04, segments=2))
-    # Dark hatch trim framing the stairwell opening.
+    # Dark hatch trim framing the stairwell slot.
     for side in (-1.0, 1.0):
         objs.append(add_boxes(
             f"StairwellTrim_{int(side):+d}",
-            [((1.15, 0.12, 0.06), (-10.15, side * 0.99, DECK_Z + 0.11))],
+            [((5.6, 0.12, 0.06), (-7.9, side * 0.99, DECK_Z + 0.11))],
             col, MAT["deck_dark"]))
-    for tx in (-10.62, -9.68):
+    for tx in (-10.62, -5.18):
         objs.append(add_boxes(
             f"StairwellTrimX_{tx:+.1f}",
             [((0.12, 2.1, 0.06), (tx, 0.0, DECK_Z + 0.11))],
             col, MAT["deck_dark"]))
+    # Guard rails along both sides of the slot (open at the east
+    # end where passengers step off onto the main deck).
+    for side in (-1.0, 1.0):
+        y = side * 1.06
+        for gx in (-10.4, -9.15, -7.9, -6.65, -5.4):
+            objs.append(add_cylinder_between(
+                (gx, y, DECK_Z + 0.09), (gx, y, DECK_Z + 0.92), 0.03,
+                f"StairwellRailPost_{int(side):+d}_{gx:+.0f}", col,
+                MAT["metal_dark"], segments=8))
+        objs.append(add_cylinder_between(
+            (-10.5, y, DECK_Z + 0.92), (-5.3, y, DECK_Z + 0.92), 0.045,
+            f"StairwellRailTop_{int(side):+d}", col, MAT["metal_dark"],
+            segments=10))
     for side in (-1.0, 1.0):
         objs.append(add_rounded_box(
             f"SunDeck_EdgeBeam_{int(side):+d}",
@@ -862,7 +885,7 @@ def build_solar_shell_and_deck(col):
         (4.2, 1.30, -18.0, "towel_aqua"),
         (0.6, -1.40, 24.0, "towel_sand"),
         (-3.4, 1.20, -9.0, "towel_coral"),
-        (-6.8, -1.15, 19.0, "towel_aqua"),
+        (-6.8, -1.72, 19.0, "towel_aqua"),
     ]
     for ti, (tx, ty, tdeg, tmat) in enumerate(towel_specs):
         th = math.radians(tdeg)
@@ -1833,8 +1856,13 @@ def write_manifest(model_objects, cfd_objects):
             "sun_deck_size_m": [2 * DECK_HALF_LEN, 2 * DECK_HALF_WIDTH],
             "gondola_length_m": GONDOLA_LENGTH,
             "gondola_width_m": GONDOLA_WIDTH,
-            "canopy_diagonal_lattice": "two helical metal ribbon families "
-                                      "(+-38 deg) over transparent canopy",
+            "canopy_diagonal_lattice": "fine two-family helical metal "
+                                      "mesh (+-43 deg, ~0.6 m diamonds, "
+                                      "0.075 m strands, ~24% coverage at "
+                                      "max diameter), nose tip to tail "
+                                      "over the transparent canopy "
+                                      "(Faraday-cage style, schematic "
+                                      "aperture - see DESIGN.md)",
             "staircase": "27-tread straight flight, sun-deck aft landing "
                          "through stairwell gap to gondola aft roof hatch",
             "gas_cells_beneath_sun_deck": "8 opaque segmented cell crowns "

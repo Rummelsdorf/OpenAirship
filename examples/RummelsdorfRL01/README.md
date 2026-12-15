@@ -34,8 +34,9 @@ Sizing derivations and honest limits are in [`DESIGN.md`](DESIGN.md).
 
 - Opaque lower hull with frame seams, teal/gold bands, teal
   cheatlines and “RUMMELSDORF” / “RL 01” lettering (both sides).
-- Transparent upper canopy with a diagonal metal lattice (two
-  crossing helical ribbon families) revealing the pale H₂ cell body
+- Transparent upper canopy with a fine diagonal metal mesh (two
+  crossing helical ribbon families, ~0.6 m diamonds, strands
+  0.075 m, ~24 % coverage, nose tip to tail) revealing the pale H₂ cell body
   (0.86 R, cell seams) with the helium blanket as the shell space
   outside it.
 - Curved solar-cell shell 2 m inside the canopy, centre skylight
@@ -70,6 +71,17 @@ diameter, fin tip radius, gondola size, propeller diameters) and
 re-run — geometry, renders and the manifest all update. Colours
 live in `build_materials()`; the hull shape in `_HULL_CTRL`.
 
+Promotional flight video (12 s, 288 frames @ 24 fps, 960×540):
+camera rises from the gondola aft hatch up the staircase, crosses
+the sun deck, exits through the canopy and orbits outside above a
+drifting cloud layer with rotors running:
+
+```bash
+blender --background RummelsdorfRL01.blend --python render_flight_animation.py
+ffmpeg -y -framerate 24 -i renders/flight_frames/frame_%04d.png \
+  -c:v libx264 -pix_fmt yuv420p -crf 18 RummelsdorfRL01_flight.mp4
+```
+
 Promotional orbit video (5 s, 120 frames @ 24 fps, 854×480):
 
 ```bash
@@ -89,12 +101,14 @@ Views produced in `renders/` (1600 × 900): `01_hero`,
 | --- | --- |
 | `build_rl01.py` | Procedural Blender build/render/export script (the source of truth) |
 | `render_orbit_video.py` | Orbit-camera promo video frames from the `.blend` |
+| `render_flight_animation.py` | Staircase-to-above-clouds flight video (camera path, spinning rotors, clouds) from the `.blend` |
 | `rl01_params.json` | Editable dimensions |
 | `DESIGN.md` | Sizing, lift/mass/power estimates, safety note, open Phase-1 decisions |
 | `RummelsdorfRL01.blend` | Editable scene (git-ignored by default; force-added like the other examples) |
 | `RummelsdorfRL01.glb` | glTF export for viewers / the game |
 | `RummelsdorfRL01_CFD.stl` | Simplified separate shells for external-flow CFD after repair |
 | `RummelsdorfRL01_promo.mp4` | 5 s orbit promo video |
+| `RummelsdorfRL01_flight.mp4` | 12 s staircase/deck/outside flight video |
 | `model_manifest.json` | Dimensions, first-order estimates, statistics, limitations (machine-readable) |
 | `renders/*.png` | The ten preview renders |
 

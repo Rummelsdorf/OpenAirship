@@ -62,7 +62,7 @@
     ],
     "gondola_length_m": 13.0,
     "gondola_width_m": 3.2,
-    "canopy_diagonal_lattice": "two helical metal ribbon families (+-38 deg) over transparent canopy",
+    "canopy_diagonal_lattice": "fine two-family helical metal mesh (+-43 deg, ~0.6 m diamonds, 0.075 m strands, ~24% coverage at max diameter), nose tip to tail over the transparent canopy (Faraday-cage style, schematic aperture - see DESIGN.md)",
     "staircase": "27-tread straight flight, sun-deck aft landing through stairwell gap to gondola aft roof hatch",
     "gas_cells_beneath_sun_deck": "8 opaque segmented cell crowns (2 rows x 4) under deck floor",
     "sun_deck_furnishing": "bathing towels on floor (benches removed)",
@@ -134,9 +134,9 @@
     "note": "Volume/surface integrated from hull profile; lift from airship-equation.md with ISA densities. Mass budget is a concept target allocation (DESIGN.md), not a closed mass statement."
   },
   "statistics": {
-    "objects": 356,
-    "vertices": 62598,
-    "triangles": 115066
+    "objects": 368,
+    "vertices": 62798,
+    "triangles": 115418
   },
   "limitations": [
     "Concept phase only; no vehicle built, nothing certified.",
