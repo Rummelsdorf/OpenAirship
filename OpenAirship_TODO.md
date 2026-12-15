@@ -36,6 +36,7 @@
 8. MMPDS (Metals) and CMH-17 (composites) material standards
 
 ### Routine Commands (Hermes)
+- **Weekly research digest (manual agent run)** — follow `research/README.md`: produce `research/YYYY-Www.md`, append to `research/seen.jsonl`, human fills `Your notes:`. Sources/endpoints tested in `research/sources.md`. First run: `research/2026-W50.md` (2026-12-13). This supersedes the `web_search` keyword review below.
 - `web_search` — weekly keyword review: "airship design progress", "hybrid airship", "lighter-than-air technology"
 - `terminal` — bi-weekly Git repo check: `git -C ~/OpenAirship pull` (if repo exists locally)
 - `web_extract` — monthly deep-dive: extract key papers (NASA TM, ScienceDirect review, IEEE Spectrum)

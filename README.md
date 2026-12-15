@@ -1,8 +1,8 @@
-# Open Airship — Engineering Notes and Design Game
+# Open Airship — Freee Open Source Airship Tools for Future Airship Development
 
-This repository contains the original concept-stage study for a new atmospheric
-airship (dirigible) and **Open Airship Lab**, a browser-based design game built on
-the same engineering notes. The documents below cover first principles through a
+This repository will contain everything needed in order to desgin a new atmospheric
+airship (dirigible). For motivating new Airship Design, we develop **Open Airship Lab**, a browser-based design game built on
+the engineering notes from this repo. The documents below cover first principles through a
 plan for first commercial flight; the game turns those notes into a playable
 design, test, and rating sandbox.
 
@@ -55,17 +55,12 @@ Compare screen and in [`game/src/data.ts`](game/src/data.ts). See
 
 ## Key assumptions and scope decision
 
-The original mission brief mixed two different vehicle classes: a conventional
-commercial airship and a 30 km stratospheric platform. The checklist now records
-the conflict and asks for an explicit choice:
+All airships will be hybrid airships, using Helium, Hydrogen and hot air techniques
+for buoyancy. Hydrogen will also be used as fuel gas for internal combustion engines
+(propellers or jet turbines), with a redundant solar-electric propulsion system.
 
-- **(A) Conventional commercial airship (baseline):** cruise 1–4 km, design
-  payload 500 kg, range 2,000 km, cruise speed 30–40 m/s.
-- **(B) Stratospheric demonstrator:** 20–30 km, smaller payload, low speed, long
-  endurance, superpressure or venting strategy.
-
-Most tasks in `checklist.md` assume **(A)**. Option **(B)** needs a separate
-volume, ballonet/venting, power, and thermal budget.
+The curated facts and formulas in this repo will be applicable to every scope: from
+the indoors flying toys to actual gigantic luxury cruis liners.
 
 Other baseline assumptions:
 
@@ -86,9 +81,6 @@ Other baseline assumptions:
 - All material properties and costs are **typical estimates for concept
   studies**, not design allowables. Use MMPDS for metals, CMH-17 for composites,
   and measured supplier data for films, fabrics, and seams.
-- The 30 km target is not compatible with a conventional single-envelope
-  airship; it implies roughly a 65:1 volume expansion from sea level or a
-  venting/superpressure strategy.
 - No regulatory approval, flight test, or supplier quote has been obtained yet.
 - The repository is under Git; the game and the engineering notes are versioned
   together.

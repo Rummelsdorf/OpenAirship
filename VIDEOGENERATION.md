@@ -4,13 +4,7 @@
 video report on progress in aerospace engineering/research, centred on this
 repository (OpenAirship / Open LTA, lighter-than-air technology).
 
-**How to use:** copy everything between `PROMPT START` and `PROMPT END`,
-replace the `{{...}}` variables, and give it to the agent together with a
-pointer to this repository. The agent must also follow [`AGENTS.md`](AGENTS.md).
-
 ---
-
-## PROMPT START
 
 ### Role
 
@@ -174,8 +168,8 @@ terminology, and caveats:
 
 | # | Segment | Time | Content |
 |---|---|---|---|
-| 1 | Title | ~10 s | "OpenAirship Weekly — {{WEEK}}", date range, "AI-generated research summary" disclosure |
-| 2 | Agenda | ~15 s | 3 external items + internal progress + deep dive + this week in airship history |
+| 1 | Title | ~10 s | "Hello, I am Amy medium, welcome to OpenAirship Weekly — {{WEEK}}", date range, "AI-generated research summary" disclosure |
+| 2 | Agenda | ~15 s | external items + internal progress + deep dive + this week in airship history |
 | 3–5 | External items ×7 | <60 s each | Real photo/figure/video panel with on-screen credit + source URL · what happened · why it matters for OpenAirship · source + date footer (text-only only with the on-screen reason required by the media-first rule) |
 | 6 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes |
 | 7 | Deep dive | ~50 s | One topic visualised (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
@@ -285,7 +279,7 @@ if time is short, shorten other segments first; never drop it.
 - `LANGUAGE=de` → `~/models/de_DE-thorsten-high.onnx`
   (fallback: `~/models/de_DE-thorsten_emotional-medium.onnx`)
 - Mention the piper model name in the introduction of the narration ('Hello,
-  i am Amy Medium, welcome to...').
+  i am Amy Medium, welcome to...' or 'Hallo, ich bin Thorsten High, willkommen zu...').
 - Verify the model file exists first; if missing, stop and report the exact
   missing path. Never `sudo apt`/`pip install` without explicit human approval.
 - Per scene:
@@ -305,10 +299,10 @@ if time is short, shorten other segments first; never drop it.
   muted source clip trimmed to the scene length — `trim`/`setpts`, loop
   or pad-freeze if short, `scale`/`crop` to the panel rectangle,
   `overlay` — original clip audio dropped). Assembly must be
-  reproducible from a script committed with the episode (e.g.
-  `build_video.py` including the ffmpeg clip/concat/loudnorm/thumb
-  steps), not manual one-off commands — record any command that cannot
-  be scripted in the episode `README.md`.
+  reproducible from a script committed with the episode (e.g. 
+  'videos/generate_weekly_video.py' + 'episode.json' including the ffmpeg 
+  clip/concat/loudnorm/thumb  steps), not manual one-off commands — record 
+  any command that cannot be scripted in the episode `README.md`.
 - Music: only if a licensed file is provided under `assets/music/`;
   otherwise silent narration only. If used: duck under voice
   (`sidechaincompress`) and keep it ≥ 20 dB below narration.
@@ -388,8 +382,6 @@ actually executed (with QC numbers above); known limitations (e.g. search
 unavailable segments, TTS pronunciation issues); and any decision needing
 human review (publishing, committing media, installing packages, language
 or voice choice). Do not claim any test, search, or render you did not run.
-
-## PROMPT END
 
 ---
 
