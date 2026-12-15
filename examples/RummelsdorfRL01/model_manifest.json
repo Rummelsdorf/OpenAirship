@@ -62,6 +62,10 @@
     ],
     "gondola_length_m": 13.0,
     "gondola_width_m": 3.2,
+    "canopy_diagonal_lattice": "two helical metal ribbon families (+-38 deg) over transparent canopy",
+    "staircase": "27-tread straight flight, sun-deck aft landing through stairwell gap to gondola aft roof hatch",
+    "gas_cells_beneath_sun_deck": "8 opaque segmented cell crowns (2 rows x 4) under deck floor",
+    "sun_deck_furnishing": "bathing towels on floor (benches removed)",
     "fin_configuration": "X (45 deg), fixed + teal control surfaces",
     "propulsion_modelled": "2 turbine pods w/ rear ducted fans, 2 gondola electric ducted fans, 2 external H2 fuel tanks"
   },
@@ -89,7 +93,7 @@
     "hot_air_share_of_day_net_lift_pct_at_SL": 2.6,
     "mass_budget_kg": {
       "envelope_lower_canopy_ribs_h2_cell_film": 1050,
-      "solar_shell_and_sun_deck_structure": 750,
+      "solar_shell_extra_panels_sun_deck_and_staircase": 950,
       "frame_keel_fins_nose_tail_fittings": 500,
       "gondola_structure_and_interior": 600,
       "propulsion_2x_turbine_pods_plus_2_electric_ducted_fans": 650,
@@ -98,10 +102,10 @@
       "avionics_ballonets_valves_ballast_landing_gear": 350
     },
     "payload_kg": 1000,
-    "total_mass_kg": 6150,
-    "margin_SL_day_pct": 21.3,
-    "margin_SL_night_pct": 18.2,
-    "margin_1000m_day_pct": 10.1,
+    "total_mass_kg": 6350,
+    "margin_SL_day_pct": 17.5,
+    "margin_SL_night_pct": 14.5,
+    "margin_1000m_day_pct": 6.6,
     "drag_power_estimates": {
       "80kmh_CdFront0.06": {
         "drag_N": 3380,
@@ -121,21 +125,23 @@
       }
     },
     "solar_estimate": {
-      "array_area_m2_assumed": 180.0,
-      "peak_kWp_at_1000W_m2_22pct": 39.6,
-      "note": "First-order only. Surplus solar for electrolysis is of order 1-2.5 kg H2/day (DESIGN.md) - makeup and fuel supplement, not a daily lift refill."
+      "array_area_m2_assumed_effective": 340.0,
+      "modelled_gross_panel_area_m2_approx": 400,
+      "peak_kWp_at_1000W_m2_22pct": 74.8,
+      "layers_modelled": "inner shell 2 m below canopy + outer skin 0.5 m inside canopy (+-58/72 deg) + under-deck wing panels",
+      "note": "First-order only; layers mutually shade, so effective area < gross. Surplus solar for electrolysis is of order 2-4 kg H2/day on a good day (DESIGN.md) - makeup and fuel supplement, not a daily lift refill."
     },
     "note": "Volume/surface integrated from hull profile; lift from airship-equation.md with ISA densities. Mass budget is a concept target allocation (DESIGN.md), not a closed mass statement."
   },
   "statistics": {
-    "objects": 209,
-    "vertices": 53670,
-    "triangles": 97742
+    "objects": 356,
+    "vertices": 62598,
+    "triangles": 115066
   },
   "limitations": [
     "Concept phase only; no vehicle built, nothing certified.",
     "Mass budget is a target allocation, not mass-closed; 1000 m margin is thin and needs ballonet/vent trim design.",
-    "Modelled H2 body (0.86 R) is a schematic inner volume, not a cell-by-cell tank layout; He blanket is the shell space outside it and is not meshed as a separate surface.",
+    "Modelled H2 body (0.86 R) is a schematic inner volume, not a cell-by-cell tank layout; the 8 opaque cell crowns under the sun deck are the visible upper cells. He blanket is the shell space outside the H2 body and is not meshed as a separate surface. Extra solar layers (canopy skin + under-deck wings) mutually shade; effective area assumed 340 m2 of ~400 m2 gross, and their mass is in the budget.",
     "Solar/electrolysis/battery sizing is first-order; daily H2 harvest (~1-2.5 kg from surplus) cannot refill lift cells.",
     "CFD STL is separate overlapping shells, not a watertight union - repair before meshing.",
     "Transparent canopy material is a promotional alpha shader, not a physical ETFE transmission model."

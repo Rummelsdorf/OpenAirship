@@ -13,7 +13,7 @@ Outputs, written next to this script (examples/RummelsdorfRL01/):
     RummelsdorfRL01.glb          glTF binary for web/real-time viewers
     RummelsdorfRL01_CFD.stl      simplified surface for external-flow CFD
     model_manifest.json          dimensions, lift/mass/power estimates
-    renders/*.png                nine promotional preview renders
+    renders/*.png                ten promotional preview renders
 
 Design (user decisions, 2026-12-15): hybrid helium / hydrogen / solar
 hot-air. Upper hull half transparent; solar cells 2 m below the canopy
@@ -482,16 +482,29 @@ def build_materials() -> None:
                                      metallic=0.0, roughness=0.55)
     MAT["bench"] = make_material("DeckBench_White", "#e8e2d4", metallic=0.05,
                                  roughness=0.6)
+    MAT["lattice"] = make_material("CanopyLattice_Metal", "#76808a",
+                                   metallic=0.8, roughness=0.35)
+    MAT["cellcrown"] = make_material("GasCellCrown_Opaque", "#b09a71",
+                                     metallic=0.15, roughness=0.65)
+    MAT["towel_coral"] = make_material("Towel_Coral", "#e0704f",
+                                       metallic=0.0, roughness=0.9)
+    MAT["towel_aqua"] = make_material("Towel_Aqua", "#2a9d8f",
+                                      metallic=0.0, roughness=0.9)
+    MAT["towel_sand"] = make_material("Towel_Sand", "#e9c46a",
+                                      metallic=0.0, roughness=0.9)
+    MAT["towel_white"] = make_material("Towel_White", "#f2ede2",
+                                       metallic=0.0, roughness=0.9)
     MAT["equip"] = make_material("Equipment_Silver", "#b4bcc2",
                                  metallic=0.75, roughness=0.38)
 
 
 def add_rounded_box(name, size, location, collection, material, bevel=0.05,
-                    segments=2, rot_x=0.0, rot_y=0.0):
+                    segments=2, rot_x=0.0, rot_y=0.0, rot_z=0.0):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.scale(bm, vec=Vector(size), verts=bm.verts)
     mat = (Matrix.Translation(Vector(location))
+           @ Matrix.Rotation(rot_z, 4, "Z")
            @ Matrix.Rotation(rot_x, 4, "X")
            @ Matrix.Rotation(rot_y, 4, "Y"))
     bmesh.ops.transform(bm, matrix=mat, verts=bm.verts)
@@ -572,6 +585,9 @@ def build_hull(col):
                                f"CanopyRing_{k:02d}", col, MAT["rib"])
         set_smooth(band)
         objs.append(band)
+    # Diagonal metal lattice over the transparent canopy (helical
+    # ribbons in two crossing families; see build_diagonal_lattice).
+    objs.extend(build_diagonal_lattice(col))
     # Lower-hull frame seams.
     verts, faces = [], []
     segments = 72
@@ -617,6 +633,54 @@ def _longitudinal_ribbon(theta_deg, r_offset, half_width_deg, u0, u1,
     obj = mesh_object(name, verts, faces, col, material=material)
     recalc_normals(obj)
     return obj
+
+
+def build_diagonal_lattice(col):
+    """Diamond lattice of helical metal ribbons over the canopy.
+
+    Two families of helices (theta wraps linearly with x at
+    +-5.5 deg/m, i.e. ~38 deg to the longitudinal axis on the hull
+    surface) cross over the transparent sector. Only segments
+    inside the canopy sector (|theta| <= 80 deg from top) are built,
+    as one ribbon mesh per family, 0.09 m proud of the canopy.
+    """
+    objs = []
+    rate_deg_per_m = 5.5
+    half_width_deg = 0.9
+    xs = [float(x) for x in np.arange(-26.0, 26.1, 1.3)]
+    for sign, tag in ((1, "Rising"), (-1, "Falling")):
+        verts, faces = [], []
+        for start_deg in range(0, 360, 18):
+            prev = None
+            for x in xs:
+                r = hull_radius_at_x(x)
+                if r < 1.6:
+                    prev = None
+                    continue
+                th_raw = start_deg + sign * rate_deg_per_m * (x + 26.0)
+                th_norm = ((th_raw + 180.0) % 360.0) - 180.0
+                if abs(th_norm) > 80.0:
+                    prev = None
+                    continue
+                point = (x, math.radians(th_norm), r + 0.09)
+                if prev is not None:
+                    for (px, pth, pr), (nx, nth, nr) in (
+                            (prev, point),):
+                        base = len(verts)
+                        for (qx, qth, qr) in ((px, pth, pr), (nx, nth, nr)):
+                            for dth in (-half_width_deg, half_width_deg):
+                                a = math.radians(
+                                    math.degrees(qth) + dth)
+                                verts.append((qx, qr * math.sin(a),
+                                              qr * math.cos(a)))
+                        faces.append((base, base + 1, base + 3, base + 2))
+                prev = point
+        objs.append(mesh_object(f"CanopyDiagonalLattice_{tag}", verts,
+                                faces, col, material=MAT["lattice"],
+                                smooth=False))
+    log(f"diagonal lattice: 2 helical families over canopy "
+        f"({len(objs[0].data.polygons)}+{len(objs[1].data.polygons)} strips)")
+    return objs
 
 
 def _band(name, u0, u1, material, col, offset=0.02):
@@ -741,10 +805,31 @@ def build_solar_shell_and_deck(col):
     log(f"solar shell: {idx} stations x {len(rows_deg)} rows, "
         f"2.0 m below canopy, centre skylight strip open")
 
-    # Deck floor + edge beams + under-deck beams.
+    # Deck floor, with a stairwell gap at the aft centre (x -10.6..-9.7,
+    # y +-0.95) where the gondola staircase arrives: main floor forward,
+    # aft landing behind the gap, side strips beside the gap.
     objs.append(add_rounded_box(
-        "SunDeck_Floor", (2 * DECK_HALF_LEN, 2 * DECK_HALF_WIDTH, 0.18),
-        (0.0, 0.0, DECK_Z), col, MAT["deck"], bevel=0.04, segments=2))
+        "SunDeck_Floor_Main", (21.2, 2 * DECK_HALF_WIDTH, 0.18),
+        (0.9, 0.0, DECK_Z), col, MAT["deck"], bevel=0.04, segments=2))
+    objs.append(add_rounded_box(
+        "SunDeck_Floor_AftLanding", (0.9, 2 * DECK_HALF_WIDTH, 0.18),
+        (-11.05, 0.0, DECK_Z), col, MAT["deck"], bevel=0.04, segments=2))
+    for side in (-1.0, 1.0):
+        objs.append(add_rounded_box(
+            f"SunDeck_Floor_StairStrip_{int(side):+d}",
+            (0.9, 1.55, 0.18), (-10.15, side * 1.725, DECK_Z), col,
+            MAT["deck"], bevel=0.04, segments=2))
+    # Dark hatch trim framing the stairwell opening.
+    for side in (-1.0, 1.0):
+        objs.append(add_boxes(
+            f"StairwellTrim_{int(side):+d}",
+            [((1.15, 0.12, 0.06), (-10.15, side * 0.99, DECK_Z + 0.11))],
+            col, MAT["deck_dark"]))
+    for tx in (-10.62, -9.68):
+        objs.append(add_boxes(
+            f"StairwellTrimX_{tx:+.1f}",
+            [((0.12, 2.1, 0.06), (tx, 0.0, DECK_Z + 0.11))],
+            col, MAT["deck_dark"]))
     for side in (-1.0, 1.0):
         objs.append(add_rounded_box(
             f"SunDeck_EdgeBeam_{int(side):+d}",
@@ -770,19 +855,33 @@ def build_solar_shell_and_deck(col):
             (DECK_HALF_LEN - 0.3, y, DECK_Z + 0.88), 0.045,
             f"SunDeckRailTop_{int(side):+d}", col, MAT["metal_dark"],
             segments=10))
-    # Benches facing inward, loungers aft.
-    bench_boxes = []
-    for bx in (-7.5, -2.5, 2.5, 7.5):
-        for side in (-1.0, 1.0):
-            bench_boxes.append(((2.0, 0.55, 0.12),
-                                (bx, side * 1.85, DECK_Z + 0.45)))
-            bench_boxes.append(((2.0, 0.12, 0.55),
-                                (bx, side * 2.08, DECK_Z + 0.72)))
-            bench_boxes.append(((0.12, 0.45, 0.36),
-                                (bx - 0.85, side * 1.85, DECK_Z + 0.24)))
-            bench_boxes.append(((0.12, 0.45, 0.36),
-                                (bx + 0.85, side * 1.85, DECK_Z + 0.24)))
-    objs.append(add_boxes("SunDeck_Benches", bench_boxes, col, MAT["bench"]))
+    # Bathing towels laid on the deck floor (benches removed by
+    # request): flat towel, white end stripe and a rolled head end.
+    towel_specs = [
+        (7.5, -1.25, 12.0, "towel_coral"),
+        (4.2, 1.30, -18.0, "towel_aqua"),
+        (0.6, -1.40, 24.0, "towel_sand"),
+        (-3.4, 1.20, -9.0, "towel_coral"),
+        (-6.8, -1.15, 19.0, "towel_aqua"),
+    ]
+    for ti, (tx, ty, tdeg, tmat) in enumerate(towel_specs):
+        th = math.radians(tdeg)
+        ux, uy = math.cos(th), math.sin(th)
+        vx, vy = -math.sin(th), math.cos(th)
+        objs.append(add_rounded_box(
+            f"BathingTowel_{ti}", (1.75, 0.72, 0.035),
+            (tx, ty, DECK_Z + 0.115), col, MAT[tmat], bevel=0.015,
+            segments=2, rot_z=th))
+        objs.append(add_rounded_box(
+            f"BathingTowelStripe_{ti}", (0.28, 0.74, 0.012),
+            (tx - 0.62 * ux, ty - 0.62 * uy, DECK_Z + 0.138), col,
+            MAT["towel_white"], bevel=0.005, segments=1, rot_z=th))
+        objs.append(add_cylinder_between(
+            (tx + 0.74 * ux - 0.30 * vx, ty + 0.74 * uy - 0.30 * vy,
+             DECK_Z + 0.17),
+            (tx + 0.74 * ux + 0.30 * vx, ty + 0.74 * uy + 0.30 * vy,
+             DECK_Z + 0.17), 0.085, f"BathingTowelRoll_{ti}", col,
+            MAT[tmat], segments=12))
     # Equipment lockers (electrolyser / battery) at aft deck corners.
     for side in (-1.0, 1.0):
         objs.append(add_rounded_box(
@@ -810,16 +909,151 @@ def build_solar_shell_and_deck(col):
             (-DECK_HALF_LEN + 0.5, y, z), (-DECK_HALF_LEN + 0.5, y, 0.6),
             0.20, f"HotAirDrop_{int(side):+d}", col, MAT["duct"],
             segments=14))
-    # Under-deck equipment: battery packs visible below deck edges.
-    pack_boxes = []
-    for bx in (-8, -4, 0, 4, 8):
-        for side in (-1.0, 1.0):
-            pack_boxes.append(((3.2, 0.8, 0.9),
-                               (bx, side * 2.0, DECK_Z - 1.55)))
-    objs.append(add_boxes("BatteryPacks_UnderDeck", pack_boxes, col,
-                          MAT["equip"]))
+    # Batteries now sit in the gondola aft bay (concept); the space
+    # under the deck is occupied by the opaque gas-cell crowns
+    # (build_gas_cell_crowns) and the gondola staircase.
     log(f"sun deck: floor {2*DECK_HALF_LEN:.0f} x {2*DECK_HALF_WIDTH:.1f} m "
-        f"at z={DECK_Z} m, railings, benches, hot-air ducts")
+        f"at z={DECK_Z} m, railings, towels, hot-air ducts, stairwell")
+    return objs
+
+
+def build_gas_cell_crowns(col):
+    """Opaque segmented lifting-gas cells directly beneath the sun deck.
+
+    Two longitudinal rows (y = +-2.3 m, clear of the centre staircase),
+    four segments each, crowns just under the deck floor/beams. These
+    are the visible upper cells under the deck; the main H2 cell body
+    below them (build_gas_cells) remains the schematic bulk volume.
+    """
+    objs = []
+    for side in (-1.0, 1.0):
+        for ci, cx in enumerate((-7.8, -2.6, 2.6, 7.8)):
+            objs.append(add_uv_sphere(
+                (cx, side * 2.3, 1.55), 1.0,
+                f"GasCellCrown_{int(side):+d}_{ci}", col, MAT["cellcrown"],
+                scale=(2.35, 1.22, 1.22), segments=28, rings=14))
+            # Dark strap bands around each segment (seam/retention).
+            for bi, bx in enumerate((cx - 1.25, cx + 1.25)):
+                objs.append(add_cylinder_between(
+                    (bx - 0.09, side * 2.3, 1.55),
+                    (bx + 0.09, side * 2.3, 1.55), 1.24,
+                    f"GasCellStrap_{int(side):+d}_{ci}_{bi}", col,
+                    MAT["h2seam"], segments=24))
+    log("gas-cell crowns: 8 opaque segments under the sun deck")
+    return objs
+
+
+def build_staircase(col):
+    """Straight flight: sun-deck aft landing -> gondola aft roof hatch.
+
+    Top tread just below deck level aft of the main floor (through
+    the stairwell gap), descending forward/down the hull centreline
+    between the gas-cell rows to a landing on the gondola roof aft
+    end (x ~ +1.5 m), where a teal hatch drops into the gondola.
+    27 treads, rise 0.378 m, going 0.43 m (~41 deg steep ship stair).
+    """
+    objs = []
+    step0_x, step0_z = -10.0, 2.67
+    dx, dz, n_treads = 0.43, 0.378, 27
+    tread_boxes = []
+    for i in range(n_treads):
+        tread_boxes.append(((0.46, 1.9, 0.07),
+                            (step0_x + i * dx, 0.0, step0_z - i * dz)))
+    objs.append(add_boxes("Staircase_Treads", tread_boxes, col,
+                          MAT["deck"]))
+    last_x = step0_x + (n_treads - 1) * dx
+    last_z = step0_z - (n_treads - 1) * dz
+    for side in (-1.0, 1.0):
+        tag = f"{int(side):+d}"
+        objs.append(add_cylinder_between(
+            (step0_x - 0.25, side * 0.88, step0_z - 0.30),
+            (last_x + 0.25, side * 0.88, last_z - 0.30), 0.09,
+            f"Staircase_Stringer_{tag}", col, MAT["deck_dark"],
+            segments=10))
+        objs.append(add_cylinder_between(
+            (step0_x - 0.30, side * 0.95, step0_z + 0.95),
+            (last_x + 0.30, side * 0.95, last_z + 0.95), 0.045,
+            f"Staircase_Handrail_{tag}", col, MAT["metal_dark"],
+            segments=10))
+        for i in range(0, n_treads, 3):
+            sx = step0_x + i * dx
+            sz = step0_z - i * dz
+            objs.append(add_cylinder_between(
+                (sx, side * 0.92, sz), (sx, side * 0.92, sz + 0.92),
+                0.03, f"Staircase_Baluster_{tag}_{i}", col,
+                MAT["metal_dark"], segments=8))
+    # Bottom landing on the gondola roof + teal aft hatch into cabin.
+    objs.append(add_rounded_box(
+        "Staircase_BottomLanding", (1.5, 2.0, 0.14), (1.55, 0.0, -7.32),
+        col, MAT["deck_dark"], bevel=0.03, segments=2))
+    objs.append(add_rounded_box(
+        "Gondola_AftRoofHatch", (1.1, 1.3, 0.18), (1.55, 0.0, -7.48),
+        col, MAT["accent"], bevel=0.04, segments=2))
+    log(f"staircase: {n_treads} treads, deck aft landing "
+        f"(x={step0_x:.1f} m, z={step0_z:.2f} m) to gondola aft roof "
+        f"hatch (x=+1.55 m, z=-7.4 m)")
+    return objs
+
+
+def build_extra_solar(col):
+    """More solar area: (a) outer skin directly beneath the canopy
+    over the upper hull sides, (b) under-deck wing panels flanking
+    the sun deck below floor level, angled up toward the canopy."""
+    objs = []
+    # (a) Outer skin just inside the canopy: rows at +-58 / +-72 deg,
+    #     0.5 m inside the hull surface.
+    panel_len, thick = 3.0, 0.06
+    rows = ((-72.0, 1.7), (-58.0, 1.9), (58.0, 1.9), (72.0, 1.7))
+    s = 0.24 * LENGTH
+    s_end = 0.62 * LENGTH
+    idx = 0
+    while s + panel_len <= s_end:
+        s_mid = s + panel_len / 2.0
+        x_mid = x_from_station(s_mid)
+        r_base = max(hull_radius_at_x(x_mid) - 0.5, 0.5)
+        ds = 0.6
+        dr_dx = (hull_radius_at_x(x_mid + ds)
+                 - hull_radius_at_x(x_mid - ds)) / (2.0 * ds)
+        rot_y = -math.atan(dr_dx)
+        for row_deg, width in rows:
+            th = math.radians(row_deg)
+            for suffix, r_off, size, mat, bev in (
+                    ("Frame", 0.0, (panel_len + 0.16, width + 0.16, 0.05),
+                     MAT["solar_frame"], 0.02),
+                    ("Panel", 0.07, (panel_len, width, thick),
+                     MAT["solar"], 0.02)):
+                rr = r_base + r_off
+                objs.append(add_rounded_box(
+                    f"CanopySkin{suffix}_{idx:02d}_{int(row_deg):+d}",
+                    size, (x_mid, rr * math.sin(th), rr * math.cos(th)),
+                    col, mat, bevel=bev, segments=2, rot_x=-th,
+                    rot_y=rot_y))
+        s += panel_len + 0.45
+        idx += 1
+    # (b) Under-deck wing panels below deck floor level, flanking
+    #     the sun deck and tilted up/outboard toward the canopy.
+    tilt = math.radians(28.0)
+    wing_stations = (-8.5, -5.1, -1.7, 1.7, 5.1, 8.5)
+    wi = 0
+    for side in (-1.0, 1.0):
+        for cx in wing_stations:
+            y, z = side * 4.05, 2.28
+            objs.append(add_rounded_box(
+                f"UnderDeckWingFrame_{wi}", (3.1, 2.8, 0.05),
+                (cx, y, z - 0.04), col, MAT["solar_frame"], bevel=0.02,
+                segments=2, rot_x=-side * tilt))
+            objs.append(add_rounded_box(
+                f"UnderDeckWingPanel_{wi}", (2.95, 2.65, 0.06),
+                (cx, y + side * 0.03, z + 0.05), col, MAT["solar"],
+                bevel=0.02, segments=2, rot_x=-side * tilt))
+            wi += 1
+        for cx in (-8.5, 0.0, 8.5):
+            objs.append(add_cylinder_between(
+                (cx, side * 2.45, 2.95), (cx, side * 5.0, 1.75), 0.05,
+                f"UnderDeckWingStrut_{int(side):+d}_{cx:+.0f}", col,
+                MAT["deck_dark"], segments=10))
+    log(f"extra solar: canopy skin {idx} stations x 4 rows (0.5 m "
+        f"inside canopy) + {wi} under-deck wing panels")
     return objs
 
 
@@ -1387,11 +1621,18 @@ def build_cameras():
                            (-4.0, 0.0, -1.0), lens=50.0),
         "canopy": add_camera("Cam_Canopy", (34.0, 28.0, 24.0),
                              (4.0, 0.0, 4.5), lens=40.0),
-        # Inside the hull, standing on the sun deck looking forward:
-        # solar shell overhead, deck below, canopy beyond.
+        # Inside the hull, standing at the front of the sun deck
+        # looking aft: towels foreground, stairwell + aft landing at
+        # the far end, solar shell overhead, canopy beyond.
         "sundeck": add_camera("Cam_SunDeckInterior",
-                              (-10.2, 0.0, DECK_Z + 1.35),
-                              (18.0, 0.0, DECK_Z + 0.85), lens=32.0),
+                              (10.2, 0.0, DECK_Z + 1.30),
+                              (-14.0, 0.0, DECK_Z + 0.55), lens=32.0),
+        # Inside the H2 cell body below the deck, on the centreline
+        # looking aft/up the staircase flight: opaque cell crowns
+        # flank above, treads/stringers/handrails recede to the deck.
+        "staircase": add_camera("Cam_StaircaseCells",
+                                (5.0, 0.0, -4.8), (-8.0, 0.0, 0.8),
+                                lens=38.0),
     }
     return cameras
 
@@ -1406,6 +1647,7 @@ VIEWS = [
     ("07_rear_quarter", "rear", 1600, 900),
     ("08_canopy_solar_deck", "canopy", 1600, 900),
     ("09_sundeck_interior", "sundeck", 1600, 900),
+    ("10_staircase_gas_cells", "staircase", 1600, 900),
 ]
 
 
@@ -1484,7 +1726,7 @@ def world_bbox(objects):
 def estimate_mass_budget_kg():
     return {
         "envelope_lower_canopy_ribs_h2_cell_film": 1050,
-        "solar_shell_and_sun_deck_structure": 750,
+        "solar_shell_extra_panels_sun_deck_and_staircase": 950,
         "frame_keel_fins_nose_tail_fittings": 500,
         "gondola_structure_and_interior": 600,
         "propulsion_2x_turbine_pods_plus_2_electric_ducted_fans": 650,
@@ -1535,7 +1777,7 @@ def write_manifest(model_objects, cfd_objects):
                             + LIFT_FRACTIONS["hot_air_deck"]
                             * (1.225 - rho_hot)) * 100)
     bbox_min, bbox_size = world_bbox(model_objects)
-    solar_area_m2 = 180.0
+    solar_area_m2 = 340.0
 
     manifest = {
         "name": "Rummelsdorf Luftschiff RL 01",
@@ -1591,6 +1833,13 @@ def write_manifest(model_objects, cfd_objects):
             "sun_deck_size_m": [2 * DECK_HALF_LEN, 2 * DECK_HALF_WIDTH],
             "gondola_length_m": GONDOLA_LENGTH,
             "gondola_width_m": GONDOLA_WIDTH,
+            "canopy_diagonal_lattice": "two helical metal ribbon families "
+                                      "(+-38 deg) over transparent canopy",
+            "staircase": "27-tread straight flight, sun-deck aft landing "
+                         "through stairwell gap to gondola aft roof hatch",
+            "gas_cells_beneath_sun_deck": "8 opaque segmented cell crowns "
+                                          "(2 rows x 4) under deck floor",
+            "sun_deck_furnishing": "bathing towels on floor (benches removed)",
             "fin_configuration": "X (45 deg), fixed + teal control surfaces",
             "propulsion_modelled": "2 turbine pods w/ rear ducted fans, "
                                    "2 gondola electric ducted fans, "
@@ -1612,11 +1861,17 @@ def write_manifest(model_objects, cfd_objects):
                 (net_lift_kg(volume, 1000, True) / total_kg - 1) * 100, 1),
             "drag_power_estimates": estimate_power_kw(),
             "solar_estimate": {
-                "array_area_m2_assumed": solar_area_m2,
+                "array_area_m2_assumed_effective": solar_area_m2,
+                "modelled_gross_panel_area_m2_approx": 400,
                 "peak_kWp_at_1000W_m2_22pct": round(solar_area_m2 * 0.22, 1),
-                "note": "First-order only. Surplus solar for electrolysis "
-                        "is of order 1-2.5 kg H2/day (DESIGN.md) - makeup "
-                        "and fuel supplement, not a daily lift refill.",
+                "layers_modelled": "inner shell 2 m below canopy + outer "
+                                  "skin 0.5 m inside canopy (+-58/72 deg) "
+                                  "+ under-deck wing panels",
+                "note": "First-order only; layers mutually shade, so "
+                        "effective area < gross. Surplus solar for "
+                        "electrolysis is of order 2-4 kg H2/day on a good "
+                        "day (DESIGN.md) - makeup and fuel supplement, "
+                        "not a daily lift refill.",
             },
             "note": "Volume/surface integrated from hull profile; lift "
                     "from airship-equation.md with ISA densities. Mass "
@@ -1630,8 +1885,12 @@ def write_manifest(model_objects, cfd_objects):
             "Mass budget is a target allocation, not mass-closed; "
             "1000 m margin is thin and needs ballonet/vent trim design.",
             "Modelled H2 body (0.86 R) is a schematic inner volume, not "
-            "a cell-by-cell tank layout; He blanket is the shell space "
-            "outside it and is not meshed as a separate surface.",
+            "a cell-by-cell tank layout; the 8 opaque cell crowns under "
+            "the sun deck are the visible upper cells. He blanket is "
+            "the shell space outside the H2 body and is not meshed as "
+            "a separate surface. Extra solar layers (canopy skin + "
+            "under-deck wings) mutually shade; effective area assumed "
+            "340 m2 of ~400 m2 gross, and their mass is in the budget.",
             "Solar/electrolysis/battery sizing is first-order; daily H2 "
             "harvest (~1-2.5 kg from surplus) cannot refill lift cells.",
             "CFD STL is separate overlapping shells, not a watertight "
@@ -1669,6 +1928,9 @@ def main():
     accent_objs = build_accents(col_hull)
     gas_objs = build_gas_cells(col_internal)
     deck_objs = build_solar_shell_and_deck(col_internal)
+    crown_objs = build_gas_cell_crowns(col_internal)
+    stair_objs = build_staircase(col_internal)
+    extra_solar_objs = build_extra_solar(col_internal)
     fin_objs = build_fins(col_fins)
     gondola_objs = build_gondola(col_gondola)
     pod_objs, nacelles = build_propulsion(col_pods)
@@ -1679,6 +1941,7 @@ def main():
     cameras = build_cameras()
 
     model_objects = (hull_objs + accent_objs + gas_objs + deck_objs
+                     + crown_objs + stair_objs + extra_solar_objs
                      + fin_objs + gondola_objs + pod_objs + marking_objs)
     gondola_body = next(o for o in gondola_objs
                         if o.name == "Gondola_Body")

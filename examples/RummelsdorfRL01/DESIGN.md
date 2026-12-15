@@ -59,37 +59,41 @@ double-digit margin, hence the result.
 | Item | kg |
 | --- | --- |
 | Envelope (lower + transparent canopy + ribs) + H₂ cell film | 1,050 |
-| Solar shell + sun-deck structure, ducts, railings | 750 |
+| Solar shell + extra canopy/under-deck panels + sun-deck structure, ducts, railings, staircase | 950 |
 | Frame/keel/fins/nose-tail fittings | 500 |
 | Gondola structure + interior (13 m, 6 pax + cockpit) | 600 |
 | Propulsion: 2 turbine pods + 2 electric ducted fans | 650 |
 | Batteries (≈160 kWh pack) | 800 |
 | Electrolyser + water/H₂ fuel system (excl. lift gas) | 450 |
 | Avionics, ballonets, valves, ballast, landing gear | 350 |
-| **Structure + systems subtotal** | **5,150** |
+| **Structure + systems subtotal** | **5,350** |
 | Payload (6 pax + 2 crew, user spec) | 1,000 |
-| **Total** | **6,150** |
+| **Total** | **6,350** |
 
-Margins against the budget: **+21 % sea-level day, +18 % sea-level
-night, +10 % at 1,000 m day.** The altitude margin is thin — Phase-1
+Margins against the budget: **+17.5 % sea-level day, +14.5 % sea-level
+night, +6.6 % at 1,000 m day.** (The extra solar layers and staircase added ~200 kg versus the first model iteration.) The altitude margin is thin — Phase-1
 work must either lighten the budget, grow the hull, or restrict the
 design cruise altitude and design the ballonet/vent trim strategy. He/H₂
 gas mass itself is already deducted in the net-lift figures above.
 
 ## 4. Energy: solar, batteries, electrolysis, night flight
 
-- Solar shell: ≈180 m² assumed array inside the canopy (modelled
-  panels: 7 stations × 4 rows over the centre skylight strip).
-  At 1,000 W/m² and 22 % cell efficiency that is ≈40 kWp peak;
-  a good solar day yields of order 75–110 kWh.
+- Solar array (three layers): inner shell 2 m below the canopy
+  (7 stations × 4 rows), outer skin 0.5 m inside the canopy over
+  the upper sides (±58°/±72°, 6 stations × 4 rows), and under-deck
+  wing panels flanking the sun deck below floor level (12 panels).
+  Gross modelled panel area ≈400 m²; **340 m² effective** after
+  inter-layer shading/curvature is assumed. At 1,000 W/m² and 22 %
+  that is ≈75 kWp peak; a good solar day yields of order
+  150–200 kWh before propulsion loads.
 - Drag/power (frontal-area Cd 0.06–0.09, propulsive efficiency 75 %):
   80 km/h needs ≈95–145 kW shaft power; 120 km/h ≈320–480 kW.
   Solar alone therefore cannot sustain cruise — day flight is
   solar+battery(+turbine assist) hybrid, and the two 250 kW-class
   H₂ turboshaft pods cover the 120 km/h dash and night cruise.
-- Electrolysis from *surplus* solar (≈60–120 kWh/day at ≈50 kWh/kg H₂
-  system efficiency) harvests only **≈1.2–2.4 kg H₂/day** (≈11–22 kg
-  of water/day). That is leak makeup and a fuel supplement over
+- Electrolysis from *surplus* solar (≈100–200 kWh/day at ≈50 kWh/kg H₂
+  system efficiency) harvests only **≈2–4 kg H₂/day** (≈18–36 kg
+  of water/day, on a good day with modest propulsion load). That is leak makeup and a fuel supplement over
   weeks — **not** a daily lift-cell refill. Promotional copy must not
   claim otherwise; the honest story is "solar extends endurance and
   slowly replenishes hydrogen".
@@ -97,18 +101,27 @@ gas mass itself is already deducted in the net-lift figures above.
   lift cells; the modelled external saddle tanks (§5) are the fuel
   store, and lift-cell H₂ is reserved for buoyancy. Night cooling of
   the deck removes the 2.6 % hot-air lift — trim by ballonet/ballast
-  and by the 18 % night sea-level margin.
+  and by the 14.5 % night sea-level margin.
 
 ## 5. What the model shows (and what it does not)
 
 Shown: opaque lower hull + transparent upper canopy (±82° sector)
-with aluminium ribs/rings; pale-champagne H₂ cell body at 0.86 R
-with cell seams (the 0.86–1.0 R shell space around it is the helium
-blanket — represented as volume, not meshed as a separate surface);
-curved solar shell 2 m below the canopy with a centre skylight
-strip; walkable sun deck (23 × 5 m at z = +3.05 m) with railings,
-benches, equipment lockers and orange-banded hot-air ducts dropping
-aft into the hull; under-deck battery packs; 13 m gondola (2-crew
+with aluminium ribs/rings plus a diagonal metal lattice (two
+crossing helical ribbon families over the canopy); pale-champagne
+H₂ cell body at 0.86 R with cell seams (the 0.86–1.0 R shell space
+around it is the helium blanket — represented as volume, not meshed
+as a separate surface); curved solar shell 2 m below the canopy
+with a centre skylight strip, plus the outer canopy-skin and
+under-deck wing solar layers of §4; walkable sun deck (23 × 5 m at
+z = +3.05 m) with railings, bathing towels, equipment lockers and
+orange-banded hot-air ducts dropping aft into the hull; **8 opaque
+segmented gas-cell crowns directly beneath the sun-deck floor**
+(two rows flanking the centreline, with dark strap bands); and a
+**27-tread staircase from the sun-deck aft landing, through the
+deck stairwell, down the centreline between the cell rows to a
+landing and teal hatch on the aft gondola roof** (see
+`10_staircase_gas_cells.png` and `09_sundeck_interior.png`);
+13 m gondola (2-crew
 cockpit glazing forward, panoramic panes for 6 passengers, doors,
 keel beam, landing wheels); X-tail fins; 2 turbine pods with rear
 ducted fans and exhaust stacks; 2 electric ducted manoeuvring fans
@@ -135,7 +148,7 @@ certification claim.
 
 ## 7. Open decisions for Phase 1
 
-1. Design cruise altitude (margin at 1,000 m is only 10 %) and the
+1. Design cruise altitude (margin at 1,000 m is only 6.6 %) and the
    ballonet/vent/ballast trim strategy for day↔night transitions.
 2. Real mass budget with supplier data (canopy ETFE + rib areal
    density and solar-shell kg/m² dominate the uncertainty).

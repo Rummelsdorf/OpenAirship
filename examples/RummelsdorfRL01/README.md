@@ -21,10 +21,10 @@ Sizing derivations and honest limits are in [`DESIGN.md`](DESIGN.md).
 | Hull length × diameter | 60.0 × 15.4 m (L/D 3.90) — sizing *result* inside the requested 40–60 m band |
 | Hull volume / surface (from profile) | ≈ 7,701 m³ / ≈ 2,388 m² |
 | Net lift, ISA (first-order) | ≈ 7,459 kg SL day → ≈ 6,769 kg at 1,000 m day |
-| Mass budget total (incl. 1,000 kg payload) | 6,150 kg (margin +21 % SL day, +10 % at 1,000 m) |
+| Mass budget total (incl. 1,000 kg payload) | 6,350 kg (margin +17.5 % SL day, +6.6 % at 1,000 m) |
 | Lift mix (by volume) | H₂ cells 55 % · He inert blanket 30 % · hot-air deck 15 % (≈2.6 % of day lift) |
 | Upper hull | Transparent canopy (±82° sector) + aluminium ribs/rings |
-| Sun deck | Solar shell 2 m below canopy; 23 × 5 m deck at z = +3.05 m, benches, railings, hot-air ducts |
+| Sun deck | Solar shell 2 m below canopy; 23 × 5 m deck at z = +3.05 m, bathing towels, railings, hot-air ducts, staircase to gondola |
 | Gondola | 13 m panoramic cabin, 6 passengers + 2-crew cockpit |
 | Propulsion | 2 H₂ jet-turbine pods w/ rear ducted fans + 2 electric ducted manoeuvring fans + 2 external H₂ tanks |
 | Performance target | 80 km/h cruise, 120 km/h max |
@@ -34,12 +34,20 @@ Sizing derivations and honest limits are in [`DESIGN.md`](DESIGN.md).
 
 - Opaque lower hull with frame seams, teal/gold bands, teal
   cheatlines and “RUMMELSDORF” / “RL 01” lettering (both sides).
-- Transparent upper canopy revealing the pale H₂ cell body (0.86 R,
-  cell seams) with the helium blanket as the shell space outside it.
+- Transparent upper canopy with a diagonal metal lattice (two
+  crossing helical ribbon families) revealing the pale H₂ cell body
+  (0.86 R, cell seams) with the helium blanket as the shell space
+  outside it.
 - Curved solar-cell shell 2 m inside the canopy, centre skylight
-  strip open over the sun deck; deck benches, railings, equipment
-  lockers and orange-banded hot-air ducts are visible through the
-  canopy — and from inside in `09_sundeck_interior.png`.
+  strip open over the sun deck, plus an outer solar skin directly
+  beneath the canopy and under-deck wing panels flanking the deck.
+- Sun deck with bathing towels (no benches), railings, equipment
+  lockers and orange-banded hot-air ducts — from inside in
+  `09_sundeck_interior.png`.
+- 8 opaque segmented gas-cell crowns directly beneath the sun-deck
+  floor, and a 27-tread staircase from the deck aft landing down
+  between the cell rows to a hatch on the aft gondola roof
+  (`10_staircase_gas_cells.png`).
 - Gondola with cockpit glazing, panoramic window panes, passenger
   doors, keel beam, support struts and landing wheels.
 - Hybrid propulsion: turbine pods with intake, exhaust stacks and
@@ -73,7 +81,7 @@ ffmpeg -y -framerate 24 -i renders/video_frames/frame_%04d.png \
 Views produced in `renders/` (1600 × 900): `01_hero`,
 `02_side_starboard`, `03_front`, `04_top`, `05_gondola`,
 `06_tail_fins`, `07_rear_quarter`, `08_canopy_solar_deck`,
-`09_sundeck_interior`.
+`09_sundeck_interior`, `10_staircase_gas_cells`.
 
 ## Files
 
@@ -88,13 +96,13 @@ Views produced in `renders/` (1600 × 900): `01_hero`,
 | `RummelsdorfRL01_CFD.stl` | Simplified separate shells for external-flow CFD after repair |
 | `RummelsdorfRL01_promo.mp4` | 5 s orbit promo video |
 | `model_manifest.json` | Dimensions, first-order estimates, statistics, limitations (machine-readable) |
-| `renders/*.png` | The nine preview renders |
+| `renders/*.png` | The ten preview renders |
 
 ## Limitations
 
 - Concept phase: the hydrogen safety case, mass closure, energy
   closure and certification route are all open (see `DESIGN.md` §7).
-- Solar electrolysis harvests only ≈1–2.5 kg H₂/day from surplus —
+- Solar electrolysis harvests only ≈2–4 kg H₂/day from surplus —
   makeup/fuel supplement, not a daily lift refill (§4).
 - Hot air contributes ≈2.6 % of day net lift at +45 K deck rise;
   the sun deck is primarily a passenger/trim feature (§2).
