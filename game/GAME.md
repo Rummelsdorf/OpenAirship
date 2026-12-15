@@ -351,7 +351,7 @@ answer recorded here (edit this section and commit the decision).
 | # | Question | Recommended default | Gate |
 |---|---|---|---|
 | Q1 | Target user & fidelity ceiling: students/hobbyists, or engineers doing preliminary sizing? How far toward CFD/6-DOF? | Hobbyist-first UI, engineering-honest numbers underneath; P10 only on request | P10 |
-| Q2 | Scope: keep game Scope-A (conventional, 1–4 km)? Add stratospheric Scope-B mode? | Scope-A default; Scope-B as separate gated mode later | P10 |
+| Q2 | Scope: keep game Scope-A (conventional, 1–4 km)? Add stratospheric Scope-B mode? | Scope-A | P10 |
 | Q3 | May UI ever say “validated”? | Only quantified backtest language from P8, with residuals | P8 claims |
 | Q4 | Calibration tolerance: may heuristics be tuned to match historical ships? | Yes, in P8 only, residuals published, constants labelled | P8 |
 | Q5 | Budget/effort for sourced data (prop charts, supplier datasheets, handling-crew reference)? | Use repo/library sources first; external fetch only via `research/` process | P5, P7 |
