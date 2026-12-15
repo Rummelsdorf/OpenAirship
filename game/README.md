@@ -7,6 +7,10 @@ The project is a playable companion to the engineering notes in the repository
 root. It is **not** a certified design tool and does not replace CFD, structural
 analysis, or flight test.
 
+> **Agents:** read [`GAME.md`](GAME.md) before changing the game — it defines
+> how to work here and the step-by-step roadmap to a preliminary-design
+> engineering dashboard.
+
 ## Run it
 
 ```bash
