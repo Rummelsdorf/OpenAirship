@@ -6,7 +6,8 @@ __pycache__
 node_modules/
 
 # Local Research Assets
-research/
+research/assets-local
+
 # Generated Video Artefacts
 videos/weekly/
 
