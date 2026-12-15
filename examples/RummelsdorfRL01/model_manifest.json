@@ -1,0 +1,143 @@
+{
+  "name": "Rummelsdorf Luftschiff RL 01",
+  "type": "Hybrid He/H2/solar-hot-air airship concept",
+  "model_type": "procedural Blender promotional artist's rendition",
+  "generated": "2026-12-15",
+  "blender_version": "4.0.2",
+  "author": {
+    "role": "AI agent",
+    "model": "Muse Ember 1.1 Free",
+    "provider": "opencode",
+    "note": "Procedural bpy from rl01_params.json. Unbuilt concept; not a certified engineering/mass/CFD model."
+  },
+  "units": "metres",
+  "coordinate_system": {
+    "origin": "hull centre",
+    "x": "longitudinal, +X = nose, -X = tail",
+    "y": "lateral, +Y = starboard",
+    "z": "vertical, +Z = up"
+  },
+  "design_decisions": {
+    "payload": "1000 kg = 6 passengers + 2 crew (+baggage/food)",
+    "lift_mix_by_volume": {
+      "h2_cells": 0.55,
+      "he_blanket": 0.3,
+      "hot_air_deck": 0.15
+    },
+    "lift_note": "Mostly hydrogen lift cells; helium is the inert blanket surrounding the H2 cells for safety (modelled as the 0.86-1.0 R shell space). Hot-air deck <15% by volume and, at +45 K, only ~2.6% of net lift (per-volume lift of heated air is ~0.165 kg/m3).",
+    "upper_hull": "Transparent upper half (+-82 deg sector) with aluminium ribs/rings",
+    "solar": "Cells on a curved shell 2.0 m below the canopy over a walkable sun deck (floor z=+3.05 m); electricity for propulsion, batteries, and water electrolysis to hydrogen",
+    "night_propulsion": "2x H2-capable jet-turbine pods with rear ducted fans + 2 electric ducted manoeuvring fans at the gondola",
+    "performance_target": "80 km/h cruise, 120 km/h max",
+    "size": "60.0 x 15.4 m is the sizing result inside the requested 40-60 m band (DESIGN.md)"
+  },
+  "parameters": {
+    "length_m": 60.0,
+    "diameter_m": 15.4,
+    "fin_tip_radius_m": 11.6,
+    "gondola_length_m": 13.0,
+    "gondola_width_m": 3.2,
+    "main_propeller_diameter_m": 3.1,
+    "fan_propeller_diameter_m": 1.7
+  },
+  "dimensions": {
+    "length_m": 60.0,
+    "diameter_m": 15.4,
+    "fineness_ratio_L_over_D": 3.896,
+    "bbox_min_m": [
+      -30.05,
+      -11.123,
+      -10.747
+    ],
+    "bbox_size_m": [
+      61.09,
+      22.246,
+      19.098
+    ],
+    "solar_offset_below_canopy_m": 2.0,
+    "sun_deck_floor_z_m": 3.05,
+    "sun_deck_size_m": [
+      23.0,
+      5.0
+    ],
+    "gondola_length_m": 13.0,
+    "gondola_width_m": 3.2,
+    "fin_configuration": "X (45 deg), fixed + teal control surfaces",
+    "propulsion_modelled": "2 turbine pods w/ rear ducted fans, 2 gondola electric ducted fans, 2 external H2 fuel tanks"
+  },
+  "first_order_estimates": {
+    "hull_volume_m3": 7701.0,
+    "hull_surface_m2": 2387.6,
+    "net_lift_kg_by_altitude_ISA": {
+      "0_m": {
+        "day_hot_air_kg": 7459.3,
+        "night_no_hot_air_kg": 7268.2
+      },
+      "500_m": {
+        "day_hot_air_kg": 7107.8,
+        "night_no_hot_air_kg": 6925.7
+      },
+      "1000_m": {
+        "day_hot_air_kg": 6769.1,
+        "night_no_hot_air_kg": 6595.6
+      },
+      "2000_m": {
+        "day_hot_air_kg": 6128.8,
+        "night_no_hot_air_kg": 5971.7
+      }
+    },
+    "hot_air_share_of_day_net_lift_pct_at_SL": 2.6,
+    "mass_budget_kg": {
+      "envelope_lower_canopy_ribs_h2_cell_film": 1050,
+      "solar_shell_and_sun_deck_structure": 750,
+      "frame_keel_fins_nose_tail_fittings": 500,
+      "gondola_structure_and_interior": 600,
+      "propulsion_2x_turbine_pods_plus_2_electric_ducted_fans": 650,
+      "batteries_about_160kWh_pack": 800,
+      "electrolyser_water_h2_fuel_system_excl_lift_gas": 450,
+      "avionics_ballonets_valves_ballast_landing_gear": 350
+    },
+    "payload_kg": 1000,
+    "total_mass_kg": 6150,
+    "margin_SL_day_pct": 21.3,
+    "margin_SL_night_pct": 18.2,
+    "margin_1000m_day_pct": 10.1,
+    "drag_power_estimates": {
+      "80kmh_CdFront0.06": {
+        "drag_N": 3380,
+        "shaft_power_kW_at_75pct_prop_eff": 100
+      },
+      "80kmh_CdFront0.09": {
+        "drag_N": 5071,
+        "shaft_power_kW_at_75pct_prop_eff": 150
+      },
+      "120kmh_CdFront0.06": {
+        "drag_N": 7606,
+        "shaft_power_kW_at_75pct_prop_eff": 338
+      },
+      "120kmh_CdFront0.09": {
+        "drag_N": 11409,
+        "shaft_power_kW_at_75pct_prop_eff": 507
+      }
+    },
+    "solar_estimate": {
+      "array_area_m2_assumed": 180.0,
+      "peak_kWp_at_1000W_m2_22pct": 39.6,
+      "note": "First-order only. Surplus solar for electrolysis is of order 1-2.5 kg H2/day (DESIGN.md) - makeup and fuel supplement, not a daily lift refill."
+    },
+    "note": "Volume/surface integrated from hull profile; lift from airship-equation.md with ISA densities. Mass budget is a concept target allocation (DESIGN.md), not a closed mass statement."
+  },
+  "statistics": {
+    "objects": 209,
+    "vertices": 53670,
+    "triangles": 97742
+  },
+  "limitations": [
+    "Concept phase only; no vehicle built, nothing certified.",
+    "Mass budget is a target allocation, not mass-closed; 1000 m margin is thin and needs ballonet/vent trim design.",
+    "Modelled H2 body (0.86 R) is a schematic inner volume, not a cell-by-cell tank layout; He blanket is the shell space outside it and is not meshed as a separate surface.",
+    "Solar/electrolysis/battery sizing is first-order; daily H2 harvest (~1-2.5 kg from surplus) cannot refill lift cells.",
+    "CFD STL is separate overlapping shells, not a watertight union - repair before meshing.",
+    "Transparent canopy material is a promotional alpha shader, not a physical ETFE transmission model."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "comment": "Rummelsdorf Luftschiff RL 01: hybrid He/H2/hot-air airship, transparent upper hull, solar sun deck 2 m below canopy. Edit values, re-run: blender --background --python build_rl01.py . Size is a sizing RESULT (40-60 m band requested): 60.0 x 15.4 m closes the first-order mass/lift budget in DESIGN.md. Concept only - NOT mass-closed, NOT certified.",
+  "length_m": 60.0,
+  "diameter_m": 15.4,
+  "fin_tip_radius_m": 11.6,
+  "gondola_length_m": 13.0,
+  "gondola_width_m": 3.2,
+  "main_propeller_diameter_m": 3.1,
+  "fan_propeller_diameter_m": 1.7
+}
