@@ -55,7 +55,7 @@ export function HelpScreen({ onRestart }: Props) {
             </tr>
             <tr>
               <td>Propulsion</td>
-              <td>Engine count and power set top speed; propeller efficiency and diameter trade thrust for mass and drag.</td>
+              <td>Engine count and power set top speed; propeller efficiency (book cruise ceiling 65-70%) and diameter set disc loading; electrical load draws from the same store; vectored thrust gives hover/low-speed control.</td>
             </tr>
             <tr>
               <td>Energy and payload</td>
@@ -76,13 +76,20 @@ export function HelpScreen({ onRestart }: Props) {
         <p>
           This is a reduced-order model, not CFD. It uses the ISA standard atmosphere
           for density and pressure, buoyancy from displaced air minus gas mass,
-          prolate-spheroid geometry for length and wetted area, a volume-based drag
-          coefficient, fin-volume stability, and a thin-wall envelope stress estimate.
-          It is built for believable trade-offs and fast iteration.
+          prolate-spheroid geometry for length and wetted area, a component
+          volume-based drag budget (hull/tail/gondola) with a Reynolds correction,
+          actuator-disc disc-loading/Froude checks, ballonet sizing for a pressure
+          height 300 m above cruise, fin static/damping/control stability with
+          apparent (added) mass, a heaviness+lightness buoyancy fuel budget with a
+          superheat-swing reserve, and a thin-wall envelope stress estimate.
+          Built for believable trade-offs and fast iteration, following the
+          relations in Khoury &amp; Gillett, <i>Airship Technology</i> (1999) as
+          extracted in <i>library/Airship_Technology.md</i>.
         </p>
         <p className="help-caveat">
-          Known simplifications: no full 6-DOF flight dynamics, no gust or thermal
-          model, no detailed structural FEA, and no validated propulsive or aero
+          Known simplifications: no full 6-DOF flight dynamics and no gust model;
+          superheat is a single swing reserve, not a diurnal thermal simulation;
+          no detailed structural FEA and no validated propulsive or aero
           coefficients. Historical values are public approximations.
         </p>
 

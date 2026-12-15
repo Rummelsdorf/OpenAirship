@@ -33,6 +33,10 @@ export interface AirshipDesign {
   energyMass: number;
   systemsMass: number;
   safetySystems: boolean;
+  /** Mission electrical/auxiliary load in kW (Khoury & Gillett Ch.10/13 off-take). */
+  electricalLoadKw: number;
+  /** Whether main propulsors can vector (hover/low-speed control, Ch.4/10/12). */
+  vectoredThrust: boolean;
 }
 
 export interface EnvelopeMaterial {
@@ -131,8 +135,42 @@ export interface DesignMetrics {
   enduranceHours: number;
   rangeKm: number;
 
+  /** Total energy-store draw: propulsion shaft power + electrical load. */
+  totalPowerDrawKw: number;
+  electricalLoadKw: number;
+  /** Fuel that can burn between max takeoff heaviness and max landing
+   * lightness, less the superheat swing reserve (Ch.13). */
+  buoyancyFuelBudgetKg: number;
+  maxHeavinessKg: number;
+  maxLightnessKg: number;
+  superheatSwingKg: number;
+
+  /** Ballonet fraction required for pressure height = cruise + 300 m. */
+  ballonetRequiredFraction: number;
+  /** design.ballonetFraction minus ballonetRequiredFraction. */
+  ballonetMarginFraction: number;
+  /** Alias of maxAltitude: altitude where ballonets empty (gas fills envelope). */
+  pressureHeight: number;
+
+  /** Volume-based drag components; the three sum to dragCoefficient. */
+  hullDragCoefficient: number;
+  tailDragCoefficient: number;
+  gondolaDragCoefficient: number;
+  /** Reynolds number at cruise speed, hull-length based. */
+  reynoldsNumber: number;
+  /** Thrust per unit total propeller disc area at cruise. */
+  discLoadingNPerM2: number;
+  /** Ideal actuator-disc (Froude) efficiency ceiling at cruise. */
+  froudeEfficiency: number;
+
   finIndex: number;
   stabilityScore: number;
+  staticStabilityScore: number;
+  dampingStabilityScore: number;
+  controlPowerScore: number;
+  /** Physical mass + transverse added mass of displaced air (Ch.3/4). */
+  apparentMassTransverseKg: number;
+  apparentMassAxialKg: number;
   structuralMargin: number;
   structuralScore: number;
   safetyScore: number;

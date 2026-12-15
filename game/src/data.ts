@@ -365,7 +365,7 @@ export const DEFAULT_DESIGN: AirshipDesign = {
   ballonetFraction: 0.25,
   engineCount: 3,
   enginePower: 400,
-  propEfficiency: 0.75,
+  propEfficiency: 0.65,
   propDiameter: 4.2,
   finArea: 260,
   hullFinish: 'smooth',
@@ -376,6 +376,8 @@ export const DEFAULT_DESIGN: AirshipDesign = {
   energyMass: 12_000,
   systemsMass: 2_000,
   safetySystems: true,
+  electricalLoadKw: 10,
+  vectoredThrust: true,
 };
 
 export const REFERENCE_BUDGET_USD = 12_000_000;

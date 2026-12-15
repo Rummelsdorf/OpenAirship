@@ -1,4 +1,4 @@
-import { isaAtmosphere } from '../physics';
+import { isaAtmosphere, reynoldsDragFactor } from '../physics';
 import { formatNumber } from '../format';
 import type { AirshipDesign, DesignMetrics } from '../types';
 import { AirshipView } from '../three/AirshipView';
@@ -86,7 +86,7 @@ export function WindTunnelScreen({
           <Stat
             label="Drag coefficient"
             value={metrics.dragCoefficient.toFixed(4)}
-            sub="volume-based C_d"
+            sub={`hull ${metrics.hullDragCoefficient.toFixed(4)} · tail ${metrics.tailDragCoefficient.toFixed(4)} · gondola ${metrics.gondolaDragCoefficient.toFixed(4)}`}
             tone="accent"
           />
           <Stat
@@ -103,7 +103,17 @@ export function WindTunnelScreen({
           <Stat
             label="Reynolds number"
             value={reynolds.toExponential(2)}
-            sub="based on hull length"
+            sub={`hull-length based · cruise Cd factor x${reynoldsDragFactor(metrics.reynoldsNumber).toFixed(2)}`}
+          />
+          <Stat
+            label="Disc loading (cruise)"
+            value={`${formatNumber(metrics.discLoadingNPerM2, 0)} N/m²`}
+            sub={`Froude ideal efficiency ${metrics.froudeEfficiency.toFixed(2)}`}
+          />
+          <Stat
+            label="Apparent mass, transverse"
+            value={`${formatNumber(metrics.apparentMassTransverseKg / 1000, 1)} t`}
+            sub={`physical mass ${formatNumber(metrics.totalMass / 1000, 1)} t + added air mass`}
           />
           <Stat
             label="Maximum speed"
@@ -133,9 +143,11 @@ export function WindTunnelScreen({
         </div>
 
         <p className="model-note">
-          Reduced-order model: buoyancy from the standard atmosphere, volume-based
-          drag, fin-volume stability, and a thin-wall envelope stress estimate. It is
-          predictive for trade-offs, not a substitute for CFD or a structural test.
+          Reduced-order model: buoyancy from the standard atmosphere, component
+          volume-based drag (hull/tail/gondola) with a Reynolds correction,
+          fin static/damping/control stability with apparent mass, and a
+          thin-wall envelope stress estimate. Predictive for trade-offs, not a
+          substitute for CFD or a structural test.
         </p>
       </aside>
     </div>

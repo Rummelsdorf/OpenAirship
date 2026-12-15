@@ -60,20 +60,34 @@ game/
 - **Atmosphere:** ISA layers from sea level to 20 km.
 - **Geometry:** prolate spheroid, `V = (π/6) L D²`, with `L = fineness × D`.
 - **Buoyancy:** displaced-air mass minus gas mass; gas expands with altitude until
-  the envelope is full. Ballonets reserve volume for expansion.
+  the envelope is full. Ballonets reserve volume for expansion, sized by the
+  fraction required for a pressure height 300 m above cruise
+  (`1 − ρ(h)/ρ₀`, Khoury & Gillett Ch.2/8/13).
 - **Mass:** envelope area × areal density, frame factor × structure density,
-  fins, engines and propellers, energy storage, systems, ballast, and payload.
-- **Drag:** volume-based reference area with a base coefficient, fineness
-  penalty, fin-area penalty, hull-finish penalty, and gondola allowance.
+  fins, engines and propellers (+5% if thrust-vectored), energy storage,
+  systems, ballast, and payload.
+- **Drag:** volume-based component budget — bare hull (flat optimum at
+  fineness 4.6–5.5, plus hull-finish and Reynolds penalties) + tail
+  (fin-area scaled) + gondola (frontal-area scaled) — following the
+  Skyship-500 build-up in Ch.3.
 - **Speed:** propeller thrust power balances drag; cruise speed is capped by the
-  power-limited maximum.
-- **Range:** usable energy ÷ shaft power gives endurance; endurance × cruise
-  speed gives still-air range.
-- **Stability:** fin index (fin area ÷ volume^(2/3)) with a fineness penalty.
+  power-limited maximum. Disc loading and the Froude ideal-efficiency ceiling
+  are reported, and propeller efficiency above the 65–70% book cruise ceiling
+  is warned as optimistic.
+- **Range:** usable energy ÷ (shaft power + electrical load) gives endurance;
+  for fuel-cell designs endurance is also capped by the buoyancy fuel budget
+  (max takeoff heaviness + max landing lightness − superheat swing, Ch.13),
+  because burned hydrogen lightens the ship. Battery mass does not burn off.
+- **Stability:** separate static (fin restoring vs hull Munk moment), damping, and
+  control-power scores from the fin index, with apparent (added) mass of the
+  displaced air reported alongside physical mass. Hover control needs
+  vectored thrust; fins alone give none.
 - **Structure:** thin-wall hoop and bending stress against envelope tensile
   strength, reported as a margin.
-- **Safety:** gas choice, safety systems, structural margin, stability, ballonet
-  volume, engine redundancy, altitude margin, and UV resistance.
+- **Safety:** gas choice, safety systems, structural margin, stability
+  sub-scores, ballonet margin vs required, engine redundancy, altitude
+  margin, and UV resistance. Mission winds above 12.9 m/s (25 kt) fail
+  ground handling.
 - **Cost:** envelope, frame, fins, propulsion, energy, systems, and gas.
 
 These are deliberately simple, transparent relations intended to make trade-offs
@@ -109,8 +123,10 @@ definitions vary by source, so treat close values as approximate.
 
 ## Known limitations
 
-- No 6-DOF flight dynamics, gusts, thermal model, or detailed propulsive/aero
-  coefficients.
+- No 6-DOF flight dynamics or gust model; superheat is a single swing
+  reserve, not a diurnal thermal simulation; no detailed propulsive
+  (part-power SFC curves, propeller charts) or aero coefficients beyond the
+  reduced-order relations above.
 - No structural FEA; envelope stress is a thin-wall estimate.
 - Historical values are approximate and mix useful lift with payload.
 - Local saves are per browser profile and can be lost if site data is cleared.

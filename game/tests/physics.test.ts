@@ -4,6 +4,7 @@ import {
   evaluateDesign,
   hullGeometry,
   isaAtmosphere,
+  requiredBallonetFraction,
   scoreDesign,
   simulateMission,
 } from '../src/physics';
@@ -76,6 +77,143 @@ describe('design evaluation', () => {
     const smooth = evaluateDesign({ ...DEFAULT_DESIGN, hullFinish: 'smooth' });
     expect(rough.dragCoefficient).toBeGreaterThan(smooth.dragCoefficient);
   });
+
+  it('breaks drag into hull, tail and gondola components that sum to the total', () => {
+    const metrics = evaluateDesign(DEFAULT_DESIGN);
+    const sum =
+      metrics.hullDragCoefficient + metrics.tailDragCoefficient + metrics.gondolaDragCoefficient;
+    expect(sum).toBeCloseTo(metrics.dragCoefficient, 6);
+    expect(metrics.hullDragCoefficient).toBeGreaterThan(0);
+    expect(metrics.tailDragCoefficient).toBeGreaterThan(0);
+    expect(metrics.gondolaDragCoefficient).toBeGreaterThan(0);
+    expect(metrics.reynoldsNumber).toBeGreaterThan(0);
+  });
+
+  it('has a flat drag optimum in the book fineness range 4.6-5.5', () => {
+    const at = (fineness: number) => evaluateDesign({ ...DEFAULT_DESIGN, fineness });
+    expect(at(5).dragCoefficient).toBeLessThan(at(3).dragCoefficient);
+    expect(at(5).dragCoefficient).toBeLessThan(at(7).dragCoefficient);
+    expect(at(4.6).dragCoefficient).toBeCloseTo(at(5.5).dragCoefficient, 2);
+  });
+
+  it('penalises low Reynolds number for small ships at altitude', () => {
+    const small = evaluateDesign({
+      ...DEFAULT_DESIGN,
+      volume: 5_000,
+      cruiseAltitude: 4_000,
+      finArea: 41,
+    });
+    const large = evaluateDesign({ ...DEFAULT_DESIGN, cruiseAltitude: 4_000 });
+    expect(small.reynoldsNumber).toBeLessThan(large.reynoldsNumber);
+    expect(small.dragCoefficient).toBeGreaterThan(large.dragCoefficient);
+  });
+
+  it('counts transverse apparent mass above the physical mass', () => {
+    const metrics = evaluateDesign(DEFAULT_DESIGN);
+    expect(metrics.apparentMassTransverseKg).toBeGreaterThan(metrics.totalMass);
+    expect(metrics.apparentMassAxialKg).toBeGreaterThan(metrics.totalMass);
+    expect(metrics.apparentMassAxialKg).toBeLessThan(metrics.apparentMassTransverseKg);
+  });
+
+  it('warns when propeller efficiency exceeds the book cruise ceiling', () => {
+    const metrics = evaluateDesign({ ...DEFAULT_DESIGN, propEfficiency: 0.82 });
+    expect(metrics.warnings.join(' ')).toMatch(/propeller efficiency.*ceiling|ceiling.*propeller/i);
+    const defaultMetrics = evaluateDesign(DEFAULT_DESIGN);
+    expect(defaultMetrics.warnings.join(' ')).not.toMatch(/propeller efficiency.*ceiling/i);
+  });
+
+  it('warns when chosen efficiency beats the Froude disc ideal (high disc loading)', () => {
+    const metrics = evaluateDesign({
+      ...DEFAULT_DESIGN,
+      propDiameter: 2,
+      propEfficiency: 0.85,
+      engineCount: 6,
+      enginePower: 1_200,
+    });
+    expect(metrics.froudeEfficiency).toBeGreaterThan(0);
+    expect(metrics.discLoadingNPerM2).toBeGreaterThan(0);
+    expect(metrics.warnings.join(' ')).toMatch(/Froude|disc loading/i);
+  });
+
+  it('adds electrical load to the power draw and shortens endurance', () => {
+    const noLoad = evaluateDesign({ ...DEFAULT_DESIGN, electricalLoadKw: 0 });
+    const loaded = evaluateDesign({ ...DEFAULT_DESIGN, electricalLoadKw: 200 });
+    expect(loaded.totalPowerDrawKw).toBeCloseTo(loaded.requiredPower + 200, 6);
+    expect(loaded.enduranceHours).toBeLessThan(noLoad.enduranceHours);
+  });
+
+  it('splits stability into static, damping and control-power scores', () => {
+    const vectored = evaluateDesign(DEFAULT_DESIGN);
+    const fixed = evaluateDesign({ ...DEFAULT_DESIGN, vectoredThrust: false });
+    for (const value of [vectored.staticStabilityScore, vectored.dampingStabilityScore, vectored.controlPowerScore]) {
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThanOrEqual(100);
+    }
+    expect(fixed.controlPowerScore).toBeLessThan(vectored.controlPowerScore);
+    expect(fixed.stabilityScore).toBeLessThan(vectored.stabilityScore);
+  });
+});
+
+describe('ballonet sizing (Khoury & Gillett Ch.2/8/13)', () => {
+  it('requires more ballonet volume for higher pressure heights', () => {
+    expect(requiredBallonetFraction(300)).toBeLessThan(requiredBallonetFraction(1_800));
+    expect(requiredBallonetFraction(1_800)).toBeGreaterThan(0.12);
+    expect(requiredBallonetFraction(1_800)).toBeLessThan(0.2);
+    // 6 km needs more than the book-typical 40% maximum ballonet.
+    expect(requiredBallonetFraction(6_000)).toBeGreaterThan(0.4);
+  });
+
+  it('flags a ballonet too small for the cruise altitude plus margin', () => {
+    const metrics = evaluateDesign({
+      ...DEFAULT_DESIGN,
+      ballonetFraction: 0.05,
+      cruiseAltitude: 4_000,
+    });
+    expect(metrics.ballonetRequiredFraction).toBeGreaterThan(metrics.ballonetMarginFraction + 0.05);
+    expect(metrics.warnings.join(' ')).toMatch(/ballonet/i);
+  });
+
+  it('default design carries enough ballonet for cruise plus 300 m', () => {
+    const metrics = evaluateDesign(DEFAULT_DESIGN);
+    expect(metrics.ballonetMarginFraction).toBeGreaterThanOrEqual(0);
+    expect(metrics.pressureHeight).toBeCloseTo(metrics.maxAltitude, 6);
+  });
+});
+
+describe('buoyancy fuel budget (Khoury & Gillett Ch.13)', () => {
+  it('caps fuel-cell endurance at the heaviness-plus-lightness budget', () => {
+    const design: AirshipDesign = {
+      ...DEFAULT_DESIGN,
+      cruiseSpeed: 10,
+      electricalLoadKw: 0,
+      energyType: 'fuel-cell',
+      energyMass: 30_000,
+    };
+    const metrics = evaluateDesign(design);
+    expect(metrics.buoyancyFuelBudgetKg).toBeGreaterThan(0);
+    expect(metrics.maxHeavinessKg).toBeGreaterThan(0);
+    expect(metrics.maxLightnessKg).toBeGreaterThan(0);
+    expect(metrics.superheatSwingKg).toBeGreaterThan(0);
+    const buoyancyHours = (metrics.buoyancyFuelBudgetKg * 2.0) / metrics.totalPowerDrawKw;
+    expect(metrics.enduranceHours).toBeLessThanOrEqual(buoyancyHours + 1e-6);
+    // Energy store alone would last far longer, so the buoyancy cap must bind.
+    const energyHours = (metrics.energyCapacityKWh * 0.9) / metrics.totalPowerDrawKw;
+    expect(energyHours).toBeGreaterThan(buoyancyHours);
+    expect(metrics.enduranceHours).toBeCloseTo(buoyancyHours, 3);
+  });
+
+  it('does not buoyancy-cap a battery design (mass does not burn off)', () => {
+    const design: AirshipDesign = {
+      ...DEFAULT_DESIGN,
+      cruiseSpeed: 10,
+      electricalLoadKw: 0,
+      energyType: 'battery',
+      energyMass: 30_000,
+    };
+    const metrics = evaluateDesign(design);
+    const energyHours = (metrics.energyCapacityKWh * 0.9) / metrics.totalPowerDrawKw;
+    expect(metrics.enduranceHours).toBeCloseTo(energyHours, 3);
+  });
 });
 
 describe('scoring', () => {
@@ -128,5 +266,37 @@ describe('missions', () => {
     const result = simulateMission(DEFAULT_DESIGN, mission);
     expect(result.success).toBe(false);
     expect(result.warnings.join(' ')).toMatch(/headwind/i);
+  });
+
+  it('fails ground handling above the 25 kt book limit even with enough cruise speed', () => {
+    const mission = {
+      ...MISSIONS[0],
+      windSpeed: 15,
+      rangeKm: 100,
+    };
+    const result = simulateMission(DEFAULT_DESIGN, mission);
+    expect(result.success).toBe(false);
+    expect(result.warnings.join(' ')).toMatch(/ground-handling|25 kt/i);
+  });
+
+  it('fails a mission whose fuel burn exceeds the buoyancy fuel budget', () => {
+    const design: AirshipDesign = {
+      ...DEFAULT_DESIGN,
+      cruiseSpeed: 10,
+      electricalLoadKw: 0,
+      energyType: 'fuel-cell',
+      energyMass: 30_000,
+      payload: 100,
+    };
+    const mission = {
+      ...MISSIONS[0],
+      payload: 100,
+      rangeKm: 20_000,
+      altitude: 1_500,
+      windSpeed: 0,
+      budgetUsd: 100_000_000,
+    };
+    const result = simulateMission(design, mission);
+    expect(result.success).toBe(false);
   });
 });

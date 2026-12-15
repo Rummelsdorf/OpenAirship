@@ -81,6 +81,10 @@ export function MissionsScreen({
             Design ground range:{' '}
             <strong>{formatNumber(Math.max(0, metrics.cruiseSpeed - selected.windSpeed) * 3.6 * metrics.enduranceHours, 0)} km</strong>
           </span>
+          <span>
+            Buoyancy fuel budget:{' '}
+            <strong>{formatNumber(metrics.buoyancyFuelBudgetKg, 0)} kg</strong>
+          </span>
         </div>
 
         <button type="button" className="button primary big" onClick={onRun}>
@@ -132,7 +136,8 @@ export function MissionsScreen({
             <p>
               Select a contract and run the simulation to see whether the current design
               can complete it. The mission uses the design&apos;s cruise speed, energy
-              capacity, stability, structure, and budget.
+              capacity, buoyancy fuel budget, stability, structure, and budget. Surface
+              winds above 12.9 m/s (25 kt) fail ground handling.
             </p>
           </div>
         )}

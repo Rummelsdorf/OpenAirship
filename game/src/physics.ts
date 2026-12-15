@@ -67,6 +67,48 @@ export function hullGeometry(volume: number, fineness: number): {
   return { length, diameter, area };
 }
 
+/**
+ * Sea-level ballonet fraction needed for the given pressure height:
+ * f = 1 - rho(h_ph)/rho_0 (Khoury & Gillett Ch.2/8; derived from ISA).
+ * Book anchor: f = 0.40 gives a pressure height of about 5,010 m.
+ */
+export function requiredBallonetFraction(altitudeM: number): number {
+  const rho0 = isaAtmosphere(0).density;
+  const rho = isaAtmosphere(Math.max(0, altitudeM)).density;
+  return clamp(1 - rho / rho0, 0, 0.95);
+}
+
+/**
+ * Bare-hull volume-based drag coefficient vs fineness (Ch.3).
+ * Flat optimum between fineness 4.6 (wetted-Cd minimum) and 5.5
+ * (volume-Cd minimum); rises quadratically outside that band.
+ */
+export function hullBaseCdVol(fineness: number): number {
+  const outside = Math.max(0, Math.abs(fineness - 5.05) - 0.45);
+  return 0.0175 + 0.0045 * outside * outside;
+}
+
+/** Reynolds drag-rise factor: Cd rises ~55% per decade of Re drop below 1e8 (Ch.3). */
+export function reynoldsDragFactor(reynoldsNumber: number): number {
+  if (!Number.isFinite(reynoldsNumber) || reynoldsNumber <= 0) return 1;
+  const decades = clamp(Math.log10(1e8 / reynoldsNumber), 0, 1);
+  return 1 + 0.55 * decades;
+}
+
+/**
+ * Added-mass factors (Ch.3 anchors): sphere = 0.5 displaced mass (both axes),
+ * transverse cylinder = 1.0 per unit length, slender axial -> small.
+ * Reduced-order interpolation between those anchors; the book's Table 3.5
+ * numeric factors are not legible in the scan, so these are labelled estimates.
+ */
+export function addedMassFactors(fineness: number): {
+  axial: number;
+  transverse: number;
+} {
+  const f = Math.max(1, fineness);
+  return { axial: 0.5 / f, transverse: 1 - 0.5 / f };
+}
+
 function findMaxAltitude(volume: number, gasVolumeSea: number, densityRatio: number): number {
   const gasMass = isaAtmosphere(0).density * densityRatio * gasVolumeSea;
   let low = 0;
@@ -108,7 +150,9 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
   const finMass = design.finArea * 4 * Math.sqrt(structureDensityRatio);
   const engineMass = design.engineCount * design.enginePower * 2.2;
   const propellerMass = design.engineCount * design.propDiameter ** 2 * 1.2;
-  const propulsionMass = engineMass + propellerMass;
+  // Vectoring the main propulsors costs ~4-6% of propulsion-system mass (Ch.10).
+  const propulsionMass =
+    (engineMass + propellerMass) * (design.vectoredThrust ? 1.05 : 1);
   const ballastMass = Math.max(0, netLiftSea * 0.02);
 
   const totalMass =
@@ -125,40 +169,144 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
   const payloadFraction = totalMass > 0 ? design.payload / totalMass : 0;
 
   const refArea = Math.pow(design.volume, 2 / 3);
-  const finishPenalty =
-    design.hullFinish === 'rough' ? 0.01 : design.hullFinish === 'standard' ? 0.003 : 0;
-  const baseCd = 0.021 + 0.0035 * (design.fineness - 5) ** 2;
   const finIndex = design.finArea / refArea;
-  const finPenalty = 0.018 * finIndex;
-  const gondolaPenalty = 0.0022;
-  const dragCoefficient = baseCd + finishPenalty + finPenalty + gondolaPenalty;
+
+  // --- Drag component budget (Ch.3): hull + tail + gondola, volume-based. ---
+  // Bare hull ~0.017 CdVol in the flat optimum (fineness 4.6-5.5); tail adds
+  // ~29% of hull at the reference fin index; gondola by frontal area
+  // (Hoerner smooth-model Cd,frontal 0.09, about twice that as built = 0.18).
+  const finishPenalty =
+    design.hullFinish === 'rough' ? 0.008 : design.hullFinish === 'standard' ? 0.003 : 0;
+  const hullCdAtRe1 = hullBaseCdVol(design.fineness) + finishPenalty;
+  const tailDragCoefficient = 0.0051 * (finIndex / 0.14);
+  const gondolaWidth = 0.32 * geometry.diameter;
+  const gondolaFrontalArea = Math.PI * (gondolaWidth / 2) ** 2;
+  const gondolaDragCoefficient = (0.18 * gondolaFrontalArea) / refArea;
 
   const availablePower = design.engineCount * design.enginePower * 0.95;
-  const maxSpeed =
-    availablePower > 0 && dragCoefficient > 0
+  const speedForPower = (cd: number) =>
+    availablePower > 0 && cd > 0
       ? Math.cbrt(
           (availablePower * 1000 * design.propEfficiency) /
-            (0.5 * cruiseAir.density * dragCoefficient * refArea),
+            (0.5 * cruiseAir.density * cd * refArea),
         )
       : 0;
+
+  // Two-pass Reynolds correction: Cd depends on cruise Re, which depends on
+  // the power-limited cruise speed. First pass assumes no Re penalty.
+  const dragCoefficientPass1 = hullCdAtRe1 + tailDragCoefficient + gondolaDragCoefficient;
+  const provisionalCruiseSpeed = Math.min(
+    design.cruiseSpeed,
+    speedForPower(dragCoefficientPass1) * 0.95,
+  );
+  const reynoldsNumber =
+    (cruiseAir.density * provisionalCruiseSpeed * geometry.length) / 1.81e-5;
+  const hullDragCoefficient = hullCdAtRe1 * reynoldsDragFactor(reynoldsNumber);
+  const dragCoefficient = hullDragCoefficient + tailDragCoefficient + gondolaDragCoefficient;
+
+  const maxSpeed = speedForPower(dragCoefficient);
   const cruiseSpeed = Math.min(design.cruiseSpeed, maxSpeed * 0.95);
   const dragAtCruise =
     0.5 * cruiseAir.density * cruiseSpeed ** 2 * dragCoefficient * refArea;
   const requiredPower =
     design.propEfficiency > 0 ? (dragAtCruise * cruiseSpeed) / design.propEfficiency / 1000 : 0;
 
+  // Actuator-disc bookkeeping at cruise (Ch.5): disc loading and the Froude
+  // ideal-efficiency ceiling. Low disc loading (large, slow props) wins.
+  const totalDiscArea =
+    design.engineCount * Math.PI * (design.propDiameter / 2) ** 2;
+  const discLoadingNPerM2 = totalDiscArea > 0 ? dragAtCruise / totalDiscArea : 0;
+  const froudeEfficiency =
+    cruiseSpeed > 0 && totalDiscArea > 0
+      ? 2 /
+        (1 +
+          Math.sqrt(
+            1 + (2 * dragAtCruise) / (cruiseAir.density * totalDiscArea * cruiseSpeed ** 2),
+          ))
+      : 0;
+
+  // --- Energy draw and the buoyancy fuel budget (Ch.10/13). ---
+  // Electrical off-take draws from the same energy store as propulsion.
+  const electricalLoadKw = Math.max(0, design.electricalLoadKw);
+  const totalPowerDrawKw = requiredPower + electricalLoadKw;
+
+  // Static thrust from actuator-disc momentum theory (Ch.5):
+  // T = (2 * rho * A_disc * P_propulsive^2)^(1/3). Vertical components at the
+  // Ch.12 vector ranges (+70 deg up / -45 deg down) give heaviness/lightness
+  // authority; without vectoring only ballast (heaviness) counts.
+  const propulsivePowerW = availablePower * 1000 * design.propEfficiency;
+  const approxThrustN =
+    totalDiscArea > 0
+      ? Math.cbrt(2 * cruiseAir.density * totalDiscArea * propulsivePowerW ** 2)
+      : 0;
+  const vectoredHeavinessKg = design.vectoredThrust
+    ? (approxThrustN * Math.sin((70 * Math.PI) / 180)) / G
+    : 0;
+  const vectoredLightnessKg = design.vectoredThrust
+    ? (approxThrustN * Math.sin((45 * Math.PI) / 180)) / G
+    : 0.01 * netLiftCruise * clamp(cruiseSpeed / 30, 0, 1);
+  const maxHeavinessKg = ballastMass + vectoredHeavinessKg;
+  const maxLightnessKg = vectoredLightnessKg;
+  // Superheat swing: ~+1% lift per 3 C; a typical 8 C day/night swing
+  // reserves about 2.6% of cruise lift (Ch.2/12).
+  const superheatSwingKg = netLiftCruise * 0.0033 * 8;
+  const buoyancyFuelBudgetKg = Math.max(
+    0,
+    maxHeavinessKg + maxLightnessKg - superheatSwingKg,
+  );
+
   const energyCapacityKWh =
     design.energyMass * ENERGY_DENSITY_KWH_PER_KG[design.energyType];
   const usableEnergyKWh = energyCapacityKWh * 0.9;
-  const enduranceHours = requiredPower > 0 ? usableEnergyKWh / requiredPower : 0;
+  const energyEnduranceHours =
+    totalPowerDrawKw > 0 ? usableEnergyKWh / totalPowerDrawKw : 0;
+  // Fuel-cell hydrogen burns off and lightens the ship, so endurance is also
+  // capped by the heaviness+lightness budget. Battery mass stays aboard.
+  const buoyancyEnduranceHours =
+    design.energyType === 'fuel-cell' && totalPowerDrawKw > 0
+      ? (buoyancyFuelBudgetKg * ENERGY_DENSITY_KWH_PER_KG['fuel-cell']) / totalPowerDrawKw
+      : Number.POSITIVE_INFINITY;
+  const enduranceHours = Math.min(energyEnduranceHours, buoyancyEnduranceHours);
   const rangeKm = cruiseSpeed * 3.6 * enduranceHours;
 
-  const finenessPenalty = Math.max(0, Math.abs(design.fineness - 5) - 1) * 10;
-  const stabilityScore = clamp(
-    clamp((finIndex - 0.03) / 0.12, 0, 1) * 100 - finenessPenalty,
+  // --- Stability sub-scores (Ch.3/4): static (fin vs Munk hull), damping,
+  // and control power (capped by flap stall; hover needs vectored thrust).
+  // finIndex thresholds remain a labelled game heuristic (no book rule). ---
+  const finenessExtremePenalty = Math.max(0, Math.abs(design.fineness - 5.05) - 0.45) * 12;
+  const staticStabilityScore = clamp(
+    clamp(finIndex / 0.15, 0, 1) * 100 - finenessExtremePenalty,
     0,
     100,
   );
+  const dampingStabilityScore = clamp(
+    clamp(finIndex / 0.15, 0, 1) *
+      100 *
+      clamp(0.55 + 0.45 * (cruiseSpeed / 30), 0.55, 1) -
+      finenessExtremePenalty,
+    0,
+    100,
+  );
+  const controlPowerScore = clamp(
+    clamp(finIndex / 0.13, 0, 1) * 100 * (design.vectoredThrust ? 1 : 0.55) -
+      finenessExtremePenalty,
+    0,
+    100,
+  );
+  const stabilityScore = clamp(
+    0.4 * staticStabilityScore + 0.3 * dampingStabilityScore + 0.3 * controlPowerScore,
+    0,
+    100,
+  );
+
+  // Apparent mass (Ch.3/4): physical mass + added mass of displaced air.
+  const addedFactors = addedMassFactors(design.fineness);
+  const displacedAirMassKg = cruiseAir.density * design.volume;
+  const apparentMassAxialKg = totalMass + addedFactors.axial * displacedAirMassKg;
+  const apparentMassTransverseKg = totalMass + addedFactors.transverse * displacedAirMassKg;
+
+  // Ballonet required for a pressure height 300 m above cruise (Ch.13 rule).
+  const ballonetRequiredFraction = requiredBallonetFraction(design.cruiseAltitude + 300);
+  const ballonetMarginFraction = design.ballonetFraction - ballonetRequiredFraction;
 
   const thickness = Math.max(0.00008, envelopeMaterial.arealDensity / 1400);
   const hoopStressMPa = (frame.pressurePa * geometry.diameter) / (2 * thickness) / 1e6;
@@ -174,7 +322,7 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
   if (!design.safetySystems) safetyScore -= 20;
   if (structuralMargin < 1.2) safetyScore -= 20;
   if (stabilityScore < 50) safetyScore -= 15;
-  if (design.ballonetFraction < 0.08) safetyScore -= 10;
+  if (ballonetMarginFraction < 0) safetyScore -= 10;
   if (design.engineCount < 2) safetyScore -= 10;
   if (maxAltitude < design.cruiseAltitude + 300) safetyScore -= 15;
   if (envelopeMaterial.uvResistance < 0.5) safetyScore -= 10;
@@ -212,7 +360,16 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
   if (design.volume > frame.maxVolume) {
     warnings.push('Volume exceeds the practical limit of the selected frame concept.');
   }
-  if (design.ballonetFraction < 0.08) warnings.push('Ballonet volume is too small.');
+  if (ballonetMarginFraction < 0) {
+    warnings.push(
+      `Ballonet ${(design.ballonetFraction * 100).toFixed(0)}% is below the ${(ballonetRequiredFraction * 100).toFixed(0)}% required for a pressure height 300 m above cruise.`,
+    );
+  }
+  if (ballonetRequiredFraction > 0.4) {
+    warnings.push(
+      'Required ballonet exceeds the book-typical 40% maximum; expect venting or lift loss above pressure height.',
+    );
+  }
   if (design.fineness < 4 || design.fineness > 6) {
     warnings.push('Fineness ratio is outside the efficient 4–6 range.');
   }
@@ -221,6 +378,31 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
   }
   if (design.gas === 'hydrogen') warnings.push('Hydrogen requires a rigorous safety case.');
   if (design.propEfficiency < 0.6) warnings.push('Propeller efficiency is low.');
+  if (design.propEfficiency > 0.7) {
+    warnings.push(
+      'Propeller efficiency is above the 65-70% airship cruise ceiling (Khoury & Gillett Ch.13); treat range as optimistic.',
+    );
+  }
+  if (froudeEfficiency > 0 && design.propEfficiency > froudeEfficiency + 0.02) {
+    warnings.push(
+      `Chosen propeller efficiency exceeds the Froude disc ideal (${froudeEfficiency.toFixed(2)}): disc loading is too high - use larger/slower propellers.`,
+    );
+  }
+  if (!design.vectoredThrust) {
+    warnings.push(
+      'No vectored thrust: aerodynamic fins give no hover control; low-speed handling relies on thrust and ballast alone.',
+    );
+  }
+  if (totalPowerDrawKw > 0 && electricalLoadKw / totalPowerDrawKw > 0.65) {
+    warnings.push(
+      'Electrical off-take dominates the power budget (book military-surveillance case over 65%).',
+    );
+  }
+  if (design.energyType === 'fuel-cell' && buoyancyEnduranceHours < energyEnduranceHours) {
+    warnings.push(
+      'Endurance is buoyancy-limited: fuel burn runs from max heaviness to max lightness before the tanks are empty.',
+    );
+  }
 
   return {
     length: geometry.length,
@@ -251,8 +433,28 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
     energyCapacityKWh,
     enduranceHours,
     rangeKm,
+    totalPowerDrawKw,
+    electricalLoadKw,
+    buoyancyFuelBudgetKg,
+    maxHeavinessKg,
+    maxLightnessKg,
+    superheatSwingKg,
+    ballonetRequiredFraction,
+    ballonetMarginFraction,
+    pressureHeight: maxAltitude,
+    hullDragCoefficient,
+    tailDragCoefficient,
+    gondolaDragCoefficient,
+    reynoldsNumber,
+    discLoadingNPerM2,
+    froudeEfficiency,
     finIndex,
     stabilityScore,
+    staticStabilityScore,
+    dampingStabilityScore,
+    controlPowerScore,
+    apparentMassTransverseKg,
+    apparentMassAxialKg,
     structuralMargin,
     structuralScore,
     safetyScore,
@@ -342,8 +544,40 @@ export function simulateMission(
     warnings.push('The design exceeds the mission budget.');
   }
 
+  // Ground-handling limit ~25 kt (12.9 m/s), crew-limited (Ch.11/12):
+  // mission wind is used as the surface/handling wind proxy.
+  if (mission.windSpeed > 12.9) {
+    success = false;
+    warnings.push(
+      `Wind ${mission.windSpeed.toFixed(1)} m/s exceeds the 25 kt (12.9 m/s) ground-handling limit.`,
+    );
+  }
+
   const groundSpeed = Math.max(0, metrics.cruiseSpeed - mission.windSpeed);
   const groundRangeKm = groundSpeed * 3.6 * metrics.enduranceHours;
+
+  const timeHours =
+    groundSpeed > 0.5 ? mission.rangeKm / (groundSpeed * 3.6) : Number.POSITIVE_INFINITY;
+  const energyUsedKWh = Number.isFinite(timeHours) ? metrics.totalPowerDrawKw * timeHours : 0;
+  if (energyUsedKWh > metrics.energyCapacityKWh * 0.9) {
+    success = false;
+    warnings.push('Usable energy is insufficient for the mission.');
+  }
+
+  // Buoyancy fuel budget (Ch.13): hydrogen burned in a fuel cell lightens
+  // the ship from max heaviness toward max lightness (less superheat swing
+  // reserve). Battery mass does not burn off, so it is exempt.
+  const fuelBurnedKg =
+    design.energyType === 'fuel-cell'
+      ? energyUsedKWh / ENERGY_DENSITY_KWH_PER_KG['fuel-cell']
+      : 0;
+  if (fuelBurnedKg > metrics.buoyancyFuelBudgetKg) {
+    success = false;
+    warnings.push(
+      `Fuel burn ${fuelBurnedKg.toFixed(0)} kg exceeds the buoyancy budget ${metrics.buoyancyFuelBudgetKg.toFixed(0)} kg (max heaviness + max lightness - superheat swing).`,
+    );
+  }
+
   if (groundSpeed <= 0.5) {
     success = false;
     warnings.push('Headwind is too strong for the design to make progress.');
@@ -352,14 +586,6 @@ export function simulateMission(
     warnings.push(
       `Ground range ${groundRangeKm.toFixed(0)} km is below the ${mission.rangeKm.toLocaleString()} km requirement.`,
     );
-  }
-
-  const timeHours =
-    groundSpeed > 0.5 ? mission.rangeKm / (groundSpeed * 3.6) : Number.POSITIVE_INFINITY;
-  const energyUsedKWh = Number.isFinite(timeHours) ? metrics.requiredPower * timeHours : 0;
-  if (energyUsedKWh > metrics.energyCapacityKWh * 0.9) {
-    success = false;
-    warnings.push('Usable energy is insufficient for the mission.');
   }
 
   const payloadScore = clamp(design.payload / mission.payload, 0, 1) * 100;

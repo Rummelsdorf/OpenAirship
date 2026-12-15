@@ -126,7 +126,7 @@ export function HangarScreen({
             step={1}
             unit="%"
             digits={0}
-            hint="Air bags that let the gas expand with altitude."
+            hint={`Required ${(metrics.ballonetRequiredFraction * 100).toFixed(0)}% for pressure height = cruise + 300 m · margin ${(metrics.ballonetMarginFraction * 100).toFixed(0)} points`}
             onChange={(value) => onChange('ballonetFraction', value / 100)}
           />
         </ControlSection>
@@ -150,7 +150,7 @@ export function HangarScreen({
             step={10}
             unit="m²"
             digits={0}
-            hint={`Fin index ${metrics.finIndex.toFixed(3)} · stability ${metrics.stabilityScore.toFixed(0)}/100`}
+            hint={`Fin index ${metrics.finIndex.toFixed(3)} · static ${metrics.staticStabilityScore.toFixed(0)} · damping ${metrics.dampingStabilityScore.toFixed(0)} · control ${metrics.controlPowerScore.toFixed(0)}`}
             onChange={(value) => onChange('finArea', value)}
           />
           <Select
@@ -193,7 +193,7 @@ export function HangarScreen({
             max={0.85}
             step={0.01}
             digits={2}
-            hint="Fraction of shaft power converted into thrust power."
+            hint="Fraction of shaft power converted into thrust power. Book cruise ceiling is 65-70% for geared airship propellers."
             onChange={(value) => onChange('propEfficiency', value)}
           />
           <Slider
@@ -225,6 +225,23 @@ export function HangarScreen({
             digits={0}
             hint={`Usable ${formatNumber(metrics.energyCapacityKWh * 0.9, 0)} kWh`}
             onChange={(value) => onChange('energyMass', value)}
+          />
+          <Slider
+            label="Electrical load"
+            value={design.electricalLoadKw}
+            min={0}
+            max={300}
+            step={5}
+            unit="kW"
+            digits={0}
+            hint="Auxiliary off-take (fans, avionics, sensors) drawn from the same energy store."
+            onChange={(value) => onChange('electricalLoadKw', value)}
+          />
+          <Toggle
+            label="Vectored thrust"
+            checked={design.vectoredThrust}
+            hint="Main propulsors rotate for hover/low-speed control (+70/-45 deg book ranges). Adds ~5% propulsion mass."
+            onChange={(value) => onChange('vectoredThrust', value)}
           />
         </ControlSection>
 
@@ -341,7 +358,13 @@ export function HangarScreen({
           <Stat
             label="Range"
             value={`${formatNumber(metrics.rangeKm, 0)} km`}
-            sub={`${formatNumber(metrics.enduranceHours, 1)} h endurance`}
+            sub={`${formatNumber(metrics.enduranceHours, 1)} h endurance${
+              design.energyType === 'fuel-cell' &&
+              metrics.enduranceHours <
+                (metrics.energyCapacityKWh * 0.9) / Math.max(metrics.totalPowerDrawKw, 1)
+                ? ' · buoyancy-limited'
+                : ''
+            }`}
           />
           <Stat
             label="Cruise speed"
@@ -351,8 +374,19 @@ export function HangarScreen({
           <Stat
             label="Required power"
             value={`${formatNumber(metrics.requiredPower, 0)} kW`}
-            sub={`of ${formatNumber(metrics.availablePower, 0)} kW installed`}
+            sub={`of ${formatNumber(metrics.availablePower, 0)} kW installed · +${formatNumber(metrics.electricalLoadKw, 0)} kW electrical`}
             tone={metrics.requiredPower <= metrics.availablePower ? 'good' : 'bad'}
+          />
+          <Stat
+            label="Pressure height"
+            value={`${formatNumber(metrics.pressureHeight, 0)} m`}
+            sub={`ballonet margin ${(metrics.ballonetMarginFraction * 100).toFixed(0)} pts vs cruise + 300 m`}
+            tone={metrics.passesAltitude ? 'good' : 'bad'}
+          />
+          <Stat
+            label="Buoyancy fuel budget"
+            value={`${formatNumber(metrics.buoyancyFuelBudgetKg, 0)} kg`}
+            sub={`heaviness ${formatNumber(metrics.maxHeavinessKg, 0)} + lightness ${formatNumber(metrics.maxLightnessKg, 0)} - superheat ${formatNumber(metrics.superheatSwingKg, 0)}`}
           />
           <Stat
             label="Estimated cost"
