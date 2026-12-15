@@ -42,6 +42,11 @@ terminology, and caveats:
 9. `research/README.md` + `research/assets.jsonl` (filter `week` = `WEEK`) and
    that week's `research/YYYY-Www.md` digest — harvested visuals with
    per-asset `rights_status`, captions, credits, and page/figure numbers
+10. `examples/RummelsdorfRL01/README.md` + `examples/RummelsdorfRL01/DESIGN.md`
+    — this repo's own stock-footage inventory (Blender promo/flight videos
+    and 10 renders of the unbuilt RL 01 concept) and its truthful-captioning
+    limits. Inventory the actual files this run (see Visual style); do not
+    rely on this prompt's file list alone
 
 ### Non-negotiable factual rules
 
@@ -80,6 +85,45 @@ terminology, and caveats:
   non-commercial use only).
 - Sources available as PDF (scientific papers) must be displayed by title
   page. Important figures and tables must be presented.
+- **Own-repo stock footage first for repo visuals (mandatory; owner direction
+  2026-12-16):** when a scene is about *this* repository — above all the
+  "This repository this week" (REPO) segment, plus title/agenda/deep-dive
+  visuals of our own concept — use this repo's own stock footage before any
+  external, generic-stock, or generated imagery, whenever it fits the scene
+  at all. Primary stock (tracked in git, project-owned):
+  `examples/RummelsdorfRL01/RummelsdorfRL01_flight.mp4` (12 s, 960×540,
+  staircase→sun-deck→outside flight animation),
+  `examples/RummelsdorfRL01/RummelsdorfRL01_promo.mp4` (5 s, 854×480, orbit),
+  and `examples/RummelsdorfRL01/renders/01_hero.png` … `10_staircase_gas_cells.png`
+  (1600×900; hero, side, front, top, gondola, tail fins, rear quarter, canopy
+  solar deck, sundeck interior, staircase/gas cells). Secondary own stock:
+  `examples/OpenAirshipConceptA/renders/*.png` and
+  `examples/LZ127GrafZeppelin/renders/*.png` (the latter always captioned
+  as the historical LZ 127, never as this project).
+  Priority order for repo/concept visuals: **(1)** own RL 01 video (muted,
+  trimmed, looped/pad-frozen to the scene) or renders matching the week's
+  changes; **(2)** other own-repo renders/game screenshots captured this
+  run; **(3)** external media only if it fits better *and* rights permit;
+  **(4)** recreated charts/diagrams (labelled). The REPO segment must show
+  ≥ 1 own-stock item (video preferred, stills as slideshow/panel) — a
+  text-only REPO segment is a defect while this inventory exists; only a
+  documented "no own asset fits this week's specific change" note in the
+  episode README (naming what you inventoried) excuses it, and even then
+  use a second-choice own render as bed imagery.
+  **Hierarchy vs the media-first rule:** for *external/history factual
+  claims*, exact-fit external media of that item still outranks own stock —
+  own footage must **never** be presented as footage/photo of an external
+  vehicle, event, or paper. Own stock wins wherever the scene subject is
+  this repo, our concept/game, or generic airship atmosphere, and whenever
+  no better-fitting external material exists.
+  **Truthful captioning (mandatory):** every own-stock use carries its real
+  caption on screen, e.g. "Own concept footage: RL 01 'Rummelsdorf' —
+  Blender artist's rendition of an unbuilt concept (project stock, not a
+  real flight)". The flight/promo clips are animations, not flight test
+  footage. Record each placed own file in `scenes.json` `media_files` with
+  its caption in `media_credit`, and list own stock used in the episode
+  README. Note the video sources are sub-1080p: upscale to the panel and
+  check legibility; prefer the 1600×900 renders when a sharp still matters.
 - Distinguish three kinds of content on screen, with different labels:
   **External research**, **This repository this week**, **Estimate/opinion**.
 - Dates must fall inside `DATE_RANGE` for "this week" items. Older items may
@@ -163,15 +207,26 @@ terminology, and caveats:
 - Report only what the git history shows. Uncommitted working-tree changes
   are not "progress" unless a human confirms them — label them as such or
   omit them.
+- **Visuals for this segment come from our own stock first** (see the
+  own-stock rule in Factual rules): inventory
+  `examples/RummelsdorfRL01/` (`*.mp4`, `renders/*.png`) before scripting,
+  then pick footage matching the week's actual changes where possible
+  (e.g. canopy/solar work → `08_canopy_solar_deck.png`, gondola →
+  `05_gondola.png`, fins → `06_tail_fins.png`, interior/staircase →
+  `09_sundeck_interior.png`/`10_staircase_gas_cells.png`, general week →
+  `RummelsdorfRL01_flight.mp4` or `01_hero.png`). Use a muted trimmed video
+  panel/B-roll for motion plus ≥ 1 still; add `game/` screenshots captured
+  this run only as a supplement when the game changed that week. Caption
+  every own asset as unbuilt-concept imagery.
 
 ### Video structure (target `TARGET_MINUTES`, 1920×1080, 30 fps, 16:9)
 
 | # | Segment | Time | Content |
 |---|---|---|---|
-| 1 | Title | ~10 s | "Hello, I am Amy medium, welcome to OpenAirship Weekly — {{WEEK}}", date range, "AI-generated research summary" disclosure |
+| 1 | Title | ~10 s | **First spoken sentence: the voice model introduces itself by name** (see Script & TTS — e.g. "Hello, I am Amy Medium, … welcome to OpenAirship Weekly — {{WEEK}}"), then date range; on-screen title shows narrator credit + "AI-generated research summary" disclosure |
 | 2 | Agenda | ~15 s | external items + internal progress + deep dive + this week in airship history |
 | 3–5 | External items ×7 | <60 s each | Real photo/figure/video panel with on-screen credit + source URL · what happened · why it matters for OpenAirship · source + date footer (text-only only with the on-screen reason required by the media-first rule) |
-| 6 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes |
+| 6 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes — **visuals: own RL 01 stock footage first** (muted trimmed `flight`/`promo` clip and/or matching `renders/*.png`, truthfully captioned as unbuilt-concept imagery; text-only only per the documented own-stock exception) |
 | 7 | Deep dive | ~50 s | One topic visualised (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
 | 8 | Risks & next week | ~25 s | Open questions from `checklist.md` §9 touched this week; what to watch |
 | 9 | This week in airship history | ~40 s | Verified on-this-week anniversary (or labelled non-anniversary fallback): event, full date, why it matters today, source footer |
@@ -203,11 +258,31 @@ if time is short, shorten other segments first; never drop it.
   per slide, and re-check every slide for overflow before assembly.
 - Safe margins ≥ 64 px; no text overflow; check each slide image before
   assembly.
-- Reusable imagery already in this repo: historical renders in
-  `examples/LZ127GrafZeppelin/renders/` (`01_hero.png` … `07_rear_quarter.png`)
-  — always caption as "Historical example: LZ 127 Graf Zeppelin", never as
-  this project. The `.blend`/`.glb`/`.stl` files are git-ignored and may not
-  exist in a fresh clone: check, and fall back to slides.
+- **Own-repo stock footage (use first for repo/concept visuals — see the
+  own-stock rule in Factual rules):**
+  - `examples/RummelsdorfRL01/renders/01_hero.png` … `10_staircase_gas_cells.png`
+    (1600×900) — hero, side starboard, front, top, gondola, tail fins, rear
+    quarter, canopy solar deck, sundeck interior, staircase/gas cells.
+    Caption: "Own concept: RL 01 'Rummelsdorf' — artist's rendition of an
+    unbuilt concept (project render, not a real vehicle)".
+  - `examples/RummelsdorfRL01/RummelsdorfRL01_flight.mp4` (12 s, 960×540,
+    24 fps) and `RummelsdorfRL01_promo.mp4` (5 s, 854×480, 24 fps) — Blender
+    animations (staircase→sun deck→outside above clouds; orbit). Use as
+    muted video panels/B-roll (trim, loop or pad-freeze to scene length,
+    drop any original audio), upscaled to the panel; accept the softness or
+    prefer a 1600×900 still when sharpness matters. Caption: "Own concept
+    footage: RL 01 Blender animation — unbuilt concept, not flight footage".
+  - Secondary own renders: `examples/OpenAirshipConceptA/renders/*.png`
+    (same unbuilt-concept captioning) and historical renders in
+    `examples/LZ127GrafZeppelin/renders/` (`01_hero.png` … `07_rear_quarter.png`)
+    — always caption the latter as "Historical example: LZ 127 Graf
+    Zeppelin", never as this project. The `.blend`/`.glb`/`.stl` files are
+    git-ignored (RL 01's are force-added) and may not exist in a fresh
+    clone: check with `ls`, and fall back to the committed mp4/png stock,
+    then slides.
+  - These files are tracked in git and project-owned, so embedding them in
+    the episode (and committing episode frames that use them) needs no
+    external licence check — the truthful-caption rule still applies.
 - Screenshots of `game/` (Open Airship Lab) only if you captured them this
   run (`npm run build` outputs exist); label as "reduced-order game model,
   not CFD".
@@ -278,8 +353,28 @@ if time is short, shorten other segments first; never drop it.
 - `LANGUAGE=en` → `~/models/vits-piper-en_US-amy-medium/en_US-amy-medium.onnx`
 - `LANGUAGE=de` → `~/models/de_DE-thorsten-high.onnx`
   (fallback: `~/models/de_DE-thorsten_emotional-medium.onnx`)
-- Mention the piper model name in the introduction of the narration ('Hello,
-  i am Amy Medium, welcome to...' or 'Hallo, ich bin Thorsten High, willkommen zu...').
+- **The voice model introduces itself FIRST — mandatory, unambiguous:** the
+  very first spoken sentence of the episode (Scene 1, sentence 1, before any
+  agenda, topic, or `{{WEEK}}` content) must be the narrator introducing
+  itself **by its Piper model display name**. Templates (use the one matching
+  the model actually loaded):
+  - `en_US-amy-medium` → *"Hello, I am Amy Medium, the narrator voice for
+    OpenAirship Weekly, generated with the Piper text-to-speech model.
+    Welcome to OpenAirship Weekly — {{WEEK}}."*
+  - `de_DE-thorsten-high` → *"Hallo, ich bin Thorsten High, die
+    Sprecherstimme von OpenAirship Weekly, erzeugt mit dem Piper
+    Text-to-Speech-Modell. Willkommen zu OpenAirship Weekly — {{WEEK}}."*
+  - fallback `de_DE-thorsten_emotional-medium` → spoken name is
+    **"Thorsten Emotional Medium"** (never "Thorsten High").
+  The title slide must simultaneously show the same credit on screen
+  (e.g. "Narrated by Amy Medium (Piper TTS) · AI-generated research
+  summary"), so the introduction is unmistakable even with sound off.
+  This spoken persona is the *voice model* only: it does **not** replace the
+  producing agent's own identity duty — the agent still identifies itself by
+  its real model name/provider in the episode `README.md` and its final
+  report (Role section / `AGENTS.md`), and must not claim to *be* Amy/
+  Thorsten. QC: the first subtitle line of the `.srt`/ASS must contain the
+  voice model's display name (see Quality gate).
 - Verify the model file exists first; if missing, stop and report the exact
   missing path. Never `sudo apt`/`pip install` without explicit human approval.
 - Per scene:
@@ -298,7 +393,10 @@ if time is short, shorten other segments first; never drop it.
   crossfade at the narration midpoint), *video panel* (still slide +
   muted source clip trimmed to the scene length — `trim`/`setpts`, loop
   or pad-freeze if short, `scale`/`crop` to the panel rectangle,
-  `overlay` — original clip audio dropped). Assembly must be
+  `overlay` — original clip audio dropped; the same treatment applies to
+  own-stock clips such as `RummelsdorfRL01_flight.mp4` /
+  `RummelsdorfRL01_promo.mp4` in the REPO segment, whose sub-1080p sources
+  are upscaled to the panel). Assembly must be
   reproducible from a script committed with the episode (e.g. 
   'videos/generate_weekly_video.py' + 'episode.json' including the ffmpeg 
   clip/concat/loudnorm/thumb  steps), not manual one-off commands — record 
@@ -323,7 +421,8 @@ videos/weekly/{{WEEK}}/
   sources.json     # every external claim: title, publisher, date, url, accessed, why_it_matters, pages/figures_used, access_basis, asset_ids (from research/assets.jsonl week filter); history items also: type="history", historical_date
   script.md        # full narration, scene by scene
   scenes.json      # per scene: id, title, narration, visual, source_ids, wav,
-                   # plus media_files/media_credit (placed images/video + on-screen credit)
+                   # plus media_files/media_credit (placed images/video + on-screen credit;
+                   # REPO-scene entries list the own-stock files used, e.g. examples/RummelsdorfRL01/...)
   media/           # local copies of placed news media actually used (uncommitted)
   frames/          # generated slide PNGs (intermediate)
   audio/           # per-scene Piper wavs (intermediate)
@@ -371,6 +470,18 @@ agent author identity, descriptive message, no human attribution.
 - [ ] Any embedded video segment is muted, correctly trimmed, and labelled
       with its true date/credit; no B-roll is presented as footage of an
       event it does not show.
+- [ ] **Voice-model introduction first:** the first spoken sentence (and
+      first subtitle line) introduces the narrator by its actual Piper model
+      display name (Amy Medium / Thorsten High / Thorsten Emotional Medium)
+      before any other content, and the title slide shows the same narrator
+      credit plus the AI-generation disclosure. The producing agent's own
+      real model identity appears in the episode README/final report.
+- [ ] **Own stock in the REPO segment:** ≥ 1 item from
+      `examples/RummelsdorfRL01/` (`*.mp4` preferred, `renders/*.png` stills)
+      is used and truthfully captioned as unbuilt-concept imagery, unless
+      the episode README documents that no inventoried own asset fit the
+      week's changes; no own footage is presented as an external event or
+      real flight. Count own-stock items in the final report.
 - [ ] Caveats slide present; scope A/B, helium/hydrogen, and
       estimates-not-allowables stated correctly.
 - [ ] Thumbnail/title/date/week all correct; AI-generation disclosure shown.
@@ -378,7 +489,9 @@ agent author identity, descriptive message, no human attribution.
 ### Final report (per `AGENTS.md` §8)
 
 Report concisely: what was produced and why; which research/tool steps were
-actually executed (with QC numbers above); known limitations (e.g. search
+actually executed (with QC numbers above, the media-per-item count, the
+own-stock count for the REPO segment, and confirmation that the first spoken
+sentence introduces the voice model by name); known limitations (e.g. search
 unavailable segments, TTS pronunciation issues); and any decision needing
 human review (publishing, committing media, installing packages, language
 or voice choice). Do not claim any test, search, or render you did not run.
@@ -426,3 +539,12 @@ Check before use (`command -v <tool>`); versions may change.
 - Old `yt-dlp` builds silently yield only storyboard formats on current
   YouTube: check `-F` output (or `--version`) before concluding a video is
   unavailable.
+- **Own-footage trap:** `RummelsdorfRL01_flight.mp4`/`_promo.mp4` are Blender
+  animations of an *unbuilt* concept (960×540 / 854×480), and the renders are
+  1600×900 stills — never caption them as flight-test footage or as any
+  external vehicle/event, and expect visible softness when a clip fills a
+  1080p panel (prefer a render still when sharpness matters).
+- **Voice-identity trap:** "Amy Medium" is the TTS voice persona, not the
+  producing agent. If the first sentence does not name the actual Piper
+  model loaded (including the Emotional-Medium fallback wording), the intro
+  fails the quality gate even if the episode otherwise sounds fine.
