@@ -1,6 +1,6 @@
 [
   {
-    "id": "s1",
+    "id": "s01",
     "title": "Title - OpenAirship Weekly - 2026-W49 (LZ 127 render background)",
     "narration": "OpenAirship Weekly, week 49. An A I generated research summary, 30 November to 6 December 2026. Run date 15 December 2026, by Muse Ember 1.1 Free.",
     "visual": "title slide frames/s01.png: darkened historical LZ 127 render background (repo, captioned on slide)",
@@ -14,7 +14,7 @@
     "media_credit": "Background: historical example LZ 127 Graf Zeppelin, repo render (captioned on slide)."
   },
   {
-    "id": "s2",
+    "id": "s02",
     "title": "Agenda - 3 external items + repo + deep dive + history (thumbnails)",
     "narration": "Agenda. Three external research items, then this repository this week, a deep dive on differential thrust turning, risks and next week, this week in airship history, and sources and caveats.",
     "visual": "agenda slide frames/s02.png + thumbnail strip (assets 2026-W49-001/-004, 2026-W50-003)",
@@ -30,7 +30,7 @@
     "media_credit": ""
   },
   {
-    "id": "s3",
+    "id": "s03",
     "title": "External 1 - Slipstream rudder (Aeronautical Journal, 2026-11-30) + schematic",
     "narration": "An all-moving rudder partly immersed in the propeller slipstream is predicted to give yaw moment augmentation ratios greater than one, peaking at twenty point five five. Net longitudinal propulsive force is predicted to fall by up to eleven percent. Matched scale indoor flight tests against a bow propeller baseline showed yaw manoeuvrability at near zero airspeed, and a thirteen point seven percent reduction in mean peak horizontal acceleration during startup. Closed loop performance still remains to be assessed.",
     "visual": "slide frames/s03.png + recreated slipstream schematic (labelled; also reported in W50 baseline)",
@@ -44,7 +44,7 @@
     "media_credit": "No media embedded: publisher full text unavailable (abstract only); schematic recreated and labelled. First reported in 2026-W50 baseline episode."
   },
   {
-    "id": "s4",
+    "id": "s04",
     "title": "External 2 - Trajectory tracking CBDI (arXiv, 2026-12-02) + Figs.2/14 slideshow",
     "narration": "A preprint dated the 2nd of December 2026 proposes unified, constraint embedded dynamic inversion for multi envelope trajectory tracking of unmanned airships. Its figures compare three dimensional trajectories under the proposed controller against baselines, nominally and in a transient gust test.",
     "visual": "slideshow frames/s04.png (2026-W50-003 Fig.2) -> frames/s04b.png (2026-W50-004 Fig.14); assets harvested in W50 baseline, reused here",
@@ -65,7 +65,7 @@
     ]
   },
   {
-    "id": "s5",
+    "id": "s05",
     "title": "External 3 - Differential-thrust turning guidance (Adv. Space Research, 2026-12) + figs slideshow",
     "narration": "A December 2026 paper in Advances in Space Research proposes a guidance method for turning a stratospheric airship by differential thrust, based on Pontryagin's maximum principle. The paper's diagrams are shown on screen: two side thrusters, T 1 and T 2, and compared trajectories labelled T R A 0 to T R A 4. This is scope B material, at title and figure level only this run, with no abstract available.",
     "visual": "slideshow frames/s05.png (2026-W49-001 gr1 differential thrust) -> frames/s05b.png (2026-W49-002 gr2 trajectories), link-only closed-access local embed with credit",
@@ -86,7 +86,7 @@
     ]
   },
   {
-    "id": "s6",
+    "id": "s06",
     "title": "This repository this week (no commits in window) + LZ 127 render",
     "narration": "This repository this week, from committed git history only. There were no commits between the 30th of November and the 6th of December. The repository was initialised on the 8th of December, after this window closed, and the week 50 baseline backfill was reported on the 13th of December. Neither is counted as week 49 progress.",
     "visual": "slide frames/s06.png + LZ 127 repo render panel (captioned historical example)",
@@ -100,7 +100,7 @@
     "media_credit": "Image: historical example LZ 127 Graf Zeppelin, repo render (captioned on screen)."
   },
   {
-    "id": "s7",
+    "id": "s07",
     "title": "Deep dive - differential-thrust turning heading histories (paper figure)",
     "narration": "Deep dive: turning by differential thrust. The heading histories compare five trajectory variants over forty five hundred seconds. One variant, the green T R A 0 curve, overshoots to about forty degrees near twenty seven hundred seconds. The others step through plateaus near twenty eight degrees, then fifteen. Without the paper's caption, which variant is the proposed method is not claimed here. Treat this as a simulation comparison only: stratospheric turning is a slow, minutes long guidance problem.",
     "visual": "slide frames/s07.png + media panel asset 2026-W49-003 (heading histories gr4, link-only local embed)",
@@ -116,7 +116,7 @@
     "media_credit": "Figure: Yao et al., Adv. Space Research 2026, Elsevier CDN gr4 (heading histories); link-only local embed. Caption unavailable: slide text is descriptive only."
   },
   {
-    "id": "s8",
+    "id": "s08",
     "title": "Risks and next week",
     "narration": "Risks tracked in the checklist include envelope failure, insufficient buoyancy margin, propulsion failure, regulatory delay, material cost overruns, weather variability, helium supply and cost, hangar infrastructure, envelope ageing, certification uncertainty, thermal and altitude control, and ground handling accidents. Next week, watch the slipstream rudder closed loop question, and progress towards phase four to six tasks.",
     "visual": "generated slide frames/s08.png",
@@ -128,7 +128,7 @@
     "media_credit": ""
   },
   {
-    "id": "s9",
+    "id": "s09",
     "title": "History - Meusnier Academy memoir/design, Dec 1783 + PD engraving",
     "narration": "This week in airship history, December 1783. Jean Baptiste Marie Meusnier read his memoir on the equilibrium of aerostatic machines before the French Academy of Sciences. His dirigible design combined an elongated envelope about eighty four metres long, an internal ballonet for trim, three propellers, and a boat shaped gondola. Why it matters today: pressure trim, a streamlined hull, and aft propulsion with a rudder are still the configuration our helium baseline assumes.",
     "visual": "archival-card slide frames/s09.png + media panel asset 2026-W49-004 (Meusnier engraving, public domain)",

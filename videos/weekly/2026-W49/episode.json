@@ -1,0 +1,405 @@
+{
+  "week": "2026-W49",
+  "window_label": "2026-11-30 to 2026-12-06",
+  "scenes": [
+    {
+      "id": "s01",
+      "layout": "title_photo",
+      "title": [
+        "OPENAIRSHIP WEEKLY",
+        "2026-W49"
+      ],
+      "footer": "AI-generated summary",
+      "narration": "OpenAirship Weekly, week 49. An A I generated research summary, 30 November to 6 December 2026. Run date 15 December 2026, by Muse Ember 1.1 Free.",
+      "source_ids": [],
+      "title_text": "Title - OpenAirship Weekly - 2026-W49 (LZ 127 render background)",
+      "visual": "title slide frames/s01.png: darkened historical LZ 127 render background (repo, captioned on slide)",
+      "media_files": [
+        "examples/LZ127GrafZeppelin/renders/01_hero.png"
+      ],
+      "media_credit": "Background: historical example LZ 127 Graf Zeppelin, repo render (captioned on slide).",
+      "body": [
+        "2026-11-30 to 2026-12-06",
+        "AI-generated research summary",
+        "Run date: 2026-12-15 | Agent: Muse Ember 1.1 Free",
+        "Background: historical example LZ 127 (repo render)"
+      ],
+      "media": {
+        "kind": "image",
+        "file": "examples/LZ127GrafZeppelin/renders/01_hero.png",
+        "credit": []
+      }
+    },
+    {
+      "id": "s02",
+      "layout": "agenda",
+      "title": [
+        "AGENDA"
+      ],
+      "footer": "2026-W49",
+      "narration": "Agenda. Three external research items, then this repository this week, a deep dive on differential thrust turning, risks and next week, this week in airship history, and sources and caveats.",
+      "source_ids": [],
+      "title_text": "Agenda - 3 external items + repo + deep dive + history (thumbnails)",
+      "visual": "agenda slide frames/s02.png + thumbnail strip (assets 2026-W49-001/-004, 2026-W50-003)",
+      "media_files": [
+        "media/2026-W49-001.jpg",
+        "media/2026-W50-003.png",
+        "media/2026-W49-004.jpg"
+      ],
+      "media_credit": "",
+      "bullets": [
+        "3 external research items",
+        "This repository this week + deep dive",
+        "Risks and next week",
+        "History: Meusnier, Dec 1783",
+        "Sources and caveats"
+      ],
+      "thumbs": [
+        "research/assets-local/2026-W49/2026-W49-001.jpg",
+        "research/assets-local/2026-W50/2026-W50-003.png",
+        "research/assets-local/2026-W49/2026-W49-004.jpg"
+      ]
+    },
+    {
+      "id": "s03",
+      "layout": "standard",
+      "title": [
+        "1 - SLIPSTREAM RUDDER"
+      ],
+      "footer": "Aeronautical Journal | 2026-11-30",
+      "narration": "An all-moving rudder partly immersed in the propeller slipstream is predicted to give yaw moment augmentation ratios greater than one, peaking at twenty point five five. Net longitudinal propulsive force is predicted to fall by up to eleven percent. Matched scale indoor flight tests against a bow propeller baseline showed yaw manoeuvrability at near zero airspeed, and a thirteen point seven percent reduction in mean peak horizontal acceleration during startup. Closed loop performance still remains to be assessed.",
+      "source_ids": [
+        "doi:10.1017/aer.2026.10276"
+      ],
+      "title_text": "External 1 - Slipstream rudder (Aeronautical Journal, 2026-11-30) + schematic",
+      "visual": "slide frames/s03.png + recreated slipstream schematic (labelled; also reported in W50 baseline)",
+      "media_files": [],
+      "media_credit": "No media embedded: publisher full text unavailable (abstract only); schematic recreated and labelled. First reported in 2026-W50 baseline episode.",
+      "bullets": [
+        "All-moving rudder in propeller slipstream",
+        "Yaw augmentation peaks at 20.55x baseline",
+        "Propulsive force: up to 11% reduction",
+        "Tests: yaw at near-zero airspeed",
+        "Closed-loop performance: to be assessed"
+      ],
+      "media": {
+        "kind": "schematic",
+        "name": "slipstream",
+        "credit": [
+          "Schematic recreated from the abstract;",
+          "publisher full text unavailable."
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "layout": "standard",
+      "title": [
+        "2 - TRAJECTORY TRACKING",
+        "(PREPRINT)"
+      ],
+      "footer": "arXiv:2612.04255v1 | 2026-12-02",
+      "narration": "A preprint dated the 2nd of December 2026 proposes unified, constraint embedded dynamic inversion for multi envelope trajectory tracking of unmanned airships. Its figures compare three dimensional trajectories under the proposed controller against baselines, nominally and in a transient gust test.",
+      "source_ids": [
+        "arxiv:2612.04255"
+      ],
+      "title_text": "External 2 - Trajectory tracking CBDI (arXiv, 2026-12-02) + Figs.2/14 slideshow",
+      "visual": "slideshow frames/s04.png (2026-W50-003 Fig.2) -> frames/s04b.png (2026-W50-004 Fig.14); assets harvested in W50 baseline, reused here",
+      "media_files": [
+        "media/2026-W50-003.png",
+        "media/2026-W50-004.png"
+      ],
+      "media_credit": "Figures: Liang & Hassanalian, arXiv:2612.04255v1 Figs. 2/14 (assets 2026-W50-003/004, harvested in W50 baseline); local embed with credit, not committed/published.",
+      "bullets": [
+        "Unified constraint-embedded dynamic",
+        "inversion, multi-envelope tracking",
+        "Nominal and gust trajectory comparisons",
+        "shown in sequence (next image = gust)"
+      ],
+      "slideshow": [
+        {
+          "kind": "image",
+          "file": "research/assets-local/2026-W50/2026-W50-003.png",
+          "credit": [
+            "Fig. 2 - 3D trajectory comparison, nominal.",
+            "Liang & Hassanalian, arXiv:2612.04255v1."
+          ]
+        },
+        {
+          "kind": "image",
+          "file": "research/assets-local/2026-W50/2026-W50-004.png",
+          "credit": [
+            "Fig. 14 - 3D trajectory comparison,",
+            "transient gust test.",
+            "Liang & Hassanalian, arXiv:2612.04255v1."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05",
+      "layout": "standard",
+      "title": [
+        "3 - DIFFERENTIAL-THRUST",
+        "TURNING GUIDANCE"
+      ],
+      "footer": "Adv. Space Research | 2026-12",
+      "narration": "A December 2026 paper in Advances in Space Research proposes a guidance method for turning a stratospheric airship by differential thrust, based on Pontryagin's maximum principle. The paper's diagrams are shown on screen: two side thrusters, T 1 and T 2, and compared trajectories labelled T R A 0 to T R A 4. This is scope B material, at title and figure level only this run, with no abstract available.",
+      "source_ids": [
+        "doi:10.1016/j.asr.2026.08.060"
+      ],
+      "title_text": "External 3 - Differential-thrust turning guidance (Adv. Space Research, 2026-12) + figs slideshow",
+      "visual": "slideshow frames/s05.png (2026-W49-001 gr1 differential thrust) -> frames/s05b.png (2026-W49-002 gr2 trajectories), link-only closed-access local embed with credit",
+      "media_files": [
+        "media/2026-W49-001.jpg",
+        "media/2026-W49-002.jpg"
+      ],
+      "media_credit": "Figures: Yao, Miao & Zhou, Advances in Space Research (Elsevier) 2026, doi:10.1016/j.asr.2026.08.060, Elsevier CDN gr1/gr2; closed access (link-only), local embed with credit, not committed/published.",
+      "bullets": [
+        "Guidance for turning a stratospheric",
+        "airship by differential thrust (T1/T2)",
+        "Pontryagin maximum-principle method",
+        "Trajectories Tra0-Tra4 compared on screen",
+        "Scope B; title/figures only this run"
+      ],
+      "slideshow": [
+        {
+          "kind": "image",
+          "file": "research/assets-local/2026-W49/2026-W49-001.jpg",
+          "credit": [
+            "Paper figure: differential-thrust",
+            "turning schematic (thrusters T1/T2).",
+            "Yao et al., Adv. Space Research 2026"
+          ]
+        },
+        {
+          "kind": "image",
+          "file": "research/assets-local/2026-W49/2026-W49-002.jpg",
+          "credit": [
+            "Paper figure: trajectory comparison,",
+            "Tra0-Tra4 (x/y in km).",
+            "Yao et al., Adv. Space Research 2026"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s06",
+      "layout": "standard",
+      "title": [
+        "THIS REPOSITORY",
+        "THIS WEEK"
+      ],
+      "footer": "git log | 2026-11-30 to 2026-12-06",
+      "narration": "This repository this week, from committed git history only. There were no commits between the 30th of November and the 6th of December. The repository was initialised on the 8th of December, after this window closed, and the week 50 baseline backfill was reported on the 13th of December. Neither is counted as week 49 progress.",
+      "source_ids": [],
+      "title_text": "This repository this week (no commits in window) + LZ 127 render",
+      "visual": "slide frames/s06.png + LZ 127 repo render panel (captioned historical example)",
+      "media_files": [
+        "examples/LZ127GrafZeppelin/renders/02_side_starboard.png"
+      ],
+      "media_credit": "Image: historical example LZ 127 Graf Zeppelin, repo render (captioned on screen).",
+      "bullets": [
+        "No commits 30 Nov - 6 Dec 2026",
+        "Repository initialised 8 Dec (after)",
+        "W50 baseline backfill: 13 Dec (not counted)",
+        "Checklist movement: none this window"
+      ],
+      "media": {
+        "kind": "image",
+        "file": "examples/LZ127GrafZeppelin/renders/02_side_starboard.png",
+        "credit": [
+          "Historical example: LZ 127 Graf",
+          "Zeppelin (repo render), not this",
+          "project's vehicle."
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "layout": "standard",
+      "title": [
+        "DEEP DIVE: TURNING",
+        "HEADING HISTORIES"
+      ],
+      "footer": "Paper figure | Adv. Space Research 2026-12",
+      "narration": "Deep dive: turning by differential thrust. The heading histories compare five trajectory variants over forty five hundred seconds. One variant, the green T R A 0 curve, overshoots to about forty degrees near twenty seven hundred seconds. The others step through plateaus near twenty eight degrees, then fifteen. Without the paper's caption, which variant is the proposed method is not claimed here. Treat this as a simulation comparison only: stratospheric turning is a slow, minutes long guidance problem.",
+      "source_ids": [
+        "doi:10.1016/j.asr.2026.08.060"
+      ],
+      "title_text": "Deep dive - differential-thrust turning heading histories (paper figure)",
+      "visual": "slide frames/s07.png + media panel asset 2026-W49-003 (heading histories gr4, link-only local embed)",
+      "media_files": [
+        "media/2026-W49-003.jpg"
+      ],
+      "media_credit": "Figure: Yao et al., Adv. Space Research 2026, Elsevier CDN gr4 (heading histories); link-only local embed. Caption unavailable: slide text is descriptive only.",
+      "bullets": [
+        "Heading histories, 0-4500 s (paper fig.)",
+        "Tra0 peaks near 40 deg at ~2700 s",
+        "Others step via ~28 deg, ~15 deg",
+        "Proposed variant: not claimed (no caption)",
+        "Descriptive reading of the plot only"
+      ],
+      "media": {
+        "kind": "image",
+        "file": "research/assets-local/2026-W49/2026-W49-003.jpg",
+        "credit": [
+          "Paper figure: heading angle vs time,",
+          "trajectories Tra0-Tra4.",
+          "Yao et al., Adv. Space Research 2026"
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "layout": "standard",
+      "title": [
+        "RISKS AND",
+        "NEXT WEEK"
+      ],
+      "footer": "checklist.md risks (summary)",
+      "narration": "Risks tracked in the checklist include envelope failure, insufficient buoyancy margin, propulsion failure, regulatory delay, material cost overruns, weather variability, helium supply and cost, hangar infrastructure, envelope ageing, certification uncertainty, thermal and altitude control, and ground handling accidents. Next week, watch the slipstream rudder closed loop question, and progress towards phase four to six tasks.",
+      "source_ids": [],
+      "title_text": "Risks and next week",
+      "visual": "generated slide frames/s08.png",
+      "media_files": [],
+      "media_credit": "",
+      "bullets": [
+        "Envelope, buoyancy margin, propulsion",
+        "Regulation, material cost, weather",
+        "Helium supply, hangar, envelope ageing",
+        "Certification, thermal control, handling",
+        "Concept phase: scope A/B undecided"
+      ]
+    },
+    {
+      "id": "s09",
+      "layout": "standard",
+      "title": [
+        "THIS WEEK IN AIRSHIP HISTORY",
+        "3 DEC 1783"
+      ],
+      "footer": "Encyclopaedia / Sci. Biography; Wikipedia",
+      "narration": "This week in airship history, December 1783. Jean Baptiste Marie Meusnier read his memoir on the equilibrium of aerostatic machines before the French Academy of Sciences. His dirigible design combined an elongated envelope about eighty four metres long, an internal ballonet for trim, three propellers, and a boat shaped gondola. Why it matters today: pressure trim, a streamlined hull, and aft propulsion with a rudder are still the configuration our helium baseline assumes.",
+      "source_ids": [
+        "history:meusnier-1783-12-03"
+      ],
+      "title_text": "History - Meusnier Academy memoir/design, Dec 1783 + PD engraving",
+      "visual": "archival-card slide frames/s09.png + media panel asset 2026-W49-004 (Meusnier engraving, public domain)",
+      "media_files": [
+        "media/2026-W49-004.jpg"
+      ],
+      "media_credit": "Image: Meusnier dirigible design engraving, public domain via Wikimedia Commons (File: Airship designed by Jean-Baptiste Marie Meusnier de La Place).",
+      "bullets": [
+        "Meusnier reads memoir on equilibrium",
+        "of aerostatic machines to the Academy",
+        "Design: 84 m envelope, inner ballonet,",
+        "3 propellers, boat gondola, rudder",
+        "Lesson: trim + streamlined hull + aft",
+        "propulsion still our baseline shape"
+      ],
+      "archival": true,
+      "footer_left": "AIRSHIP_HISTORY.md (repo calendar)",
+      "media": {
+        "kind": "image",
+        "file": "research/assets-local/2026-W49/2026-W49-004.jpg",
+        "credit": [
+          "Meusnier's dirigible design.",
+          "Public domain, via Wikimedia",
+          "Commons (Meusnier de La Place)."
+        ]
+      }
+    },
+    {
+      "id": "s10",
+      "layout": "standard",
+      "title": [
+        "SOURCES AND CAVEATS"
+      ],
+      "footer": "Full links in episode notes",
+      "narration": "Sources in short form are on screen, with full links in the episode notes. Two of this week's items were first reported in the week 50 baseline backfill, and say so in the notes. Caveats: concept phase, nothing certified, scope A versus B undecided, and materials are estimates, not design allowables.",
+      "source_ids": [],
+      "title_text": "Sources and caveats",
+      "visual": "generated slide frames/s10.png (short source list + overlap/caveat notes)",
+      "media_files": [],
+      "media_credit": "",
+      "bullets": [
+        "Slipstream rudder: Aeronaut. J., 2026-11-30",
+        "Tracking: arXiv:2612.04255v1, 2026-12-02",
+        "Turning guidance: Adv. Space Res., 2026-12",
+        "History: Meusnier, Dec 1783 (slide 9)",
+        "Repo: git log (no commits this window)"
+      ],
+      "notes": [
+        "Items 1-2 first reported in W50 baseline;",
+        "media credits on each slide.",
+        "Caveats: concept phase, nothing certified,",
+        "scope A/B undecided; estimates only."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "doi:10.1017/aer.2026.10276",
+      "title": "Slipstream rudder configuration for airships: design, interference analysis, and flight validation",
+      "publisher": "The Aeronautical Journal (Cambridge)",
+      "date": "2026-11-30",
+      "url": "https://doi.org/10.1017/aer.2026.10276",
+      "date_accessed": "2026-12-15",
+      "access_basis": "Peer-reviewed; abstract fetched via Crossref in the 2026-W50 baseline run (2026-12-13). First reported in the W50 baseline episode; covered again here as a W49-dated item per owner-requested W49 run 2026-12-15. Publisher full text purchase unavailable (checked 2026-12-15).",
+      "why_it_matters": "Yaw augmentation >1 (peak 20.55), up to 11% predicted net propulsive force reduction, near-zero-airspeed yaw in tests; closed-loop unassessed (T2.4/T1.2).",
+      "asset_ids": [],
+      "rights_status": "n/a (no figure embedded; s03 schematic recreated and labelled)"
+    },
+    {
+      "id": "arxiv:2612.04255",
+      "title": "Unified Constraint-Embedded Dynamic Inversion for Multi-Envelope Trajectory Tracking of Unmanned Airships",
+      "publisher": "arXiv",
+      "date": "2026-12-02",
+      "url": "https://arxiv.org/abs/2612.04255v1",
+      "date_accessed": "2026-12-15",
+      "access_basis": "Preprint; abstract via arXiv API and figure captions/URLs in arXiv HTML (2026-W50 baseline run 2026-12-13). First reported in W50 baseline; W49 episode reuses the same harvested figures (assets 2026-W50-003/004).",
+      "why_it_matters": "Multi-envelope trajectory tracking (T3.2/T2.4) with nominal vs gust comparisons (Fig.2/Fig.14).",
+      "asset_ids": [
+        "2026-W50-003",
+        "2026-W50-004"
+      ],
+      "rights_status": "link-only (Figs. 2/14 shown in local episode slideshow s04 with credit; not committed/published)",
+      "license": "unknown - arXiv licence unconfirmed"
+    },
+    {
+      "id": "doi:10.1016/j.asr.2026.08.060",
+      "title": "Pontryagin Maximum Principle–Based guidance method for differential thrust turning stratospheric airships",
+      "publisher": "Advances in Space Research (Elsevier)",
+      "date": "2026-12 (month precision; Crossref)",
+      "url": "https://doi.org/10.1016/j.asr.2026.08.060",
+      "date_accessed": "2026-12-15",
+      "access_basis": "Peer-reviewed, closed access: title/authors (Yao, Miao, Zhou) via Crossref; no abstract in Crossref/Semantic Scholar; ScienceDirect landing bot-walled 2026-12-15. Figures gr1/gr2/gr4 fetched from publisher CDN (ars.els-cdn.com 1-s2.0-S0273117726011968-*) and inspected 2026-12-15; paper captions not retrieved — on-screen text is descriptive from in-image labels only.",
+      "why_it_matters": "Scope B (stratospheric) turning guidance by differential thrust (T1/T2 side thrusters in the schematic) — a slow minutes-long guidance problem (T3.2/T2.4); title/figure-level evidence only in this episode.",
+      "asset_ids": [
+        "2026-W49-001",
+        "2026-W49-002",
+        "2026-W49-003"
+      ],
+      "rights_status": "link-only (closed access, no CC licence found; figures shown unmodified in local episode with credit s05/s07, not committed/published)",
+      "license": "unknown — all rights reserved (Crossref carries only Elsevier TDM licences)"
+    },
+    {
+      "id": "history:meusnier-1783-12-03",
+      "type": "history",
+      "historical_date": "1783-12-03",
+      "title": "Jean-Baptiste-Marie Meusnier presents his aerostatic memoir/design to the French Academy of Sciences",
+      "publisher": "Repository calendar AIRSHIP_HISTORY.md; Complete Dictionary of Scientific Biography (encyclopedia.com); Wikipedia, Jean Baptiste Meusnier",
+      "date": "1783-12-03 (exact day per repo calendar; month/year cross-checked)",
+      "url": "https://en.wikipedia.org/wiki/Jean_Baptiste_Meusnier",
+      "date_accessed": "2026-12-15",
+      "access_basis": "Repo calendar row (DOY 337) gives 3 Dec 1783. Encyclopedia.com biography opened 2026-12-15: 'In December 1783 he read before the Academy his Memoire sur l'equilibre des machines aerostatiques' (detailed dirigible plans followed in the Nov 1784 precis). Design details (84 m elliptical envelope, internal ballonet, three propellers powered by 80 men, boat gondola) per Wikipedia Meusnier page opened 2026-12-15. Slide/narration wording follows those bases.",
+      "why_it_matters": "Ballonet pressure trim, streamlined envelope, stern rudder/propulsion and suspended gondola — the baseline dirigible configuration our checklist (T1/T2) still assumes, articulated in 1783-84.",
+      "asset_ids": [
+        "2026-W49-004"
+      ],
+      "rights_status": "cleared-to-commit (public domain engraving via Wikimedia Commons; shown s09 with credit)",
+      "license": "Public domain"
+    }
+  ]
+}

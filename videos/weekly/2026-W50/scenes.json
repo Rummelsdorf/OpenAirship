@@ -1,6 +1,6 @@
 [
   {
-    "id": "s1",
+    "id": "s01",
     "title": "Title - OpenAirship Weekly - 2026-W50 (Pathfinder photo background)",
     "narration": "OpenAirship Weekly, week 50. An A I generated research summary, 28 November to 13 December 2026. Run date 13 December 2026, by Muse Ember 1.1 Free.",
     "visual": "title slide frames/s01.png: full-bleed photo asset 2026-W50-001 (LTA Research, Castle Airport) darkened under the title",
@@ -14,7 +14,7 @@
     "media_credit": "Photo: LTA Research (Pathfinder 1 at Castle Airport), via ltaresearch.com update 2026-12-08; local embed, not committed."
   },
   {
-    "id": "s2",
+    "id": "s02",
     "title": "Agenda - external items + repo + deep dive + history (media thumbnails)",
     "narration": "Agenda. Eight external research items, then this repository this week, a deep dive on the slipstream rudder numbers, risks and next week, this week in airship history, and sources and caveats.",
     "visual": "agenda slide frames/s02.png + thumbnail strip (assets 001/006/008/003)",
@@ -31,7 +31,7 @@
     "media_credit": ""
   },
   {
-    "id": "s3",
+    "id": "s03",
     "title": "External 1 - Pathfinder 1 Castle Airport flight (2026-12-07) + LTA video panel",
     "narration": "On the 7th of December 2026, Pathfinder 1 left Moffett Federal Airfield and flew east across the Carquinez Strait to Castle Airport in Merced County, California. It was the farthest the airship had travelled over land to date. In drier air, the crew practised managing humidity effects: denser air increases static lift, and also increases hull and fin aerodynamic force at a given airspeed.",
     "visual": "slide frames/s03.png + route schematic (recreated, left) + VIDEO panel (right): asset 2026-W50-005, LTA Research 2025 Bay-flight video segment 0:03-0:31 muted (same airship; labelled not the Dec 2026 flight)",
@@ -46,9 +46,9 @@
     ],
     "media_credit": "Video: LTA Research, 'Pathfinder 1: First Flight Over the San Francisco Bay' (YouTube, 2025-10-21), segment 0:03-0:31 muted; same airship as the 2026-12-07 Castle flight — B-roll, not footage of that flight. Local embed with credit, not committed/published.",
     "video_panel": {
-      "file": "media/2026-W50-005.mp4",
-      "source_start_s": 3.0,
-      "source_end_s": 31.0,
+      "file": "research/assets-local/2026-W50/2026-W50-005.mp4",
+      "source_start_s": 3,
+      "source_end_s": 31,
       "rect_px": [
         1060,
         238,
@@ -60,7 +60,7 @@
     }
   },
   {
-    "id": "s4",
+    "id": "s04",
     "title": "External 2 - Slipstream rudder (Aeronautical Journal, 2026-11-30) + schematic",
     "narration": "An all-moving rudder partly immersed in the propeller slipstream is predicted to give yaw moment augmentation ratios greater than one, peaking at twenty point five five. Net longitudinal propulsive force is predicted to fall by up to eleven percent. Matched scale indoor flight tests against a bow propeller baseline showed yaw manoeuvrability at near zero airspeed, and a thirteen point seven percent reduction in mean peak horizontal acceleration during startup. Closed loop performance still remains to be assessed.",
     "visual": "slide frames/s04.png + recreated slipstream-rudder schematic panel (labelled; publisher full text unavailable, abstract only)",
@@ -74,7 +74,7 @@
     "media_credit": "No media embedded: publisher full text unavailable (abstract only); schematic recreated and labelled on screen."
   },
   {
-    "id": "s5",
+    "id": "s05",
     "title": "External 3 - Fuzzy Logic Controller, slung payload (DSA, 2026-11-28) + schematic",
     "narration": "A journal paper dated the 28th of November 2026 reports implementing a fuzzy logic controller for an uncrewed airship carrying a slung payload. Title and metadata only were fetched this run, so details beyond the title are not claimed here.",
     "visual": "slide frames/s05.png + recreated fuzzy-logic/slung-payload schematic panel (labelled; publisher site bot-walled this run)",
@@ -88,7 +88,7 @@
     "media_credit": "No media embedded: publisher site returned a bot-check page this run (CC BY OA PDF recorded in sources.json); schematic recreated and labelled on screen."
   },
   {
-    "id": "s6",
+    "id": "s06",
     "title": "External 4 - RL path-planning, stratospheric (Drones, 2026-12-10) + Fig.15",
     "narration": "An open access journal paper dated the 10th of December 2026 proposes an adaptive interval, hierarchical reinforcement learning, path planning method for a stratospheric airship. This is scope B material: a stratospheric vehicle, not the conventional scope A airship.",
     "visual": "slide frames/s06.png + media panel asset 2026-W50-006 (Drones Fig. 15, CC BY 4.0, credit on screen)",
@@ -104,7 +104,7 @@
     "media_credit": "Figure: Ouyang et al., Drones (MDPI) 2026, Fig. 15, CC BY 4.0, doi:10.3390/drones10120920."
   },
   {
-    "id": "s7",
+    "id": "s07",
     "title": "External 5 - Trajectory tracking, CBDI (arXiv, 2026-12-02) + Figs.2/14 slideshow",
     "narration": "A preprint dated the 2nd of December 2026 proposes unified, constraint embedded dynamic inversion for multi envelope trajectory tracking of unmanned airships. Its figures compare three dimensional trajectories under the proposed controller against baselines, nominally and in a transient gust test.",
     "visual": "slideshow frames/s07.png (asset 003, Fig. 2 nominal) -> frames/s07b.png (asset 004, Fig. 14 gust), crossfade at narration midpoint",
@@ -125,7 +125,7 @@
     ]
   },
   {
-    "id": "s8",
+    "id": "s08",
     "title": "External 6 - STRATOS tool (SoftwareX, 2026-12) + framework/GUI slideshow",
     "narration": "A December 2026 journal paper describes STRATOS, a software tool for rapid airship transformation and optimised shaping. The paper's own architecture diagram and interface screenshots are shown on screen, under a C C B Y licence. No performance numbers are claimed here.",
     "visual": "slideshow frames/s08.png (asset 008, STRATOS framework) -> frames/s08b.png (asset 009, STRATOS GUI panels), both CC BY 4.0",
@@ -146,7 +146,7 @@
     ]
   },
   {
-    "id": "s9",
+    "id": "s09",
     "title": "External 7 - Tethered docking dynamics (AST, 2026-12) + reference-frame figure",
     "narration": "A December 2026 paper in Aerospace Science and Technology studies airship dynamics during a tethered docking manoeuvre. Its reference frame diagram is shown on screen, under a C C B Y licence.",
     "visual": "slide frames/s09.png + media panel asset 2026-W50-010 (docking reference frames, CC BY 4.0)",

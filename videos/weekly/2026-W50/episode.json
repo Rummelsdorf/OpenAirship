@@ -1,0 +1,701 @@
+{
+  "week": "2026-W50",
+  "window_label": "2026-11-28 to 2026-12-13",
+  "scenes": [
+    {
+      "id": "s01",
+      "layout": "title_photo",
+      "title": [
+        "OPENAIRSHIP WEEKLY",
+        "2026-W50"
+      ],
+      "footer": "AI-generated summary",
+      "narration": "OpenAirship Weekly, week 50. An A I generated research summary, 28 November to 13 December 2026. Run date 13 December 2026, by Muse Ember 1.1 Free.",
+      "source_ids": [],
+      "title_text": "Title - OpenAirship Weekly - 2026-W50 (Pathfinder photo background)",
+      "visual": "title slide frames/s01.png: full-bleed photo asset 2026-W50-001 (LTA Research, Castle Airport) darkened under the title",
+      "media_files": [
+        "media/2026-W50-001.jpg"
+      ],
+      "media_credit": "Photo: LTA Research (Pathfinder 1 at Castle Airport), via ltaresearch.com update 2026-12-08; local embed, not committed.",
+      "body": [
+        "2026-11-28 to 2026-12-13 (baseline backfill)",
+        "AI-generated research summary",
+        "Run date: 2026-12-13 | Agent: Muse Ember 1.1 Free"
+      ],
+      "media": {
+        "kind": "image",
+        "file": "research/assets-local/2026-W50/2026-W50-001.jpg",
+        "credit": []
+      }
+    },
+    {
+      "id": "s02",
+      "layout": "agenda",
+      "title": [
+        "AGENDA"
+      ],
+      "footer": "2026-W50",
+      "narration": "Agenda. Eight external research items, then this repository this week, a deep dive on the slipstream rudder numbers, risks and next week, this week in airship history, and sources and caveats.",
+      "source_ids": [],
+      "title_text": "Agenda - external items + repo + deep dive + history (media thumbnails)",
+      "visual": "agenda slide frames/s02.png + thumbnail strip (assets 001/006/008/003)",
+      "media_files": [
+        "media/2026-W50-001.jpg",
+        "media/2026-W50-006.png",
+        "media/2026-W50-008.jpg",
+        "media/2026-W50-003.png"
+      ],
+      "media_credit": "",
+      "bullets": [
+        "8 external research items",
+        "This repository this week + deep dive",
+        "Risks and next week",
+        "History: Haenlein, 13 Dec 1872",
+        "Sources and caveats"
+      ],
+      "thumbs": [
+        "research/assets-local/2026-W50/2026-W50-001.jpg",
+        "research/assets-local/2026-W50/2026-W50-006.png",
+        "research/assets-local/2026-W50/2026-W50-008.jpg",
+        "research/assets-local/2026-W50/2026-W50-003.png"
+      ]
+    },
+    {
+      "id": "s03",
+      "layout": "standard",
+      "title": [
+        "1 - PATHFINDER 1",
+        "TO CASTLE AIRPORT"
+      ],
+      "footer": "LTA Research | 2026-12-08",
+      "narration": "On the 7th of December 2026, Pathfinder 1 left Moffett Federal Airfield and flew east across the Carquinez Strait to Castle Airport in Merced County, California. It was the farthest the airship had travelled over land to date. In drier air, the crew practised managing humidity effects: denser air increases static lift, and also increases hull and fin aerodynamic force at a given airspeed.",
+      "source_ids": [
+        "url:ltaresearch.com/updates/pathfinder-1-flies-inland-to-castle-airport"
+      ],
+      "title_text": "External 1 - Pathfinder 1 Castle Airport flight (2026-12-07) + LTA video panel",
+      "visual": "slide frames/s03.png + route schematic (recreated, left) + VIDEO panel (right): asset 2026-W50-005, LTA Research 2025 Bay-flight video segment 0:03-0:31 muted (same airship; labelled not the Dec 2026 flight)",
+      "media_files": [
+        "media/2026-W50-005.mp4"
+      ],
+      "media_credit": "Video: LTA Research, 'Pathfinder 1: First Flight Over the San Francisco Bay' (YouTube, 2025-10-21), segment 0:03-0:31 muted; same airship as the 2026-12-07 Castle flight — B-roll, not footage of that flight. Local embed with credit, not committed/published.",
+      "bullets": [
+        "7 Dec 2026: Moffett Federal Airfield to",
+        "Castle Airport, Merced County, California",
+        "Farthest Pathfinder 1 had flown over land",
+        "Drier air: more lift and fin force"
+      ],
+      "notes": [
+        "Route schematic recreated. Video panel (right):"
+      ],
+      "chart": "route",
+      "route": {
+        "from": "MOFFETT",
+        "to": "CASTLE",
+        "mid": "east across the Carquinez Strait"
+      },
+      "media": {
+        "kind": "video",
+        "file": "research/assets-local/2026-W50/2026-W50-005.mp4",
+        "trim": [
+          3,
+          31
+        ],
+        "frame_at": 12,
+        "credit": [
+          "Video: Pathfinder 1 in flight —",
+          "LTA Research, 2025 (same airship,",
+          "not the Dec 2026 Castle flight)."
+        ],
+        "label": "LTA Research video, 2025 flight of the same airship (not the 2026-12-07 Castle flight)"
+      }
+    },
+    {
+      "id": "s04",
+      "layout": "standard",
+      "title": [
+        "2 - SLIPSTREAM RUDDER"
+      ],
+      "footer": "Aeronautical Journal | 2026-11-30",
+      "narration": "An all-moving rudder partly immersed in the propeller slipstream is predicted to give yaw moment augmentation ratios greater than one, peaking at twenty point five five. Net longitudinal propulsive force is predicted to fall by up to eleven percent. Matched scale indoor flight tests against a bow propeller baseline showed yaw manoeuvrability at near zero airspeed, and a thirteen point seven percent reduction in mean peak horizontal acceleration during startup. Closed loop performance still remains to be assessed.",
+      "source_ids": [
+        "doi:10.1017/aer.2026.10276"
+      ],
+      "title_text": "External 2 - Slipstream rudder (Aeronautical Journal, 2026-11-30) + schematic",
+      "visual": "slide frames/s04.png + recreated slipstream-rudder schematic panel (labelled; publisher full text unavailable, abstract only)",
+      "media_files": [],
+      "media_credit": "No media embedded: publisher full text unavailable (abstract only); schematic recreated and labelled on screen.",
+      "bullets": [
+        "All-moving rudder in propeller slipstream",
+        "Yaw augmentation peaks at 20.55x baseline",
+        "Propulsive force: up to 11% reduction",
+        "Tests: yaw at near-zero airspeed",
+        "Closed-loop performance: to be assessed"
+      ],
+      "media": {
+        "kind": "schematic",
+        "name": "slipstream",
+        "credit": [
+          "Schematic recreated from the abstract;",
+          "publisher full text unavailable."
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "layout": "standard",
+      "title": [
+        "3 - FUZZY LOGIC",
+        "SLUNG PAYLOAD"
+      ],
+      "footer": "DSA (Canadian Science Publishing) | 2026-11-28",
+      "narration": "A journal paper dated the 28th of November 2026 reports implementing a fuzzy logic controller for an uncrewed airship carrying a slung payload. Title and metadata only were fetched this run, so details beyond the title are not claimed here.",
+      "source_ids": [
+        "doi:10.1139/dsa-2026-0037"
+      ],
+      "title_text": "External 3 - Fuzzy Logic Controller, slung payload (DSA, 2026-11-28) + schematic",
+      "visual": "slide frames/s05.png + recreated fuzzy-logic/slung-payload schematic panel (labelled; publisher site bot-walled this run)",
+      "media_files": [],
+      "media_credit": "No media embedded: publisher site returned a bot-check page this run (CC BY OA PDF recorded in sources.json); schematic recreated and labelled on screen.",
+      "bullets": [
+        "Uncrewed airship with slung payload",
+        "Fuzzy logic controller implementation",
+        "Title/metadata only this run",
+        "Abstract not fetched: no extra claims"
+      ],
+      "media": {
+        "kind": "schematic",
+        "name": "fuzzy",
+        "credit": [
+          "Schematic recreated from the title;",
+          "publisher site unavailable this run."
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "layout": "standard",
+      "title": [
+        "4 - RL PATH-PLANNING",
+        "(SCOPE B)"
+      ],
+      "footer": "Drones (MDPI) | 2026-12-10",
+      "narration": "An open access journal paper dated the 10th of December 2026 proposes an adaptive interval, hierarchical reinforcement learning, path planning method for a stratospheric airship. This is scope B material: a stratospheric vehicle, not the conventional scope A airship.",
+      "source_ids": [
+        "doi:10.3390/drones10120920"
+      ],
+      "title_text": "External 4 - RL path-planning, stratospheric (Drones, 2026-12-10) + Fig.15",
+      "visual": "slide frames/s06.png + media panel asset 2026-W50-006 (Drones Fig. 15, CC BY 4.0, credit on screen)",
+      "media_files": [
+        "media/2026-W50-006.png"
+      ],
+      "media_credit": "Figure: Ouyang et al., Drones (MDPI) 2026, Fig. 15, CC BY 4.0, doi:10.3390/drones10120920.",
+      "bullets": [
+        "Adaptive-interval hierarchical",
+        "reinforcement learning path-planning",
+        "Stratospheric airship (scope B vehicle)",
+        "Open-access journal paper"
+      ],
+      "media": {
+        "kind": "image",
+        "file": "research/assets-local/2026-W50/2026-W50-006.png",
+        "credit": [
+          "Fig. 15 — S-H-PPO path-planning results",
+          "(white actual, red dashed subgoals).",
+          "Ouyang et al., Drones 2026, CC BY 4.0",
+          "doi:10.3390/drones10120920"
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "layout": "standard",
+      "title": [
+        "5 - TRAJECTORY TRACKING",
+        "(PREPRINT)"
+      ],
+      "footer": "arXiv:2612.04255v1 | 2026-12-02",
+      "narration": "A preprint dated the 2nd of December 2026 proposes unified, constraint embedded dynamic inversion for multi envelope trajectory tracking of unmanned airships. Its figures compare three dimensional trajectories under the proposed controller against baselines, nominally and in a transient gust test.",
+      "source_ids": [
+        "arxiv:2612.04255"
+      ],
+      "title_text": "External 5 - Trajectory tracking, CBDI (arXiv, 2026-12-02) + Figs.2/14 slideshow",
+      "visual": "slideshow frames/s07.png (asset 003, Fig. 2 nominal) -> frames/s07b.png (asset 004, Fig. 14 gust), crossfade at narration midpoint",
+      "media_files": [
+        "media/2026-W50-003.png",
+        "media/2026-W50-004.png"
+      ],
+      "media_credit": "Figures: Liang & Hassanalian, arXiv:2612.04255v1, Figs. 2 and 14; local embed with credit per owner direction 2026-12-15, not committed/published.",
+      "bullets": [
+        "Unified constraint-embedded dynamic",
+        "inversion, multi-envelope tracking",
+        "Nominal and gust trajectory comparisons",
+        "shown in sequence (next image = gust)"
+      ],
+      "slideshow": [
+        {
+          "kind": "image",
+          "file": "research/assets-local/2026-W50/2026-W50-003.png",
+          "credit": [
+            "Fig. 2 — 3D trajectory comparison, nominal.",
+            "Liang & Hassanalian, arXiv:2612.04255v1."
+          ]
+        },
+        {
+          "kind": "image",
+          "file": "research/assets-local/2026-W50/2026-W50-004.png",
+          "credit": [
+            "Fig. 14 — 3D trajectory comparison,",
+            "transient gust test.",
+            "Liang & Hassanalian, arXiv:2612.04255v1."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "layout": "standard",
+      "title": [
+        "6 - STRATOS TOOL"
+      ],
+      "footer": "SoftwareX (Elsevier) | 2026-12",
+      "narration": "A December 2026 journal paper describes STRATOS, a software tool for rapid airship transformation and optimised shaping. The paper's own architecture diagram and interface screenshots are shown on screen, under a C C B Y licence. No performance numbers are claimed here.",
+      "source_ids": [
+        "doi:10.1016/j.softx.2026.103036"
+      ],
+      "title_text": "External 6 - STRATOS tool (SoftwareX, 2026-12) + framework/GUI slideshow",
+      "visual": "slideshow frames/s08.png (asset 008, STRATOS framework) -> frames/s08b.png (asset 009, STRATOS GUI panels), both CC BY 4.0",
+      "media_files": [
+        "media/2026-W50-008.jpg",
+        "media/2026-W50-009.jpg"
+      ],
+      "media_credit": "Figures: STRATOS authors, SoftwareX (Elsevier) 2026, CC BY 4.0, doi:10.1016/j.softx.2026.103036 (Elsevier CDN gr1/gr4 _lrg).",
+      "bullets": [
+        "Software for rapid airship transformation",
+        "and optimised shaping",
+        "Architecture + GUI figures from the paper",
+        "shown in sequence (next image = GUI)"
+      ],
+      "slideshow": [
+        {
+          "kind": "image",
+          "file": "research/assets-local/2026-W50/2026-W50-008.jpg",
+          "credit": [
+            "Paper figure: STRATOS framework",
+            "(input, SALOME/PyMeshLab, outputs).",
+            "SoftwareX 2026, CC BY 4.0",
+            "doi:10.1016/j.softx.2026.103036"
+          ]
+        },
+        {
+          "kind": "image",
+          "file": "research/assets-local/2026-W50/2026-W50-009.jpg",
+          "credit": [
+            "Paper figure: STRATOS GUI panels",
+            "(main window, airfoil/fin/wing/output).",
+            "SoftwareX 2026, CC BY 4.0",
+            "doi:10.1016/j.softx.2026.103036"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09",
+      "layout": "standard",
+      "title": [
+        "7 - TETHERED DOCKING"
+      ],
+      "footer": "Aerospace Sci. Tech. | 2026-12",
+      "narration": "A December 2026 paper in Aerospace Science and Technology studies airship dynamics during a tethered docking manoeuvre. Its reference frame diagram is shown on screen, under a C C B Y licence.",
+      "source_ids": [
+        "doi:10.1016/j.ast.2026.113305"
+      ],
+      "title_text": "External 7 - Tethered docking dynamics (AST, 2026-12) + reference-frame figure",
+      "visual": "slide frames/s09.png + media panel asset 2026-W50-010 (docking reference frames, CC BY 4.0)",
+      "media_files": [
+        "media/2026-W50-010.jpg"
+      ],
+      "media_credit": "Figure: Aerospace Science and Technology (Elsevier) 2026, doi:10.1016/j.ast.2026.113305, CC BY 4.0 (Elsevier CDN gr1 _lrg).",
+      "bullets": [
+        "Airship dynamics in a tethered",
+        "docking manoeuvre",
+        "Reference-frame diagram from the paper"
+      ],
+      "media": {
+        "kind": "image",
+        "file": "research/assets-local/2026-W50/2026-W50-010.jpg",
+        "credit": [
+          "Paper figure: body/ground reference",
+          "frames for tethered docking.",
+          "Aerospace Sci. Tech. 2026, CC BY 4.0",
+          "doi:10.1016/j.ast.2026.113305"
+        ]
+      }
+    },
+    {
+      "id": "s10",
+      "layout": "standard",
+      "title": [
+        "8 - BATTERY SOC/SOH",
+        "(SCOPE B)"
+      ],
+      "footer": "Chin. J. Aeronautics | 2026-12",
+      "narration": "A December 2026 Chinese Journal of Aeronautics paper addresses multi time scale joint estimation of battery state of charge and state of health for stratospheric airships, based on the D A E K F method. The system schematic and cell voltage results from the paper are shown on screen.",
+      "source_ids": [
+        "doi:10.1016/j.cja.2026.104173"
+      ],
+      "title_text": "External 8 - Battery SOC/SOH, DAEKF (CJA, 2026-12) + schematic/results slideshow",
+      "visual": "slideshow frames/s10.png (asset 011, battery system schematic) -> frames/s10b.png (asset 012, cell-voltage results), both CC BY-NC-ND 4.0 shown unmodified",
+      "media_files": [
+        "media/2026-W50-011.jpg",
+        "media/2026-W50-012.jpg"
+      ],
+      "media_credit": "Figures: Chinese Journal of Aeronautics (Elsevier) 2026, doi:10.1016/j.cja.2026.104173, CC BY-NC-ND 4.0 (Elsevier CDN gr1/gr2 _lrg), shown unmodified, local non-commercial embed.",
+      "bullets": [
+        "Multi-timescale joint estimation of",
+        "state of charge and state of health",
+        "Stratospheric airship batteries (DAEKF)",
+        "Schematic + results shown in sequence"
+      ],
+      "slideshow": [
+        {
+          "kind": "image",
+          "file": "research/assets-local/2026-W50/2026-W50-011.jpg",
+          "credit": [
+            "Paper figure: stratospheric airship",
+            "energy-storage battery system schematic.",
+            "Chin. J. Aeronautics 2026, CC BY-NC-ND 4.0",
+            "doi:10.1016/j.cja.2026.104173"
+          ]
+        },
+        {
+          "kind": "image",
+          "file": "research/assets-local/2026-W50/2026-W50-012.jpg",
+          "credit": [
+            "Paper figure: cell voltage difference,",
+            "discharge (a) and charge (b) processes.",
+            "Chin. J. Aeronautics 2026, CC BY-NC-ND 4.0",
+            "doi:10.1016/j.cja.2026.104173"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s11",
+      "layout": "standard",
+      "title": [
+        "THIS REPOSITORY",
+        "THIS WEEK"
+      ],
+      "footer": "git log | 2026-11-28 to 2026-12-13",
+      "narration": "This repository this week, from committed git history only. The repository was initialised on the 8th of December. On the 13th of December, the weekly video generation prompt and the cropped P D F still rule were committed. Research and video working tree files from this run are uncommitted, and are not counted as committed progress.",
+      "source_ids": [],
+      "title_text": "This repository this week (committed git history only) + LZ 127 render",
+      "visual": "slide frames/s11.png + LZ 127 Graf Zeppelin repo render panel (captioned historical example)",
+      "media_files": [
+        "examples/LZ127GrafZeppelin/renders/02_side_starboard.png"
+      ],
+      "media_credit": "Image: historical example LZ 127 Graf Zeppelin, repo render examples/LZ127GrafZeppelin/renders/02_side_starboard.png (captioned on screen).",
+      "bullets": [
+        "2026-12-08: repository initialised",
+        "2026-12-13: video prompt committed",
+        "2026-12-13: PDF-still rule committed",
+        "This run's files: uncommitted (not counted)"
+      ],
+      "media": {
+        "kind": "image",
+        "file": "examples/LZ127GrafZeppelin/renders/02_side_starboard.png",
+        "credit": [
+          "Historical example: LZ 127 Graf",
+          "Zeppelin (repo render), not this",
+          "project's vehicle."
+        ]
+      }
+    },
+    {
+      "id": "s12",
+      "layout": "standard",
+      "title": [
+        "DEEP DIVE: SLIPSTREAM",
+        "RUDDER NUMBERS"
+      ],
+      "footer": "Recreated | Aeronautical Journal 2026-11-30",
+      "narration": "Deep dive: the slipstream rudder numbers, recreated from the abstract. Yaw moment peaks at twenty point five five times the baseline. Predicted net propulsive force falls by up to eleven percent. Startup peak acceleration falls by thirteen point seven percent in tests. Each bar uses its own scale, so lengths are not directly comparable. The authors state closed loop performance remains to be assessed, so treat this as open loop evidence, not a flight ready controller.",
+      "source_ids": [
+        "doi:10.1017/aer.2026.10276"
+      ],
+      "title_text": "Deep dive - slipstream rudder numbers (recreated chart)",
+      "visual": "slide frames/s12.png with recreated bar chart from abstract values (unchanged)",
+      "media_files": [],
+      "media_credit": "",
+      "bullets": [
+        "Recreated from abstract values only"
+      ],
+      "notes": [
+        "Bars normalised per metric: lengths not comparable.",
+        "Open-loop evidence: closed-loop still to be assessed."
+      ],
+      "chart": "bars",
+      "bars": [
+        [
+          "Yaw augmentation, peak (x baseline)",
+          1.0,
+          "20.55x"
+        ],
+        [
+          "Net propulsive force reduction",
+          0.11,
+          "up to 11% predicted"
+        ],
+        [
+          "Startup peak acceleration reduction",
+          0.137,
+          "13.7% in tests"
+        ]
+      ]
+    },
+    {
+      "id": "s13",
+      "layout": "standard",
+      "title": [
+        "RISKS AND",
+        "NEXT WEEK"
+      ],
+      "footer": "checklist.md risks (summary)",
+      "narration": "Risks tracked in the checklist include envelope failure, insufficient buoyancy margin, propulsion failure, regulatory delay, material cost overruns, weather variability, helium supply and cost, hangar infrastructure, envelope ageing, certification uncertainty, thermal and altitude control, and ground handling accidents. Next week, watch the slipstream rudder closed loop question, and progress towards phase four to six tasks.",
+      "source_ids": [],
+      "title_text": "Risks and next week",
+      "visual": "generated slide frames/s13.png",
+      "media_files": [],
+      "media_credit": "",
+      "bullets": [
+        "Envelope, buoyancy margin, propulsion",
+        "Regulation, material cost, weather",
+        "Helium supply, hangar, envelope ageing",
+        "Certification, thermal control, handling",
+        "Concept phase: scope A/B undecided"
+      ]
+    },
+    {
+      "id": "s14",
+      "layout": "standard",
+      "title": [
+        "THIS WEEK IN AIRSHIP HISTORY",
+        "13 DEC 1872"
+      ],
+      "footer": "Wikipedia, Airship (Haenlein 1872)",
+      "narration": "This week in airship history, the 13th of December 1872. Paul Haenlein tested the first airship powered by an internal combustion engine at Brunn, reaching nineteen kilometres per hour. The engine ran on coal gas taken from the envelope itself. Why it matters today: burning lift gas trades buoyancy for propulsion, a safety and mass budget lesson that still shapes our helium baseline and propulsion integration work.",
+      "source_ids": [
+        "history:haenlein-1872-12-13"
+      ],
+      "title_text": "History - Haenlein IC-engine test, 13 Dec 1872 + PD engraving",
+      "visual": "archival-card slide frames/s14.png + media panel asset 2026-W50-013 (Haenlein engraving, public domain)",
+      "media_files": [
+        "media/2026-W50-013.jpg"
+      ],
+      "media_credit": "Image: 'Ballon von Haenlein' engraving, public domain via Wikimedia Commons File:Luftschiff Haenlein.jpg.",
+      "bullets": [
+        "Paul Haenlein: first internal-combustion",
+        "engine airship test, at Brunn (Brno)",
+        "Reached 19 km/h; engine ran on coal gas",
+        "from the envelope itself",
+        "Lesson: burning lift gas trades buoyancy",
+        "for thrust — still shapes safety cases"
+      ],
+      "archival": true,
+      "footer_left": "AIRSHIP_HISTORY.md (repo calendar)",
+      "media": {
+        "kind": "image",
+        "file": "research/assets-local/2026-W50/2026-W50-013.jpg",
+        "credit": [
+          "Engraving: Ballon von Haenlein.",
+          "Public domain, via Wikimedia",
+          "Commons (File: Luftschiff Haenlein)."
+        ]
+      }
+    },
+    {
+      "id": "s15",
+      "layout": "standard",
+      "title": [
+        "SOURCES AND CAVEATS"
+      ],
+      "footer": "Full links in episode notes",
+      "narration": "Sources in short form are on screen, with full links in the episode notes. Caveats: concept phase, nothing certified, scope A versus B undecided, and materials are estimates, not design allowables.",
+      "source_ids": [],
+      "title_text": "Sources and caveats",
+      "visual": "generated slide frames/s15.png (short source list + media-manifest note)",
+      "media_files": [],
+      "media_credit": "",
+      "bullets": [
+        "Pathfinder 1: LTA Research, 2026-12-08",
+        "Slipstream rudder: Aeronaut. J., 2026-11-30",
+        "Fuzzy logic: DSA, 2026-11-28",
+        "RL path-planning: Drones, 2026-12-10",
+        "Tracking: arXiv:2612.04255v1, 2026-12-02",
+        "STRATOS: SoftwareX, 2026-12",
+        "Docking: Aerospace Sci. Tech., 2026-12",
+        "Battery: Chin. J. Aeronautics, 2026-12",
+        "History: Haenlein 1872 (see slide 14)"
+      ],
+      "notes": [
+        "Media credits on each slide; full asset manifest",
+        "in sources.json + research/assets.jsonl.",
+        "Caveats: concept phase, nothing certified, scope",
+        "A/B undecided, materials are estimates."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "url:ltaresearch.com/updates/pathfinder-1-flies-inland-to-castle-airport",
+      "title": "Pathfinder 1 Flies Inland to Castle Airport",
+      "publisher": "LTA Research",
+      "date": "2026-12-08 (flight 2026-12-07)",
+      "url": "https://ltaresearch.com/updates/pathfinder-1-flies-inland-to-castle-airport",
+      "date_accessed": "2026-12-13",
+      "access_basis": "Primary operator flight-test report, full text fetched 2026-12-13",
+      "why_it_matters": "Farthest Pathfinder 1 overland flight to date (Moffett to Castle Airport across the Carquinez Strait); humidity/lift handling in drier air.",
+      "asset_ids": [
+        "2026-W50-001",
+        "2026-W50-005"
+      ],
+      "media_accessed": "2026-12-15",
+      "rights_status": "001 link-only photo — local embed (title background/agenda thumb) with credit, not committed; 005 link-only video — muted local embed s03 segment 0:03-0:31 with credit+true-date label, not committed/published",
+      "license": "unknown - website photo/video, no licence stated",
+      "media_note": "Media harvest 2026-12-15 (media-first rebuild, owner direction): figures/video below were downloaded and inspected 2026-12-15; see research/assets.jsonl 2026-W50-005..013. Video: LTA Research YouTube bMwrjb51lnI (2025-10-21), same airship, NOT footage of the 2026-12-07 flight; downloaded with yt-dlp 2026.12.12 (temp-dir binary)."
+    },
+    {
+      "id": "doi:10.1017/aer.2026.10276",
+      "title": "Slipstream rudder configuration for airships: design, interference analysis, and flight validation",
+      "publisher": "The Aeronautical Journal (Cambridge)",
+      "date": "2026-11-30",
+      "url": "https://doi.org/10.1017/aer.2026.10276",
+      "date_accessed": "2026-12-13",
+      "access_basis": "Peer-reviewed; abstract fetched via Crossref 2026-12-13",
+      "why_it_matters": "Yaw augmentation >1 (peak 20.55), up to 11% predicted net propulsive force reduction, near-zero-airspeed yaw in tests; closed-loop unassessed. Deep-dive chart recreated from these abstract values.",
+      "asset_ids": [],
+      "rights_status": "n/a (no figure embedded; s04 schematic recreated and labelled — publisher full text purchase unavailable 2026-12-15, abstract page only)"
+    },
+    {
+      "id": "doi:10.1139/dsa-2026-0037",
+      "title": "Implementation of a Fuzzy Logic Controller for an Uncrewed Airship with a Slung Payload",
+      "publisher": "Canadian Science Publishing (DSA)",
+      "date": "2026-11-28",
+      "url": "https://doi.org/10.1139/dsa-2026-0037",
+      "date_accessed": "2026-12-13",
+      "access_basis": "Peer-reviewed; title/metadata via OpenAlex, abstract not fetched this run",
+      "why_it_matters": "Control of uncrewed airship with slung payload (T3.2); title-level evidence only in this episode.",
+      "asset_ids": [],
+      "rights_status": "n/a (no figure embedded; s05 schematic recreated and labelled — publisher PDF/HTML returned Cloudflare bot-check 2026-12-15 despite CC BY gold OA via Semantic Scholar; retry next run)"
+    },
+    {
+      "id": "doi:10.3390/drones10120920",
+      "title": "Adaptive-Interval Hierarchical Reinforcement Learning Path-Planning Method for Stratospheric Airship",
+      "publisher": "Drones (MDPI)",
+      "date": "2026-12-10",
+      "url": "https://doi.org/10.3390/drones10120920",
+      "date_accessed": "2026-12-13",
+      "access_basis": "Peer-reviewed open access; title/metadata via Crossref + OpenAlex",
+      "why_it_matters": "Scope B (stratospheric) guidance/path-planning input (T3.2); not merged into scope A design.",
+      "asset_ids": [
+        "2026-W50-006",
+        "2026-W50-007"
+      ],
+      "media_accessed": "2026-12-15",
+      "rights_status": "cleared-to-commit (CC BY 4.0, Crossref vor + PDF p.1; 006 shown s06, 007 agenda/slide candidate)",
+      "license": "CC BY 4.0",
+      "media_note": "Media harvest 2026-12-15 (media-first rebuild, owner direction): figures/video below were downloaded and inspected 2026-12-15; see research/assets.jsonl 2026-W50-005..013"
+    },
+    {
+      "id": "arxiv:2612.04255",
+      "title": "Unified Constraint-Embedded Dynamic Inversion for Multi-Envelope Trajectory Tracking of Unmanned Airships",
+      "publisher": "arXiv",
+      "date": "2026-12-02",
+      "url": "https://arxiv.org/abs/2612.04255v1",
+      "date_accessed": "2026-12-13",
+      "access_basis": "Preprint; abstract via arXiv API; figure captions/URLs observed in arXiv HTML 2026-12-13",
+      "why_it_matters": "Multi-envelope trajectory tracking (T3.2/T2.4) with nominal vs gust comparisons (Fig.2/Fig.14 captions).",
+      "asset_ids": [
+        "2026-W50-002",
+        "2026-W50-003",
+        "2026-W50-004"
+      ],
+      "media_accessed": "2026-12-15",
+      "rights_status": "link-only (Figs. 2/14 shown in local episode slideshow s07 with credit per owner direction 2026-12-15; not committed/published; Fig. 1 not placed)",
+      "license": "unknown - arXiv licence unconfirmed",
+      "media_note": "Media harvest 2026-12-15 (media-first rebuild, owner direction): figures/video below were downloaded and inspected 2026-12-15; see research/assets.jsonl 2026-W50-005..013"
+    },
+    {
+      "id": "doi:10.1016/j.softx.2026.103036",
+      "title": "STRATOS: Software-based tool for rapid airship transformation & optimized shaping",
+      "publisher": "SoftwareX (Elsevier)",
+      "date": "2026-12",
+      "url": "https://doi.org/10.1016/j.softx.2026.103036",
+      "date_accessed": "2026-12-13",
+      "access_basis": "Peer-reviewed; title/metadata only (Crossref carries no abstract). Media harvest 2026-12-15 also retrieved the abstract via OpenAlex (open-source Python framework; SALOME/PyMeshLab/potential-flow outputs as labelled in Fig. gr1).",
+      "why_it_matters": "Rapid shaping/optimisation tool relevant to hull geometry/CAD/simulation (T1.3, T4.1, T4.2); no performance numbers claimed.",
+      "asset_ids": [
+        "2026-W50-008",
+        "2026-W50-009"
+      ],
+      "media_accessed": "2026-12-15",
+      "rights_status": "cleared-to-commit (CC BY 4.0 vor per Crossref; gr1 framework + gr4 GUI shown s08 slideshow)",
+      "license": "CC BY 4.0",
+      "media_note": "Media harvest 2026-12-15 (media-first rebuild, owner direction): figures/video below were downloaded and inspected 2026-12-15; see research/assets.jsonl 2026-W50-005..013. ScienceDirect PDF bot-walled; figures taken from publisher CDN ars.els-cdn.com 1-s2.0-S2352711026005273-gr1/gr4_lrg.jpg and inspected; paper caption text not retrieved, on-screen captions are descriptive/in-image labels only."
+    },
+    {
+      "id": "doi:10.1016/j.ast.2026.113305",
+      "title": "Airship dynamics in a tethered docking maneuver",
+      "publisher": "Aerospace Science and Technology (Elsevier)",
+      "date": "2026-12",
+      "url": "https://doi.org/10.1016/j.ast.2026.113305",
+      "date_accessed": "2026-12-13",
+      "access_basis": "Peer-reviewed; title/metadata only (Crossref carries no abstract)",
+      "why_it_matters": "Docking/mooring dynamics (T3.5, T2.4); no details beyond the title/figure are claimed in narration.",
+      "asset_ids": [
+        "2026-W50-010"
+      ],
+      "media_accessed": "2026-12-15",
+      "rights_status": "cleared-to-commit (CC BY 4.0 vor per Crossref; gr1 reference-frame diagram shown s09)",
+      "license": "CC BY 4.0",
+      "media_note": "Media harvest 2026-12-15 (media-first rebuild, owner direction): figures/video below were downloaded and inspected 2026-12-15; see research/assets.jsonl 2026-W50-005..013. Publisher CDN 1-s2.0-S1270963826016834-gr1_lrg.jpg inspected; caption descriptive from in-image labels."
+    },
+    {
+      "id": "doi:10.1016/j.cja.2026.104173",
+      "title": "Multi-time scale joint estimation of SOC-SOH for stratospheric airship energy storage battery systems based on DAEKF",
+      "publisher": "Chinese Journal of Aeronautics (Elsevier)",
+      "date": "2026-12",
+      "url": "https://doi.org/10.1016/j.cja.2026.104173",
+      "date_accessed": "2026-12-13",
+      "access_basis": "Peer-reviewed; title/metadata only this run. Media harvest 2026-12-15 retrieved abstract via OpenAlex (parameter inconsistency + ground-station transmission constraints).",
+      "why_it_matters": "Scope B battery state estimation (T3.1); method named DAEKF in title.",
+      "asset_ids": [
+        "2026-W50-011",
+        "2026-W50-012"
+      ],
+      "media_accessed": "2026-12-15",
+      "rights_status": "cleared-to-commit licence is CC BY-NC-ND 4.0 (Crossref vor): figures shown unmodified in s10 slideshow, local non-commercial episode only — do not commit/publish without re-check",
+      "license": "CC BY-NC-ND 4.0",
+      "media_note": "Media harvest 2026-12-15 (media-first rebuild, owner direction): figures/video below were downloaded and inspected 2026-12-15; see research/assets.jsonl 2026-W50-005..013. Publisher CDN 1-s2.0-S100093612600110X-gr1/gr2_lrg.jpg inspected; captions descriptive/in-image only."
+    },
+    {
+      "id": "history:haenlein-1872-12-13",
+      "type": "history",
+      "historical_date": "1872-12-13",
+      "title": "Paul Haenlein tests first internal-combustion-engine airship at Brunn",
+      "publisher": "Repository calendar AIRSHIP_HISTORY.md; Wikipedia, Airship (history)",
+      "date": "1872-12-13",
+      "url": "https://en.wikipedia.org/wiki/Airship",
+      "date_accessed": "2026-12-14",
+      "access_basis": "Repo calendar row (DOY 347) opened 2026-12-14; IC-engine/coal-gas fact cross-checked on Wikipedia Airship 19th-century section opened 2026-12-14. Exact day/place/speed (13 Dec, Brunn, 19 km/h) per repo calendar.",
+      "why_it_matters": "Burning envelope coal gas for thrust trades buoyancy for propulsion - enduring safety/mass lesson for propulsion integration (T1.2/T3.1) and the helium baseline safety case.",
+      "asset_ids": [
+        "2026-W50-013"
+      ],
+      "media_accessed": "2026-12-15",
+      "rights_status": "cleared-to-commit (public domain engraving via Wikimedia Commons; shown s14 with credit)",
+      "license": "Public domain"
+    }
+  ]
+}
