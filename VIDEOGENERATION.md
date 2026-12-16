@@ -30,20 +30,13 @@ terminology, and caveats:
 
 1. `AGENTS.md` — conduct, git/commit, and reporting rules (binding)
 2. `README.md` — project status, scope decision A/B, caveats
-3. `checklist.md` — QC gates G0–G6 (legacy T1–T6 in its §14 mapping),
-   conventions (§1.2), risks (§10, formerly §8), open questions (§11,
-   formerly §9)
-4. `OpenAirship_TODO.md` — research TODO, key references, routine commands
-5. `prior_work/RESEARCHAGENT.md` — prioritised journals/conferences/keywords
-6. `airship_research.sh` and `airship_research.log` — existing weekly routine
-   (note: its shell search fallback is unreliable and has repeatedly logged
-   failures; treat it as a keyword list, never as a source of facts)
-7. `materials_catalogue/README.md` — if materials are mentioned
-8. `airship-equation.md` — if buoyancy/scaling is visualised
-9. `research/README.md` + `research/assets.jsonl` (filter `week` = `WEEK`) and
+3. `OpenAirship_TODO.md` — research TODO, key references, routine commands
+4. `materials_catalogue/README.md` — if materials are mentioned
+5. `airship-equation.md` — if buoyancy/scaling is visualised
+6. `research/README.md` + `research/assets.jsonl` (filter `week` = `WEEK`) and
    that week's `research/YYYY-Www.md` digest — harvested visuals with
    per-asset `rights_status`, captions, credits, and page/figure numbers
-10. `examples/RummelsdorfRL01/README.md` + `examples/RummelsdorfRL01/DESIGN.md`
+7. `examples/RummelsdorfRL01/README.md` + `examples/RummelsdorfRL01/DESIGN.md`
     — this repo's own stock-footage inventory (Blender promo/flight videos
     and 10 renders of the unbuilt RL 01 concept) and its truthful-captioning
     limits. Inventory the actual files this run (see Visual style); do not
