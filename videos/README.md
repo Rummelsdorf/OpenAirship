@@ -48,7 +48,14 @@ python3 videos/generate_weekly_video.py --episode videos/weekly/2026-W49 --assem
 ## episode.json schema (summary — full docstring in the script)
 
 Top level: `week`, `window_label`, optional `footer_left`, `language`,
-`framing`, `model`, `sentence_silence`, `trailing_pad_s`, `scenes[]`, `sources[]`.
+`framing`, `model`, `sentence_silence`, `trailing_pad_s`,
+`tts_engine` (`piper` default | `chatterbox`), `tts_python`,
+`tts_language_id`, `tts_voice_prompt`, `tts_model`, `tts_seed`,
+`scenes[]`, `sources[]`. With `tts_engine: "chatterbox"` the generator
+calls `chatterbox_tts.py` with the configured venv python (model loaded
+once, per-sentence WAVs cached by text hash, exact per-sentence subtitle
+cues); the episode python environment must have the Chatterbox
+multilingual model installed (see `~/projects/chatterbox/`).
 Scene-level `"overlay": "bottom"` stacks the title into the bottom bar
 instead of a top bar (e.g. for wide figures whose legend sits at the top).
 

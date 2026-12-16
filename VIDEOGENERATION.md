@@ -480,6 +480,13 @@ if time is short, shorten other segments first; never drop it.
   - fallback `de_DE-thorsten_emotional-medium` (display name
     **"Thorsten Emotional Medium"**, never "Thorsten High") → the same
     German sentence with that display name substituted.
+  With the **Chatterbox multilingual** engine (`videos/chatterbox_tts.py`,
+  reference-voice cloning, per-sentence generation) the same single
+  first sentence names that engine/voice instead, e.g. German:
+  *"Hallo, ich bin die Stimme von Chatterbox TTS, willkommen zu
+  OpenAirShip Weekly, Woche {{WEEK_NUMBER}} {{YEAR}}."* — prefer
+  Chatterbox when Piper mangles the other language's words/names in a
+  mixed-language episode (its multilingual model handles them better).
   This is one sentence — do not add a second intro sentence, and do not
   speak the raw ISO week string. The title slide must simultaneously
   show the same credit on screen (e.g. "Narrated by Amy Medium (Piper

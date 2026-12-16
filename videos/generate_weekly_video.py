@@ -27,6 +27,14 @@ Top-level episode.json options beyond the scene schema below:
   "trailing_pad_s": trailing silence after each scene/item (default 0.5)
   "clean_s": seconds each full-screen image/video is shown without any
       text overlay before the overlay fades in (default 5, clamped 3-7)
+  "tts_engine": "piper" (default) | "chatterbox" — multilingual
+      Chatterbox TTS via videos/chatterbox_tts.py, generated per sentence
+      (sentence WAVs cached by text hash; subtitle cues then use the
+      exact per-sentence durations). Chatterbox keys: "tts_python"
+      (venv python, default ~/projects/chatterbox/venv/bin/python),
+      "tts_language_id" (default from "language"), "tts_voice_prompt"
+      (reference voice wav path or URL, required), "tts_model" (v3|v2),
+      "tts_seed" (default 42)
 
 episode.json schema:
 {
@@ -60,12 +68,14 @@ Media "file" paths are repo-root-relative (or relative to the episode dir).
 Placed research-asset media is copied into the episode media/ directory.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import wave
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(SCRIPT_DIR)
@@ -330,6 +340,15 @@ class Episode:
         self.sentence_silence = float(self.cfg.get("sentence_silence", 0.5))
         self.trailing_pad = float(self.cfg.get("trailing_pad_s", 0.5))
         self.clean_s = min(7.0, max(3.0, float(self.cfg.get("clean_s", 5.0))))
+        self.tts_engine = self.cfg.get("tts_engine", "piper")
+        self.tts_python = os.path.expanduser(
+            self.cfg.get("tts_python", "~/projects/chatterbox/venv/bin/python"))
+        self.tts_language_id = self.cfg.get(
+            "tts_language_id",
+            "de" if str(self.cfg.get("language", "")).startswith("de") else "en")
+        self.tts_voice_prompt = self.cfg.get("tts_voice_prompt", "")
+        self.tts_model = self.cfg.get("tts_model", "v3")
+        self.tts_seed = int(self.cfg.get("tts_seed", 42))
         self.footer_left = self.cfg.get(
             "footer_left", f"OpenAirship Weekly {self.week} | {self.cfg.get('window_label', '')}".rstrip(" |"))
         self.scenes = self.cfg["scenes"]
@@ -671,6 +690,48 @@ class Episode:
             for t in s.get("thumbs", []):
                 visit({"kind": "image", "file": t})
 
+    def chatterbox_sentence_wavs(self, scenes_sentences):
+        """Generate (or reuse) per-sentence WAVs via the Chatterbox worker.
+
+        Returns {job_id: wav_path}; job ids are "<scene>_<index>". Outputs
+        are cached by a hash of model/language/voice/seed/text, so reruns
+        and repeated sentences reuse audio files.
+        """
+        cache_dir = os.path.join(self.audio, "chatterbox-cache")
+        os.makedirs(cache_dir, exist_ok=True)
+        jobs, paths = [], {}
+        for sid, sentences in scenes_sentences.items():
+            for i, sent in enumerate(sentences):
+                key = hashlib.sha1(
+                    f"{self.tts_model}|{self.tts_language_id}|{self.tts_voice_prompt}"
+                    f"|{self.tts_seed}|{sent}".encode()).hexdigest()[:16]
+                out = os.path.join(cache_dir, f"{key}.wav")
+                jid = f"{sid}_{i:02d}"
+                jobs.append({"id": jid, "text": sent,
+                             "language_id": self.tts_language_id, "out": out})
+                paths[jid] = out
+        manifest = os.path.join(cache_dir, "manifest.json")
+        with open(manifest, "w") as f:
+            json.dump(jobs, f, indent=2, ensure_ascii=False)
+        worker = os.path.join(SCRIPT_DIR, "chatterbox_tts.py")
+        # One worker process per scene: Chatterbox CPU generation grows
+        # memory over many generate() calls in one process (OOM-killed
+        # after ~10 sentences on this 15 GB workstation); restarting the
+        # process per scene bounds it while cached WAVs carry over.
+        by_scene = {}
+        for job in jobs:
+            by_scene.setdefault(job["id"].rsplit("_", 1)[0], []).append(job)
+        for sid, scene_jobs in by_scene.items():
+            smani = os.path.join(cache_dir, f"manifest_{sid}.json")
+            with open(smani, "w") as f:
+                json.dump(scene_jobs, f, indent=2, ensure_ascii=False)
+            cmd = [self.tts_python, worker, "--manifest", smani,
+                   "--voice-prompt", self.tts_voice_prompt,
+                   "--model", self.tts_model, "--seed", str(self.tts_seed)]
+            print("+", " ".join(cmd), flush=True)
+            subprocess.run(cmd, check=True)
+        return paths
+
     # -- clips / assembly --------------------------------------------------------
 
     def clip_kind(self, scene):
@@ -823,6 +884,35 @@ class Episode:
         return meas
 
 
+def concat_sentence_wavs(paths, sentence_silence, out_path):
+    """Concatenate mono 16-bit sentence WAVs with silence between them.
+
+    Returns the per-sentence durations (for exact subtitle cues).
+    """
+    sr, chunks, durs = None, [], []
+    silence = None
+    for i, p in enumerate(paths):
+        with wave.open(p) as w:
+            if w.getnchannels() != 1 or w.getsampwidth() != 2:
+                raise ValueError(f"expected mono 16-bit wav, got {p}: "
+                                 f"ch={w.getnchannels()} sw={w.getsampwidth()}")
+            if sr is None:
+                sr = w.getframerate()
+                silence = b"\x00\x00" * int(sr * sentence_silence)
+            elif w.getframerate() != sr:
+                raise ValueError(f"sample-rate mismatch in {p}")
+            durs.append(w.getnframes() / sr)
+            chunks.append(w.readframes(w.getnframes()))
+        if i < len(paths) - 1:
+            chunks.append(silence)
+    with wave.open(out_path, "wb") as o:
+        o.setnchannels(1)
+        o.setsampwidth(2)
+        o.setframerate(sr)
+        o.writeframes(b"".join(chunks))
+    return durs
+
+
 def probe_duration(path):
     out = subprocess.run(
         ["ffprobe", "-v", "quiet", "-print_format", "json",
@@ -868,7 +958,12 @@ def main():
         sys.exit(f"font missing: {FONT_PATH}")
     ep_dir = args.episode or os.path.join(SCRIPT_DIR, "weekly", args.week)
     ep = Episode(ep_dir)
-    if not os.path.isfile(ep.model):
+    if ep.tts_engine == "chatterbox":
+        if not os.path.isfile(ep.tts_python):
+            sys.exit(f"chatterbox python missing: {ep.tts_python}")
+        if not ep.tts_voice_prompt:
+            sys.exit("tts_voice_prompt missing in episode.json (chatterbox engine)")
+    elif not os.path.isfile(ep.model):
         sys.exit(f"piper model missing: {ep.model}")
     os.makedirs(ep.frames, exist_ok=True)
     os.makedirs(ep.audio, exist_ok=True)
@@ -889,6 +984,10 @@ def main():
             ep.render_slide(s)
     durations, cues = {}, []
     t_cursor = 0.0
+    sent_paths = {}
+    if ep.tts_engine == "chatterbox":
+        all_sents = {s["id"]: split_sentences(s["narration"]) for s in ep.scenes}
+        sent_paths = ep.chatterbox_sentence_wavs(all_sents)
     for s in ep.scenes:
         sid = s["id"]
         txt_path = os.path.join(ep.audio, f"{sid}.txt")
@@ -900,6 +999,22 @@ def main():
                 old_txt = f.read()
         with open(txt_path, "w") as f:
             f.write(s["narration"] + "\n")
+        if ep.tts_engine == "chatterbox":
+            sentences = split_sentences(s["narration"])
+            paths = [sent_paths[f"{sid}_{i:02d}"] for i in range(len(sentences))]
+            sent_durs = concat_sentence_wavs(paths, ep.sentence_silence, raw_path)
+            raw_dur = probe_duration(raw_path)
+            run(["ffmpeg", "-y", "-v", "error", "-i", raw_path,
+                 "-af", f"apad=whole_dur={raw_dur + ep.trailing_pad:.3f}", wav_path])
+            dur = probe_duration(wav_path)
+            durations[sid] = dur
+            t = t_cursor
+            for sent, sd in zip(sentences, sent_durs):
+                cues.append((t, t + sd, sent))
+                t += sd + ep.sentence_silence
+            t_cursor += dur
+            print(f"{sid}: {dur:.2f}s (chatterbox, {len(sentences)} sentences, exact cues)")
+            continue
         if (os.path.isfile(raw_path) and os.path.getsize(raw_path) > 0
                 and old_txt == s["narration"] + "\n"):
             print(f"{sid}: reusing existing raw wav (narration unchanged)")
