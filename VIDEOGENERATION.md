@@ -73,6 +73,11 @@ override any panel layout or wording template elsewhere in this file:
   1080 for wider-than-16:9, width 1920 for taller-than-16:9) and pan
   left-to-right or top-to-bottom across the excess over the scene
   duration. Never stretch a still to 1920×1080.
+- **Clean full-screen window:** whenever an image is shown full screen,
+  show it for at least 3 s and at most 7 s (default 5 s) with **no text
+  overlay at all**, then fade the overlay in (per slideshow half where
+  applicable). Licences (e.g. CC BY) are always shown silently on screen
+  in the credit overlay and are **never mentioned in the narration**.
 
 ### Mandatory reading before any research or scripting
 
@@ -399,7 +404,12 @@ if time is short, shorten other segments first; never drop it.
   it hides the least important part of the image, and check in the
   rendered frames that figure labels/axes and the on-screen credit
   (≥ 24 px, includes credit + short source/DOI/URL, on the media it
-  credits) stay legible.
+  credits) stay legible. **Clean window (mandatory):** every full-screen
+  image (each slideshow half included) is shown for 3–7 s (default 5 s)
+  with no overlay at all before the overlay fades in — fade the
+  overlay's alpha channel, never the plain `fade` filter on the
+  composite (that darkens colours). Licence lines sit in the credit
+  overlay only and are never spoken.
   **Aspect-ratio pan (mandatory for stills):** when a still is not
   exactly 16:9, scale it to cover the frame keeping one dimension at
   100 % of the screen, then pan across the excess for the full scene
@@ -436,7 +446,12 @@ if time is short, shorten other segments first; never drop it.
   One sentence ≈ one subtitle line. Expand acronyms on first use
   ("lighter-than-air, LTA"; "multidisciplinary design optimization, MDAO").
   Write numbers/units as they should be spoken; keep LaTeX, symbols
-  (ρ, ³, ≤), URLs, and markdown out of the narration text.
+  (ρ, ³, ≤), URLs, and markdown out of the narration text. **German
+  dates are spelled out as words for TTS** — never dotted ordinals
+  ("7. Dezember 2026" sounds bad), e.g. "am siebten Dezember
+  zweitausendsechsundzwanzig" (week/year in the intro sentence keep the
+  template digits). **Licence names are never spoken** — they appear
+  only silently in the on-screen credit overlay.
 - **500 ms pause after each item (mandatory):** every item/scene ends
   with a 500 ms pause in the narration before the next item starts.
   Generate it with `--sentence-silence 0.5` between sentences inside a
@@ -511,7 +526,9 @@ if time is short, shorten other segments first; never drop it.
   own-stock clips such as `RummelsdorfRL01_flight.mp4` /
   `RummelsdorfRL01_promo.mp4` in the REPO segment, whose sub-1080p
   sources are upscaled to the full frame). Text/credit overlays are
-  composited on top of the full-screen media (`overlay`/`drawtext`).
+  composited on top of the full-screen media (`overlay`/`drawtext`),
+  faded in only after the 3–7 s clean window (alpha-channel fade of the
+  overlay, e.g. extract/fade/remerge the alpha plane).
   **Inter-item pause:** pad every per-scene narration wav with 500 ms
   of trailing silence (`apad` or an appended silent segment) so each
   item is followed by a 500 ms pause, and keep that pause in the scene
@@ -578,6 +595,12 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
       stretch); every non-16:9 still is cover-scaled with one dimension
       at 100 % and panned left-to-right (wide) or top-to-bottom (tall) —
       verified on first/middle/last frames extracted from the final MP4.
+- [ ] **Clean window + silent licences:** every full-screen image (each
+      slideshow half) is shown overlay-free for 3–7 s before the overlay
+      fades in (verified on frames at ~2 s and ~8 s into each media
+      scene); no licence is mentioned in the narration (licence text
+      only in the on-screen credit), and German narration dates are
+      spelled out as words with no dotted ordinals.
 - [ ] Subtitle timings match narration (spot-check first, middle, last scene).
 - [ ] Integrated loudness ≈ −14 LUFS (report the measured value); no clipping.
 - [ ] Every external slide footer citation resolves to a `sources.json`

@@ -7,11 +7,26 @@ Usage:
 
 The episode directory must contain episode.json (schema below). The script
 renders 1920x1080 slides (Pillow, Nimbus Mono PS Bold), Piper narration
-(existing wavs are reused when the narration text is unchanged), SRT/ASS
-subtitles, and with --assemble: per-scene clips (still zoompan / slideshow
-xfade / muted-video-panel overlay), concat, two-pass loudnorm, burned
-subtitles, final MP4 and thumbnail. It writes scenes.json + sources.json
-into the episode directory. See videos/README.md for the config schema.
+(existing raw wavs are reused when the narration text is unchanged; the
+played wav is repadded with trailing silence each run), SRT/ASS
+subtitles, and with --assemble: per-scene clips, concat, two-pass
+loudnorm, burned subtitles, final MP4 and thumbnail. It writes
+scenes.json + sources.json into the episode directory. See
+videos/README.md for the config schema.
+
+Top-level episode.json options beyond the scene schema below:
+  "language": "en" (default) | "de" — selects the Piper model
+      (en: Amy Medium; de: Thorsten High, emotional-medium fallback)
+      unless "model" overrides it (path, ~ expanded)
+  "framing": "panel" (default, legacy side-panel layouts) | "fullscreen"
+      — placed images/videos fill the whole 1920x1080 frame with a
+      transparent text/credit overlay; non-16:9 stills are cover-scaled
+      with one dimension at 100 % and panned (wide: left-to-right,
+      tall: top-to-bottom) across the scene
+  "sentence_silence": seconds between sentences (default 0.5)
+  "trailing_pad_s": trailing silence after each scene/item (default 0.5)
+  "clean_s": seconds each full-screen image/video is shown without any
+      text overlay before the overlay fades in (default 5, clamped 3-7)
 
 episode.json schema:
 {
@@ -19,13 +34,13 @@ episode.json schema:
   "window_label": "2026-11-30 to 2026-12-06",
   "scenes": [
     {"id": "s01", "layout": "title_photo",          # title_photo|standard|agenda
-     "title": ["OPENAIRSHIP WEEKLY", "2026-W49"],   # title lines
+     "title": ["OpenAirship Weekly", "Week 49, 2026"],   # title lines (sentence case)
      "body": [...],                                  # title_photo body lines (centered)
      "media": {"kind": "image", "file": "examples/.../01_hero.png", "credit": []},
-     "footer": "AI-generated summary", "narration": "...",
+     "footer": "Automatically generated summary", "narration": "...",
      "source_ids": [], "title_text": "...", "visual": "...",
      "media_files": [...], "media_credit": "..."},
-    {"id": "s02", "layout": "agenda", "title": ["AGENDA"], "bullets": [...],
+    {"id": "s02", "layout": "agenda", "title": ["Agenda"], "bullets": [...],
      "thumbs": ["research/assets-local/.../x.jpg", ...], ...},
     {"id": "s03", "layout": "standard", "title": [...], "bullets": [...],
      "notes": [...], "chart": "route"|"bars"|"trajectory"|null,
@@ -55,7 +70,75 @@ import sys
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(SCRIPT_DIR)
 FONT_PATH = "/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Bold.otf"
-MODEL = os.path.expanduser("~/models/vits-piper-en_US-amy-medium/en_US-amy-medium.onnx")
+MODEL_EN = os.path.expanduser("~/models/vits-piper-en_US-amy-medium/en_US-amy-medium.onnx")
+MODEL_DE = os.path.expanduser("~/models/de_DE-thorsten-high.onnx")
+MODEL_DE_FALLBACK = os.path.expanduser("~/models/de_DE-thorsten_emotional-medium.onnx")
+MODEL = MODEL_EN  # legacy alias
+
+
+def piper_model_for(cfg):
+    """Piper model for an episode config: explicit "model" wins, else by language."""
+    explicit = cfg.get("model")
+    if explicit:
+        return os.path.expanduser(explicit)
+    if str(cfg.get("language", "en")).startswith("de"):
+        return MODEL_DE if os.path.isfile(MODEL_DE) else MODEL_DE_FALLBACK
+    return MODEL_EN
+
+
+_MONTHS_DE = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
+              "August", "September", "Oktober", "November", "Dezember")
+
+
+def split_sentences(text):
+    # Protect German ordinal dates ("7. Dezember 2026") and single-letter
+    # abbreviations ("z. B.") from the sentence split.
+    protected = re.sub(r"(\d)\.\s+(?=(" + "|".join(_MONTHS_DE) + r")\b)",
+                       lambda m: m.group(1) + "\x01 ", text)
+    protected = re.sub(r"(\b[A-Za-zÄÖÜäöü])\.\s+(?=[A-Za-zÄÖÜäöü]\.)",
+                       lambda m: m.group(1) + "\x01 ", protected)
+    parts = re.split(r"(?<=[.!?])\s+", protected)
+    return [x.strip().replace("\x01", ".") for x in parts if x.strip()]
+
+
+def pan_filter(src_w, src_h, dur):
+    """Cover-scale + pan filter for a still; returns (filter_suffix, direction).
+
+    One dimension stays at 100 % of the 1920x1080 frame: wider-than-16:9
+    sources scale to height 1080 and pan left-to-right, taller sources
+    scale to width 1920 and pan top-to-bottom, exact 16:9 stays static.
+    """
+    ar, target = src_w / src_h, W / H
+    if abs(ar - target) / target < 0.002:
+        return f"scale={W}:{H},fps=30", "static"
+    if ar > target:
+        return (f"scale=-2:{H},crop={W}:{H}:x='(in_w-{W})*t/{dur:.3f}':y=0,fps=30",
+                "left-to-right")
+    return (f"scale={W}:-2,crop={W}:{H}:x=0:y='(in_h-{H})*t/{dur:.3f}',fps=30",
+            "top-to-bottom")
+
+
+def image_size(path):
+    from PIL import Image
+    with Image.open(path) as im:
+        return im.size
+
+
+def overlay_alpha_chain(src_label, out_label, fade_in_st, fade_out_st=None,
+                        fade_in_dur=0.5, fade_out_dur=0.4):
+    """Fade an RGBA overlay in/out by scaling only its alpha channel.
+
+    The plain `fade` filter would also multiply the RGB channels towards
+    black. Extracting the alpha plane, fading that and remerging keeps
+    the overlay colours intact (verified on this ffmpeg build).
+    """
+    fades = f"fade=t=in:st={fade_in_st:.3f}:d={fade_in_dur:.3f}"
+    if fade_out_st is not None:
+        fades += f",fade=t=out:st={fade_out_st:.3f}:d={fade_out_dur:.3f}"
+    return (f"[{src_label}]format=rgba,split=2[{out_label}a][{out_label}b];"
+            f"[{out_label}a]format=rgb24[{out_label}rgb];"
+            f"[{out_label}b]extractplanes=a,format=gray,{fades}[{out_label}alp];"
+            f"[{out_label}rgb][{out_label}alp]alphamerge,format=yuva420p[{out_label}];")
 W, H = 1920, 1080
 BG = (14, 48, 78)
 INK = (245, 245, 240)
@@ -122,11 +205,11 @@ def draw_route(draw, y, ink, x0=110, x1=None, route=None):
     route = route or {}
     f = load_font(27)
     draw.rectangle([x0, y, x1, y + 165], outline=ink, width=3)
-    tag = "SCHEMATIC - NOT TO SCALE"
+    tag = route.get("tag", "Schematic — recreated, not to scale")
     draw.text((x1 - 16 - draw.textlength(tag, font=f), y + 12), tag, font=f, fill=ACCENT)
     cy = y + 95
     xa, xb = x0 + 110, x1 - 190
-    for x, label in [(xa, route.get("from", "MOFFETT")), (xb, route.get("to", "CASTLE"))]:
+    for x, label in [(xa, route.get("from", "Moffett")), (xb, route.get("to", "Castle"))]:
         draw.ellipse([x - 14, cy - 14, x + 14, cy + 14], fill=ACCENT)
         lw = draw.textlength(label, font=f)
         draw.text((x - lw / 2, cy + 24), label, font=f, fill=ink)
@@ -141,7 +224,7 @@ def draw_trajectory(draw, y, ink, x0=110, x1=None):
         x1 = W - 110
     f = load_font(30)
     draw.rectangle([x0, y, x1, y + 230], outline=ink, width=3)
-    tag = "SCHEMATIC ONLY - NOT DATA"
+    tag = "Schematic — recreated, not data"
     draw.text((x1 - 16 - draw.textlength(tag, font=f), y + 12), tag, font=f, fill=ACCENT)
     ax0, ay0, ax1, ay1 = x0 + 110, y + 200, x1 - 110, y + 60
     draw.line([(ax0, ay0), (ax1, ay0)], fill=ink, width=3)
@@ -171,52 +254,58 @@ def draw_bars(draw, y, ink, metrics):
 
 # --- reusable schematics (media panels) --------------------------------------
 
-def draw_slipstream_panel(draw, ink):
+def draw_slipstream_panel(draw, ink, labels=None):
+    lab = {"tag": "Schematic — recreated", "envelope": "Envelope",
+           "propeller": "Propeller", "slipstream": "Slipstream",
+           "rudder": "Rudder", "yaw1": "yaw authority at",
+           "yaw2": "near-zero airspeed", **(labels or {})}
     x0, y0, x1, y1 = PANEL_X, PANEL_Y, PANEL_X + PANEL_W, PANEL_Y + PANEL_H
     draw.rectangle([x0, y0, x1, y1], outline=ink, width=3)
     f = load_font(27)
-    tag = "SCHEMATIC - RECREATED"
-    draw.text((x1 - 20 - draw.textlength(tag, font=f), y0 + 14), tag, font=f, fill=ACCENT)
+    draw.text((x1 - 20 - draw.textlength(lab["tag"], font=f), y0 + 14), lab["tag"], font=f, fill=ACCENT)
     draw.ellipse([1350, 345, 1800, 480], outline=ink, width=5)
-    draw.text((1485, 395), "ENVELOPE", font=f, fill=ink)
+    draw.text((1485, 395), lab["envelope"], font=f, fill=ink)
     draw.rectangle([1500, 485, 1620, 520], outline=ink, width=4)
     draw.polygon([(1360, 380), (1260, 300), (1265, 385)], outline=ink, width=4)
     draw.polygon([(1360, 445), (1260, 525), (1265, 440)], outline=ink, width=4)
     draw.ellipse([1218, 320, 1242, 505], outline=ACCENT, width=5)
-    draw.text((1120, 285), "PROPELLER", font=f, fill=ACCENT)
+    draw.text((1120, 285), lab["propeller"], font=f, fill=ACCENT)
     for ly in (375, 412, 449):
         draw.line([(1218, ly), (1100, ly)], fill=ACCENT, width=4)
         draw.polygon([(1100, ly - 8), (1100, ly + 8), (1082, ly)], fill=ACCENT)
-    draw.text((1370, 550), "SLIPSTREAM", font=f, fill=ACCENT)
+    draw.text((1370, 550), lab["slipstream"], font=f, fill=ACCENT)
     draw.polygon([(1105, 355), (1075, 405), (1075, 475), (1105, 455)], fill=ACCENT)
-    draw.text((1075, 525), "RUDDER", font=f, fill=ink)
-    draw.text((1075, 620), "yaw authority at", font=f, fill=ink)
-    draw.text((1075, 653), "near-zero airspeed", font=f, fill=ink)
+    draw.text((1075, 525), lab["rudder"], font=f, fill=ink)
+    draw.text((1075, 620), lab["yaw1"], font=f, fill=ink)
+    draw.text((1075, 653), lab["yaw2"], font=f, fill=ink)
     return y1
 
 
-def draw_fuzzy_panel(draw, ink):
+def draw_fuzzy_panel(draw, ink, labels=None):
+    lab = {"tag": "Schematic — recreated", "airship": "Airship",
+           "payload": "Payload", "swing": "swing",
+           "controller": "Fuzzy logic controller", "sensors": "sensors",
+           **(labels or {})}
     x0, y0, x1, y1 = PANEL_X, PANEL_Y, PANEL_X + PANEL_W, PANEL_Y + PANEL_H
     draw.rectangle([x0, y0, x1, y1], outline=ink, width=3)
     f = load_font(27)
-    tag = "SCHEMATIC - RECREATED"
-    draw.text((x1 - 20 - draw.textlength(tag, font=f), y0 + 14), tag, font=f, fill=ACCENT)
+    draw.text((x1 - 20 - draw.textlength(lab["tag"], font=f), y0 + 14), lab["tag"], font=f, fill=ACCENT)
     draw.ellipse([1240, 335, 1760, 465], outline=ink, width=5)
     draw.polygon([(1255, 365), (1160, 315), (1165, 400)], outline=ink, width=4)
-    draw.text((1440, 385), "AIRSHIP", font=f, fill=ink)
+    draw.text((1440, 385), lab["airship"], font=f, fill=ink)
     cx = 1480
     draw.line([(cx - 90, 460), (cx - 50, 575)], fill=ink, width=4)
     draw.line([(cx + 90, 460), (cx + 50, 575)], fill=ink, width=4)
     draw.rectangle([1355, 575, 1605, 640], outline=ACCENT, width=5)
-    draw.text((1388, 596), "PAYLOAD", font=f, fill=ACCENT)
+    draw.text((1388, 596), lab["payload"], font=f, fill=ACCENT)
     draw.arc([1300, 440, 1660, 600], start=205, end=335, fill=ACCENT, width=3)
-    draw.text((1135, 515), "swing", font=f, fill=ACCENT)
+    draw.text((1135, 515), lab["swing"], font=f, fill=ACCENT)
     draw.rectangle([1245, 675, 1645, 745], outline=ink, width=4)
-    draw.text((1268, 698), "FUZZY LOGIC CONTROLLER", font=load_font(25), fill=ink)
+    draw.text((1268, 698), lab["controller"], font=load_font(25), fill=ink)
     draw.line([(cx, 640), (cx, 670)], fill=ink, width=4)
     draw.polygon([(cx - 10, 658), (cx + 10, 658), (cx, 674)], fill=ink)
     draw.line([(1755, 400), (1755, 710), (1645, 710)], fill=ink, width=4)
-    draw.text((1630, 468), "sensors", font=f, fill=ink)
+    draw.text((1630, 468), lab["sensors"], font=f, fill=ink)
     return y1
 
 
@@ -236,6 +325,11 @@ class Episode:
         with open(cfg_path) as f:
             self.cfg = json.load(f)
         self.week = self.cfg.get("week", os.path.basename(self.dir))
+        self.model = piper_model_for(self.cfg)
+        self.framing = self.cfg.get("framing", "panel")
+        self.sentence_silence = float(self.cfg.get("sentence_silence", 0.5))
+        self.trailing_pad = float(self.cfg.get("trailing_pad_s", 0.5))
+        self.clean_s = min(7.0, max(3.0, float(self.cfg.get("clean_s", 5.0))))
         self.footer_left = self.cfg.get(
             "footer_left", f"OpenAirship Weekly {self.week} | {self.cfg.get('window_label', '')}".rstrip(" |"))
         self.scenes = self.cfg["scenes"]
@@ -255,9 +349,11 @@ class Episode:
     def footer(self, draw, right_text):
         f = load_font(28)
         draw.line([(80, 990), (W - 80, 990)], fill=INK, width=2)
+        lw = draw.textlength(self.footer_left, font=f)
         draw.text((80, 1002), self.footer_left, font=f, fill=INK)
         tw = draw.textlength(right_text, font=f)
-        assert tw <= 900, f"footer overflow ({tw:.0f}px): {right_text}"
+        assert tw <= 900 and lw + tw < W - 200, \
+            f"footer overflow: left {lw:.0f}px + right {tw:.0f}px ({right_text})"
         draw.text((W - 80 - tw, 1002), right_text, font=f, fill=ACCENT)
 
     # -- slide rendering ------------------------------------------------------
@@ -287,7 +383,7 @@ class Episode:
                  VIDEO_PANEL[1] + VIDEO_PANEL[3] - 1], outline=ink, width=3)
             bottom = VIDEO_PANEL[1] + VIDEO_PANEL[3]
         elif kind == "schematic":
-            bottom = SCHEMATICS[media["name"]](draw, ink)
+            bottom = SCHEMATICS[media["name"]](draw, ink, media.get("labels"))
         else:
             raise ValueError(f"unknown media kind {kind!r} in {media}")
         f = load_font(25)
@@ -312,6 +408,115 @@ class Episode:
             ImageDraw.Draw(img).rectangle([x, y, x + tw, y + th], outline=ink, width=2)
             x += tw + gap
         return y + th + 16
+
+    def fullscreen_media(self, scene):
+        """True when this scene's placed image/video is shown full screen."""
+        if self.framing != "fullscreen":
+            return False
+        if scene.get("slideshow"):
+            return True
+        return (scene.get("media") or {}).get("kind") in ("image", "video")
+
+    def render_overlay(self, scene, media=None, suffix=""):
+        """Transparent text/credit overlay composited over full-screen media.
+
+        Title_photo scenes get a centred title over a translucent dark
+        veil; other media scenes get a top bar (title + bullets) and a
+        bottom bar (credit + footer) so the media itself stays uncovered
+        between the bars.
+        """
+        from PIL import Image, ImageDraw
+        idx = scene["id"]
+        media = media if media is not None else scene.get("media")
+        ink = (245, 245, 240, 255)
+        accent = (255, 199, 64, 255)
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        bar = (8, 20, 36, 190)
+        if scene.get("layout") == "title_photo":
+            draw.rectangle([0, 0, W, H], fill=(0, 0, 0, 150))
+            y = 290
+            for line in scene["title"]:
+                draw_center(draw, W // 2, y, line, load_font(72), accent)
+                y += 95
+            y += 30
+            for line in scene.get("body", []):
+                draw_center(draw, W // 2, y, line, load_font(36), ink)
+                y += 58
+            for block in (media or {}).get("credit", []):
+                for wl in wrap(draw, block, load_font(25), W - 200):
+                    draw_center(draw, W // 2, y, wl, load_font(25), accent)
+                    y += 34
+            assert y < 960, f"{idx} title overflow"
+        else:
+            # Slim top bar with the title only; bullets + credit + footer
+            # stack in the bottom bar so as much of the media as possible
+            # stays uncovered in between.
+            f_title, f_body, f_credit, f_foot = (load_font(48), load_font(34),
+                                                 load_font(25), load_font(28))
+            bullet_lines = []
+            for bullet in scene.get("bullets", scene.get("body", [])):
+                wrapped = wrap(draw, bullet, f_body, W - 180)
+                assert len(wrapped) <= 2, f"{idx} bullet wraps to {len(wrapped)} lines: {bullet}"
+                bullet_lines.append(wrapped)
+            credit_lines = []
+            for block in (media or {}).get("credit", []):
+                credit_lines += wrap(draw, block, f_credit, W - 180)
+            n_bul = sum(len(x) for x in bullet_lines)
+            bottom_title = scene.get("overlay") == "bottom" or (media or {}).get("overlay") == "bottom"
+            # "overlay": "bottom" stacks the title into the bottom bar and
+            # leaves the top of the media uncovered (for wide stills whose
+            # legend sits at the top edge during a horizontal pan).
+            title_h = len(scene["title"]) * 62 + 18 if bottom_title else 0
+            top_h = 0 if bottom_title else 30 + len(scene["title"]) * 62 + 22
+            # Content (bullets/credit) ends at y=880; below that stays the
+            # burned-in subtitle zone (MarginV 115, ~y915-985) so subtitles
+            # never collide with the credit lines.
+            bot_top = 880 - len(credit_lines) * 33 - 14 - n_bul * 48 - title_h - 22
+            assert bot_top > top_h + 80, f"{idx} overlay bars meet (top {top_h}px, bottom from {bot_top}px)"
+            if top_h:
+                draw.rectangle([0, 0, W, top_h], fill=bar)
+                y = 30
+                for line in scene["title"]:
+                    draw_center(draw, W // 2, y, line, f_title, accent)
+                    y += 62
+            draw.rectangle([0, bot_top, W, H], fill=bar)
+            y = bot_top + 22
+            if bottom_title:
+                for line in scene["title"]:
+                    draw_center(draw, W // 2, y, line, f_title, accent)
+                    y += 62
+                y += 18
+            for wrapped in bullet_lines:
+                for wl in wrapped:
+                    draw.text((90, y), "- " + wl if wl == wrapped[0] else "  " + wl,
+                              font=f_body, fill=ink)
+                    y += 48
+            y += 14
+            for wl in credit_lines:
+                draw.text((90, y), wl, font=f_credit, fill=accent)
+                y += 33
+            draw.line([(80, 990), (W - 80, 990)], fill=ink, width=2)
+            lw = draw.textlength(self.footer_left, font=f_foot)
+            draw.text((80, 1002), self.footer_left, font=f_foot, fill=ink)
+            right = scene.get("footer", "")
+            tw = draw.textlength(right, font=f_foot)
+            assert tw <= 900 and lw + tw < W - 200, f"{idx} footer overflow: left {lw:.0f}px + right {tw:.0f}px"
+            draw.text((W - 80 - tw, 1002), right, font=f_foot, fill=accent)
+        if scene.get("layout") == "title_photo":
+            f_foot = load_font(28)
+            draw.line([(80, 990), (W - 80, 990)], fill=ink, width=2)
+            lw = draw.textlength(self.footer_left, font=f_foot)
+            draw.text((80, 1002), self.footer_left, font=f_foot, fill=ink)
+            right = scene.get("footer", "")
+            tw = draw.textlength(right, font=f_foot)
+            assert tw <= 900 and lw + tw < W - 200, f"{idx} footer overflow: left {lw:.0f}px + right {tw:.0f}px"
+            draw.text((W - 80 - tw, 1002), right, font=f_foot, fill=accent)
+        suffix = suffix or ""
+        out = os.path.join(self.frames, f"{idx}{suffix}_overlay.png")
+        img.save(out)
+        print("overlay", out)
+        return out
 
     def render_slide(self, scene, media_override=None, suffix=""):
         from PIL import Image, ImageDraw
@@ -415,11 +620,20 @@ class Episode:
             if s.get("slideshow"):
                 entry["slideshow_frames"] = [f"frames/{s['id']}.png", f"frames/{s['id']}b.png"]
             media = s.get("media") or {}
+            if self.framing == "fullscreen":
+                framing = {"mode": "fullscreen", "clean_s": self.clean_s}
+                if media.get("kind") == "image":
+                    framing["pan"] = pan_filter(*image_size(self.resolve(media["file"])), 1.0)[1]
+                if s.get("slideshow"):
+                    framing["pan"] = [pan_filter(*image_size(self.resolve(m["file"])), 1.0)[1]
+                                      for m in s["slideshow"]]
+                entry["framing"] = framing
             if media.get("kind") == "video":
-                entry["video_panel"] = {
+                rect = [0, 0, W, H] if self.framing == "fullscreen" else list(VIDEO_PANEL)
+                entry["fullscreen_video" if self.framing == "fullscreen" else "video_panel"] = {
                     "file": media["file"],
                     "source_start_s": media["trim"][0], "source_end_s": media["trim"][1],
-                    "rect_px": list(VIDEO_PANEL), "muted": True,
+                    "rect_px": rect, "muted": True,
                     "label": media.get("label", ""),
                 }
             scenes.append(entry)
@@ -474,6 +688,72 @@ class Episode:
         enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-r", "30",
                "-c:a", "aac", "-b:a", "160k"]
         kind = self.clip_kind(scene)
+        if self.framing == "fullscreen" and self.fullscreen_media(scene):
+            fade_out = f"fade=t=out:st={dur - 0.4:.3f}:d=0.4"
+            if scene.get("slideshow"):
+                m1, m2 = scene["slideshow"]
+                trans, f1 = 24, frames // 2 + 12
+                f2, mid = frames - f1 + trans, dur / 2
+                pf1 = pan_filter(*image_size(self.resolve(m1["file"])), f1 / 30)[0]
+                pf2 = pan_filter(*image_size(self.resolve(m2["file"])), f2 / 30)[0]
+                ov1 = os.path.join(self.frames, f"{sid}_overlay.png")
+                ov2 = os.path.join(self.frames, f"{sid}b_overlay.png")
+                off = mid - 0.4
+                # Each half shows its image clean (no overlay) for clean_s
+                # seconds first; overlay 1 fades out over the crossfade,
+                # overlay 2 fades in clean_s after the crossfade completes.
+                vf = (f"[0:v]{pf1},trim=end_frame={f1},format=yuv420p[s1];"
+                      f"[1:v]{pf2},trim=end_frame={f2},format=yuv420p[s2];"
+                      f"[s1][s2]xfade=transition=fade:duration=0.8:offset={off:.3f}[sx];"
+                      f"[2:v]trim=end_frame={f1}[ovi1];"
+                      f"[3:v]trim=end_frame={f2}[ovi2];"
+                      + overlay_alpha_chain("ovi1", "o1", self.clean_s,
+                                            fade_out_st=off, fade_out_dur=0.8)
+                      + overlay_alpha_chain("ovi2", "o2", self.clean_s + 0.8)
+                      + f"[o1][o2]xfade=transition=fade:duration=0.8:offset={off:.3f}[ov];"
+                      f"[sx][ov]overlay=0:0,{fade_out},format=yuv420p[v]")
+                run(["ffmpeg", "-y", "-v", "error",
+                     "-loop", "1", "-framerate", "30", "-t", f"{f1 / 30:.3f}",
+                     "-i", self.resolve(m1["file"]),
+                     "-loop", "1", "-framerate", "30", "-t", f"{f2 / 30:.3f}",
+                     "-i", self.resolve(m2["file"]),
+                     "-loop", "1", "-framerate", "30", "-t", f"{f1 / 30:.3f}", "-i", ov1,
+                     "-loop", "1", "-framerate", "30", "-t", f"{f2 / 30:.3f}", "-i", ov2,
+                     "-i", wav,
+                     "-filter_complex", vf, "-map", "[v]", "-map", "4:a",
+                     "-af", f"apad=whole_dur={dur:.3f}", *enc, out])
+                return out
+            media = scene["media"]
+            ov = os.path.join(self.frames, f"{sid}_overlay.png")
+            clean_eff = min(self.clean_s, max(0.0, dur - 2.0))
+            if media["kind"] == "video":
+                t0, t1 = media["trim"]
+                vf = (f"[0:v]trim=start={t0}:end={t1},setpts=PTS-STARTPTS,fps=30,"
+                      f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+                      f"tpad=stop_mode=clone:stop_duration=60,trim=end_frame={frames},"
+                      f"format=yuv420p[vv];"
+                      f"[1:v]trim=end_frame={frames}[ovi];"
+                      + overlay_alpha_chain("ovi", "ov", clean_eff)
+                      + f"[vv][ov]overlay=0:0,{fade_out},format=yuv420p[v]")
+                run(["ffmpeg", "-y", "-v", "error", "-i", self.resolve(media["file"]),
+                     "-loop", "1", "-framerate", "30", "-t", f"{dur:.3f}", "-i", ov,
+                     "-i", wav,
+                     "-filter_complex", vf, "-map", "[v]", "-map", "2:a",
+                     "-af", f"apad=whole_dur={dur:.3f}", *enc, out])
+                return out
+            pf = pan_filter(*image_size(self.resolve(media["file"])), dur)[0]
+            vf = (f"[0:v]{pf},trim=end_frame={frames},format=yuv420p[base];"
+                  f"[1:v]trim=end_frame={frames}[ovi];"
+                  + overlay_alpha_chain("ovi", "ov", clean_eff)
+                  + f"[base][ov]overlay=0:0,{fade_out},format=yuv420p[v]")
+            run(["ffmpeg", "-y", "-v", "error",
+                 "-loop", "1", "-framerate", "30", "-t", f"{dur:.3f}",
+                 "-i", self.resolve(media["file"]),
+                 "-loop", "1", "-framerate", "30", "-t", f"{dur:.3f}", "-i", ov,
+                 "-i", wav,
+                 "-filter_complex", vf, "-map", "[v]", "-map", "2:a",
+                 "-af", f"apad=whole_dur={dur:.3f}", *enc, out])
+            return out
         if kind == "video":
             media = scene["media"]
             x, y, w, h = VIDEO_PANEL
@@ -502,7 +782,7 @@ class Episode:
                  "-filter_complex", vf, "-map", "[v]", "-map", "2:a",
                  "-af", f"apad=whole_dur={dur:.3f}", *enc, out])
         else:
-            vf = f"[0:v]{zoompan_filter(frames, fade_out_st=dur - 0.4)}[v]"
+            vf = f"[0:v]{zoompan_filter(frames, fade_out_st=dur - 0.4, zoom=self.framing != 'fullscreen')}[v]"
             run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(self.frames, f"{sid}.png"),
                  "-i", wav, "-filter_complex", vf, "-map", "[v]", "-map", "1:a",
                  "-af", f"apad=whole_dur={dur:.3f}", *enc, out])
@@ -586,17 +866,23 @@ def main():
     args = ap.parse_args()
     if not os.path.isfile(FONT_PATH):
         sys.exit(f"font missing: {FONT_PATH}")
-    if not os.path.isfile(MODEL):
-        sys.exit(f"piper model missing: {MODEL}")
     ep_dir = args.episode or os.path.join(SCRIPT_DIR, "weekly", args.week)
     ep = Episode(ep_dir)
+    if not os.path.isfile(ep.model):
+        sys.exit(f"piper model missing: {ep.model}")
     os.makedirs(ep.frames, exist_ok=True)
     os.makedirs(ep.audio, exist_ok=True)
     os.makedirs(ep.media_dir, exist_ok=True)
     ep.copy_placed_media()
     ep.write_json_docs()
     for s in ep.scenes:
-        if s.get("slideshow"):
+        if ep.fullscreen_media(s):
+            if s.get("slideshow"):
+                ep.render_overlay(s, media=s["slideshow"][0])
+                ep.render_overlay(s, media=s["slideshow"][1], suffix="b")
+            else:
+                ep.render_overlay(s)
+        elif s.get("slideshow"):
             ep.render_slide(s, media_override=s["slideshow"][0])
             ep.render_slide(s, media_override=s["slideshow"][1], suffix="b")
         else:
@@ -606,6 +892,7 @@ def main():
     for s in ep.scenes:
         sid = s["id"]
         txt_path = os.path.join(ep.audio, f"{sid}.txt")
+        raw_path = os.path.join(ep.audio, f"{sid}.raw.wav")
         wav_path = os.path.join(ep.audio, f"{sid}.wav")
         old_txt = None
         if os.path.isfile(txt_path):
@@ -613,24 +900,32 @@ def main():
                 old_txt = f.read()
         with open(txt_path, "w") as f:
             f.write(s["narration"] + "\n")
-        if (os.path.isfile(wav_path) and os.path.getsize(wav_path) > 0
+        if (os.path.isfile(raw_path) and os.path.getsize(raw_path) > 0
                 and old_txt == s["narration"] + "\n"):
-            print(f"{sid}: reusing existing wav (narration unchanged)")
+            print(f"{sid}: reusing existing raw wav (narration unchanged)")
         else:
-            subprocess.run(["piper", "-m", MODEL, "-i", txt_path, "-f", wav_path,
-                            "--length-scale", "1.05", "--sentence-silence", "0.35"],
+            subprocess.run(["piper", "-m", ep.model, "-i", txt_path, "-f", raw_path,
+                            "--length-scale", "1.05",
+                            "--sentence-silence", str(ep.sentence_silence)],
                            check=True, capture_output=True, text=True)
+        raw_dur = probe_duration(raw_path)
+        # Trailing pause after the item: pad every scene wav (regenerated
+        # from the raw wav each run so pads never accumulate).
+        run(["ffmpeg", "-y", "-v", "error", "-i", raw_path,
+             "-af", f"apad=whole_dur={raw_dur + ep.trailing_pad:.3f}", wav_path])
         dur = probe_duration(wav_path)
         durations[sid] = dur
-        sentences = [x.strip() for x in re.split(r"(?<=[.!?])\s+", s["narration"]) if x.strip()]
+        speech_dur = max(dur - ep.trailing_pad, 0.0)
+        sentences = split_sentences(s["narration"])
         total_chars = sum(len(x) for x in sentences) or 1
         t = t_cursor
         for sent in sentences:
-            seg = dur * len(sent) / total_chars
+            seg = speech_dur * len(sent) / total_chars
             cues.append((t, t + seg, sent))
             t += seg
         t_cursor += dur
-        print(f"{sid}: {dur:.2f}s  sentences={len(sentences)}  chars={total_chars}")
+        print(f"{sid}: {dur:.2f}s (speech {speech_dur:.2f}s + {ep.trailing_pad:.2f}s pad)"
+              f"  sentences={len(sentences)}  chars={total_chars}")
     print(f"TOTAL narration: {t_cursor:.2f}s ({t_cursor/60:.2f} min)")
     with open(os.path.join(ep.dir, "subtitles.srt"), "w") as f:
         for n, (a, b, text) in enumerate(cues, 1):
