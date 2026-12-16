@@ -8,12 +8,13 @@ node_modules/
 # Local Research Assets
 research/assets-local
 library/pdfs/
-
+library/*.httml
 # Generated Video Artefacts
 videos/weekly/
 
 # 3D model outputs (generated locally)
 *.pdf
+*.blend
 *.glb
 *.stl
 
