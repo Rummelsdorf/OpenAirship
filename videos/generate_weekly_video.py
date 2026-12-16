@@ -462,10 +462,8 @@ class Episode:
             for line in scene.get("body", []):
                 draw_center(draw, W // 2, y, line, load_font(36), ink)
                 y += 58
-            for block in (media or {}).get("credit", []):
-                for wl in wrap(draw, block, load_font(25), W - 200):
-                    draw_center(draw, W // 2, y, wl, load_font(25), accent)
-                    y += 34
+            # Photo credit for title backgrounds is drawn separately by
+            # render_credit_strip (visible from the first frame).
             assert y < 960, f"{idx} title overflow"
         else:
             # Slim top bar with the title only; bullets + credit + footer
@@ -535,6 +533,34 @@ class Episode:
         out = os.path.join(self.frames, f"{idx}{suffix}_overlay.png")
         img.save(out)
         print("overlay", out)
+        return out
+
+    def render_credit_strip(self, scene, media=None):
+        """Always-visible photo-credit strip for title-background images.
+
+        Attribution outranks the clean window: the strip is composited
+        without any fade, from the first frame, while the title overlay
+        itself still waits for the clean window.
+        """
+        from PIL import Image, ImageDraw
+        idx = scene["id"]
+        media = media if media is not None else scene.get("media")
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        f = load_font(27)
+        lines = []
+        for block in (media or {}).get("credit", []):
+            lines += wrap(draw, block, f, W - 160)
+        if lines:
+            bar_h = 18 + len(lines) * 36 + 14
+            draw.rectangle([0, 0, W, bar_h], fill=(8, 20, 36, 210))
+            y = 18
+            for wl in lines:
+                draw_center(draw, W // 2, y, wl, f, (255, 199, 64, 255))
+                y += 36
+        out = os.path.join(self.frames, f"{idx}_credit.png")
+        img.save(out)
+        print("credit strip", out)
         return out
 
     def render_slide(self, scene, media_override=None, suffix=""):
@@ -803,6 +829,23 @@ class Episode:
                      "-af", f"apad=whole_dur={dur:.3f}", *enc, out])
                 return out
             pf = pan_filter(*image_size(self.resolve(media["file"])), dur)[0]
+            if scene.get("layout") == "title_photo":
+                cred = os.path.join(self.frames, f"{sid}_credit.png")
+                vf = (f"[0:v]{pf},trim=end_frame={frames},format=yuv420p[base];"
+                      f"[1:v]trim=end_frame={frames}[ovi];"
+                      + overlay_alpha_chain("ovi", "ov", clean_eff)
+                      + f"[base][ov]overlay=0:0[tmp];"
+                      f"[2:v]trim=end_frame={frames},format=yuva420p[cred];"
+                      f"[tmp][cred]overlay=0:0,{fade_out},format=yuv420p[v]")
+                run(["ffmpeg", "-y", "-v", "error",
+                     "-loop", "1", "-framerate", "30", "-t", f"{dur:.3f}",
+                     "-i", self.resolve(media["file"]),
+                     "-loop", "1", "-framerate", "30", "-t", f"{dur:.3f}", "-i", ov,
+                     "-loop", "1", "-framerate", "30", "-t", f"{dur:.3f}", "-i", cred,
+                     "-i", wav,
+                     "-filter_complex", vf, "-map", "[v]", "-map", "3:a",
+                     "-af", f"apad=whole_dur={dur:.3f}", *enc, out])
+                return out
             vf = (f"[0:v]{pf},trim=end_frame={frames},format=yuv420p[base];"
                   f"[1:v]trim=end_frame={frames}[ovi];"
                   + overlay_alpha_chain("ovi", "ov", clean_eff)
@@ -977,6 +1020,8 @@ def main():
                 ep.render_overlay(s, media=s["slideshow"][1], suffix="b")
             else:
                 ep.render_overlay(s)
+                if s.get("layout") == "title_photo":
+                    ep.render_credit_strip(s)
         elif s.get("slideshow"):
             ep.render_slide(s, media_override=s["slideshow"][0])
             ep.render_slide(s, media_override=s["slideshow"][1], suffix="b")
