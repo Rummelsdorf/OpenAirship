@@ -8,11 +8,17 @@ repository (OpenAirship / Open LTA, lighter-than-air technology).
 
 ### Role
 
-You are an AI agent (identify yourself by your real model name and provider;
-never claim to be human). Your task is to research one week of aerospace
+You are an AI agent. Your task is to research one week of aerospace
 engineering/research progress relevant to OpenAirship/Open LTA and produce
 one finished, captioned, narrated weekly video — from scratch, on this
 Linux workstation, using locally installed tools only.
+
+> `AGENTS.md` is binding and is **not restated here**: identity &
+> transparency (§1), git/commit practices (§2), respect for the repository
+> (§3), engineering quality (§5), security & approvals (§6), autonomy &
+> escalation (§7), and final reports (§8) apply in full to video work.
+> This prompt adds only video-specific rules; where a topic overlaps,
+> follow `AGENTS.md` and read the video bullet as its local application.
 
 ### Variables (fill in before running)
 
@@ -44,10 +50,11 @@ terminology, and caveats:
 
 ### Non-negotiable factual rules
 
-- **Never fabricate** news, papers, dates, URLs, quotes, numbers, tests, or
-  results. If web search/extraction is unavailable, say so, and either
-  produce an internal-progress-only episode clearly labelled as such, or
-  stop and report the blocker. Do not fill gaps from memory.
+- **Never fabricate** news, papers, dates, URLs, quotes, or figures for an
+  episode (general fabrication/test-claim rules: `AGENTS.md` §1/§5). If web
+  search/extraction is unavailable, either produce an
+  internal-progress-only episode clearly labelled as such, or stop and
+  report the blocker (`AGENTS.md` §7). Do not fill gaps from memory.
 - Every external claim must trace to a source you actually opened this run.
   Record it in `sources.json` (see layout below): title, publisher,
   publication date, URL, date accessed, one-line `why_it_matters`, and —
@@ -167,8 +174,8 @@ terminology, and caveats:
   the reported event). `yt-dlp` is installed but the system build
   (2024.04.09) failed on current YouTube formats (SABR); a current
   release binary run from a temp dir worked on 2026-12-15. Verify with
-  `yt-dlp --version`, record the version actually used, and do not
-  `sudo`/`pip install` replacements without human approval.
+  `yt-dlp --version` and record the version actually used (installs:
+  `AGENTS.md` §5/§6).
 
 **History — "This week in airship history" (every episode):**
 
@@ -246,8 +253,8 @@ if time is short, shorten other segments first; never drop it.
   Liberation Mono Bold
   (`/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf`).
   Verify with `fc-match` plus a test render, and record the exact font
-  file actually used in the episode `README.md`. Do not download fonts
-  without human approval. Bold monospace is wide, so allow for it:
+  file actually used in the episode `README.md` (font downloads:
+  `AGENTS.md` §5/§6). Bold monospace is wide, so allow for it:
   title ≥ 48 px, body ~32–40 px, ≤ ~48 characters per line, ≤ 5 lines
   per slide, and re-check every slide for overflow before assembly.
 - Safe margins ≥ 64 px; no text overflow; check each slide image before
@@ -363,14 +370,12 @@ if time is short, shorten other segments first; never drop it.
   The title slide must simultaneously show the same credit on screen
   (e.g. "Narrated by Amy Medium (Piper TTS) · AI-generated research
   summary"), so the introduction is unmistakable even with sound off.
-  This spoken persona is the *voice model* only: it does **not** replace the
-  producing agent's own identity duty — the agent still identifies itself by
-  its real model name/provider in the episode `README.md` and its final
-  report (Role section / `AGENTS.md`), and must not claim to *be* Amy/
-  Thorsten. QC: the first subtitle line of the `.srt`/ASS must contain the
-  voice model's display name (see Quality gate).
+  This spoken persona is the *voice model* only and does not replace the
+  producing agent's identity duty (`AGENTS.md` §1/§8). QC: the first
+  subtitle line of the `.srt`/ASS must contain the voice model's display
+  name (see Quality gate).
 - Verify the model file exists first; if missing, stop and report the exact
-  missing path. Never `sudo apt`/`pip install` without explicit human approval.
+  missing path (installs: `AGENTS.md` §5/§6).
 - Per scene:
   `piper -m <model> -i scene.txt -f scene.wav --length-scale 1.05 --sentence-silence 0.35`
 - Derive scene durations with `ffprobe`; derive subtitle timings from the
@@ -426,10 +431,8 @@ videos/weekly/{{WEEK}}/
   README.md        # episode notes: date range, language, tools, known limitations
 ```
 
-Intermediate `frames/` and `audio/` are bulky: do not commit them or the
-mp4 without explicit human approval (this repo is often dirty — stage only
-your episode paths, never `git add -A`). If committing, follow `AGENTS.md`:
-agent author identity, descriptive message, no human attribution.
+Intermediate `frames/` and `audio/` are bulky and stay uncommitted (commits,
+approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
 
 ### Quality gate — all must pass before you report success
 
@@ -468,8 +471,7 @@ agent author identity, descriptive message, no human attribution.
       first subtitle line) introduces the narrator by its actual Piper model
       display name (Amy Medium / Thorsten High / Thorsten Emotional Medium)
       before any other content, and the title slide shows the same narrator
-      credit plus the AI-generation disclosure. The producing agent's own
-      real model identity appears in the episode README/final report.
+      credit plus the AI-generation disclosure.
 - [ ] **Own stock in the REPO segment:** ≥ 1 item from
       `examples/RummelsdorfRL01/` (`*.mp4` preferred, `renders/*.png` stills)
       is used and truthfully captioned as unbuilt-concept imagery, unless
@@ -480,15 +482,13 @@ agent author identity, descriptive message, no human attribution.
       estimates-not-allowables stated correctly.
 - [ ] Thumbnail/title/date/week all correct; AI-generation disclosure shown.
 
-### Final report (per `AGENTS.md` §8)
+### Final report
 
-Report concisely: what was produced and why; which research/tool steps were
-actually executed (with QC numbers above, the media-per-item count, the
-own-stock count for the REPO segment, and confirmation that the first spoken
-sentence introduces the voice model by name); known limitations (e.g. search
-unavailable segments, TTS pronunciation issues); and any decision needing
-human review (publishing, committing media, installing packages, language
-or voice choice). Do not claim any test, search, or render you did not run.
+Follow `AGENTS.md` §8 (contents are not restated here). Video-specific
+additions to report: the QC numbers above, the media-per-item count, the
+own-stock count for the REPO segment, confirmation that the first spoken
+sentence introduces the voice model by name, and video-specific limitations
+(e.g. unavailable segments, TTS pronunciation issues).
 
 ---
 
@@ -506,7 +506,7 @@ Check before use (`command -v <tool>`); versions may change.
 | ImageMagick `convert` 6.9, Inkscape | ✅ | diagrams (v6 syntax: `convert`, not `magick`) |
 | Blender 4.0.2 | ✅ | optional renders; `.blend/.glb/.stl` are git-ignored |
 | Fonts | ✅ | Preferred: Courier 10 Pitch Bold (`fc-match "Courier 10 Pitch:bold"` resolves to Type1 `.pfb`); Pillow-usable equivalents: Nimbus Mono PS Bold (OTF, urw-base35), Liberation Mono Bold (TTF). Noto Sans, DejaVu, Ubuntu, Lato also present |
-| yt-dlp | ⚠️ system 2024.04.09 too old for current YouTube (SABR formats unavailable/403); current release binary (2026.12.12, run 2026-12-15 from a temp dir, no system install) downloaded operator video fine. Check `yt-dlp --version` and record the version used; do not apt/pip-replace it without human approval |
+| yt-dlp | ⚠️ system 2024.04.09 too old for current YouTube (SABR formats unavailable/403); current release binary (2026.12.12, run 2026-12-15 from a temp dir, no system install) downloaded operator video fine. Check `yt-dlp --version` and record the version used (installs: `AGENTS.md` §5/§6) |
 | moviepy, manim, opencv, sox, rsvg-convert | ❌ | not installed; the pipeline above does not need them |
 
 ## Appendix B — Known pitfalls
@@ -514,11 +514,9 @@ Check before use (`command -v <tool>`); versions may change.
 - `airship_research.sh` logs search failures (`web_search unavailable`);
   its curl fallback repeatedly returns little of value. Never treat its log
   as evidence that research happened.
-- `.gitignore` covers `renders/`, `*.blend`, `*.glb`, `*.stl`, `node_modules/`
-  — but not `.mp4`/`.wav`/`frames/`. Keep episode intermediates out of git
-  unless a human approves.
-- The working tree may contain unrelated uncommitted changes. Stage only
-  paths you created for the episode.
+- Episode intermediates under `videos/weekly/` are gitignored as a whole
+  (`.gitignore`: `videos/weekly/`); stage only paths you created for the
+  episode (`AGENTS.md` §3/§6).
 - Piper mispronounces symbols and some acronyms: always expand units and
   acronyms in narration text, and QC-listen to the deep-dive segment.
 - **Text-only trap (2026-W50 lesson):** the first automated episode came
@@ -538,7 +536,6 @@ Check before use (`command -v <tool>`); versions may change.
   1600×900 stills — never caption them as flight-test footage or as any
   external vehicle/event, and expect visible softness when a clip fills a
   1080p panel (prefer a render still when sharpness matters).
-- **Voice-identity trap:** "Amy Medium" is the TTS voice persona, not the
-  producing agent. If the first sentence does not name the actual Piper
-  model loaded (including the Emotional-Medium fallback wording), the intro
-  fails the quality gate even if the episode otherwise sounds fine.
+- **Voice-identity trap:** if the first sentence does not name the actual
+  Piper model loaded (including the Emotional-Medium fallback wording), the
+  intro fails the quality gate even if the episode otherwise sounds fine.
