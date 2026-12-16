@@ -1,515 +1,623 @@
-# Checklist: New Airship Design — From Concept to First Commercial Flight
+# Checklist: Airship Design QC Hook — for Agents, All Sizes, and the Design Game
 
-**Project:** New Atmospheric Airship (dirigible)  
-**Status:** Planning phase  
-**Start date:** TBD  
-**Deliverable:** First commercial flight of the new airship  
-**Revision:** 2026-12-07 — plausibility review and technical corrections
+**Project:** New atmospheric airship (dirigible), any size from indoor micro
+to gigantic/stratospheric
+**Status:** Concept/planning phase (repo-wide); this checklist is the
+quality-control (QC) hook every design must pass, whatever its size.
+**Revision:** 2026-12-16 — rewritten as a scale-agnostic agent QC hook.
+Supersedes the 2026-12-07 phased task list (legacy T-IDs preserved in §12).
+**Sources:** `NOMENCLATURE.md`;
+`library/Airship_Technology.md` (Khoury & Gillett 1999 extraction);
+`airship-equation.md`; `materials_catalogue/README.md`; `game/GAME.md`.
 
 ---
 
 ## 1. Overview
 
-This checklist documents every step required to design, build, and fly a
-brand-new atmospheric airship (dirigible) from scratch — from initial concept
-through its first commercial flight. It is organized into six phases with
-acceptance checkpoints, parallelization notes, risks, and open questions.
+### 1.1 Scope and design-point declaration (do this first, per design)
 
-**Key goal:** Deliver a fully certified, operational dirigible capable of
-carrying payload, reaching its target altitude, and performing safe operations
-under a national aviation authority (e.g., FAA or EASA).
+Every design — real, paper, or in the game (`game/`, Open Airship Lab) —
+must **declare one primary design point** before any QC gate is scored.
+Do not mix design points in one mass/energy budget.
 
-### 1.1 Plausibility review (2026-12-07)
+Declare, in writing, with values:
 
-The original mission targets were not mutually consistent for a single vehicle.
-The main issues, and the corrections applied below, are:
+1. **Size class** (repo working tags only — *not* regulatory categories;
+   the certifying authority's class by mass/crew/use governs the real
+   vehicle):
+   - `XS` micro/indoor/RC/toy — envelope volume < 100 m³
+   - `S` small — 100–5,000 m³
+   - `M` medium — 5,000–50,000 m³
+   - `L` large — 50,000–200,000 m³
+   - `XL` gigantic — > 200,000 m³
+2. **Altitude class:** `ALT-0` indoor/low (< ~300 m), `ALT-1` conventional
+   troposphere (~0.3–6 km), `ALT-2` high/stratospheric (> ~6 km; needs an
+   explicit superpressure-or-venting strategy — a sealed sea-level envelope
+   cannot span a ~65:1 expansion to 30 km).
+3. **Crewed / uncrewed / tethered-only**, cargo/passenger/none, and
+   pressurized gondola yes/no.
+4. **Archetype:** *Conventional* (ALT-1, buoyancy-primary, fins +
+   vectored thrust — the former “Scope A”), *Stratospheric/HAPS*
+   (ALT-2, low speed, long endurance, solar/battery night budget — the
+   former “Scope B”), or *Micro/indoor* (ALT-0). A design may note
+   secondary archetypes for later variants, but gates are scored against
+   the declared primary only.
+5. **Structural type:** rigid / semi-rigid / non-rigid (`NOMENCLATURE.md`).
+6. **Lift gas & primary energy:** helium baseline; hydrogen only with a
+   safety case; hot air only for ALT-0/low-altitude cases. “Hybrid” must
+   state which axis is hybrid: lift augmentation, fuel, or energy store.
 
-- **30 km altitude + 500 kg payload + 50 m/s cruise + 2,000 km range** describes
-  a stratospheric platform, not a conventional commercial airship. At 30 km the
-  air density is only about 1.5 % of sea level; aerodynamic control surfaces are
-  weak, the envelope would need roughly a 65:1 volume expansion from sea level
-  (or must vent gas), and propulsion/thermal management are dominated by the
-  thin atmosphere. Commercial cargo and passenger airships normally cruise at
-  about 1–4 km.
-- **Hot air** cannot provide lift at 30 km. Helium is the baseline; hydrogen is
-  possible only with a rigorous safety case (it gives about 8 % more lift but is
-  flammable).
-- **“Sea trials”** are a ship activity, not an airship activity. The correct
-  activities are tethered tests, ground-handling trials, and flight tests.
-- **“Rapid decompression”** applies only to a pressurized gondola, not to a
-  conventional unpressurized envelope.
-- **“L/D ≥ 15”** is ambiguous. For an airship, L/D usually means **fineness
-  ratio** (length/diameter), not lift-to-drag. Buoyancy, not aerodynamic lift,
-  supports the vehicle. The checklist now states which meaning is intended.
-- **“FAA/ICAO”**: ICAO publishes standards but does not issue airworthiness
-  certificates. Certification is national (FAA, EASA, etc.).
-- **Margins** were quoted as 20 % in some places and 25 % in others. The
-  convention now is **20 % minimum, 25 % design target**.
-- **“Payload ≤ 500 kg”** is a constraint, not a capability target. It has been
-  changed to **payload capability ≥ 500 kg**.
+> Historical correction retained (2026-12-07 plausibility review): the
+> once-implied combination “30 km + 500 kg payload + 50 m/s + 2,000 km”
+> describes a stratospheric platform, not a conventional airship. At 30 km
+> air density is ~1.5 % of sea level, aero surfaces are weak, and the
+> envelope needs ~65:1 expansion or venting. “Sea trials” do not exist for
+> airships (tethered/ground/flight tests instead); rapid decompression
+> applies only to a pressurized gondola; ICAO does not certify — the
+> national authority (FAA, EASA, …) does.
 
-**Scope decision required before T1.1 is closed.** Choose one:
+### 1.2 Conventions (binding on all designs and the game)
 
-- **(A) Conventional commercial airship (baseline).** Cruise 1–4 km, design
-  payload 500 kg, range 2,000 km, cruise speed 30–40 m/s. The tasks below assume
-  this case.
-- **(B) Stratospheric demonstrator.** 20–30 km, smaller payload, low speed, long
-  endurance, superpressure or venting strategy. If (B) is chosen, revise T1.2,
-  T1.3, T1.5, T2.2, T3.1, T3.4, and T5.4 before proceeding.
+- “L/D” means **fineness ratio** (length/diameter) unless explicitly
+  written “lift-to-drag”. Buoyancy, not aerodynamic lift, is primary
+  unless a powered-lift (dynastat/rotastat) archetype is declared.
+- SI units: kg, m (altitude AMSL), m/s, m³, Pa, kW. Symbols per
+  `NOMENCLATURE.md` — note its §6 collisions (book “gross lift” =
+  `(ρa−ρg)V` before structure; `W₀` ≠ MEW/BEW).
+- **Lift margin policy:** repo default **20 % minimum, 25 % design target**
+  (net lift ÷ total mass, checked at cruise *and* maximum altitude).
+  A different margin is allowed only if declared in §1.1 with a reason —
+  it is a policy, not a law of nature, and micro/indoor designs may
+  justify smaller margins with test evidence.
+- **Evidence levels** (scale rigor with consequence — crew, size, public
+  exposure — not with enthusiasm):
+  - `E0` assertion/inherited assumption — never sufficient alone.
+  - `E1` calculation or reduced-order simulation with inputs stated.
+  - `E2` higher-fidelity analysis (FEA/CFD/6-DOF) **or** component/
+    scaled-model test, independently checked.
+  - `E3` full-scale test/flight data or certification-grade evidence.
+  Minimums: `XS/S` uncrewed may pass most gates at E1–E2; crewed `M+`
+  gates need E2+; `L/XL` or ALT-2 crewed gates need E2 with independent
+  review and an authority-engagement plan (E3 for flight release).
+- **Game applicability:** `[game: …]` tags name the live implementation
+  (`evaluateDesign`/`simulateMission` in `game/src/physics.ts`, screens,
+  warnings, tests). “Game: not yet” means the check is real-world-only
+  today; the roadmap to add it is `game/GAME.md` (phase in brackets).
 
-### 1.2 Conventions
+### 1.3 How an agent uses this hook (gate protocol)
 
-- “L/D” means **fineness ratio** (length/diameter) unless explicitly written
-  “lift-to-drag.”
-- All masses are in kg, altitudes in metres above mean sea level, speeds in m/s,
-  and volumes in m³.
-- “Certifying authority” means the national regulator that issues the
-  certificate (FAA, EASA, etc.), not ICAO.
+1. Copy the sign-off template (§13) for the design. One template per
+   design point — a game design, OA-01, and RL 01 each get their own.
+2. For every QC item mark **Pass / Fail / N/A** with evidence:
+   - **Pass** requires evidence at the item's minimum level, recorded
+     (calculation sheet, simulation log, test report, game metrics
+     screenshot/export, commit hash).
+   - **N/A** requires a one-line justification tied to the §1.1
+     declaration (e.g. “no ballonet — rigid gas cells, QC-4.02”).
+   - **Fail** blocks any “design complete”, “validated”, or certification
+     language for that design. Report the failure; never tune physics,
+     masses, or scores to hide it.
+3. Gates are sequential: do not claim a later gate while an earlier gate
+   has unwaived Fails. Waivers need a named risk acceptance (who, why,
+   expiry) in the sign-off — an agent cannot self-waive a safety gate.
+4. Update this file only via a reviewed change (§11); per-design results
+   live in the design's own sign-off/report, not by ticking boxes here
+   for a fleet of hypothetical vehicles.
 
 ---
 
-## 2. Phase 1 — Conceptual Design
+## 2. Gate map
 
-### Tasks
+| Gate | Name | Question it answers | Legacy |
+|---|---|---|---|
+| G0 | Mission & scope | What exactly is this vehicle, and what must it never be confused with? | T1.0–T1.2 |
+| G1 | Buoyancy & mass | Does it lift its (honest) weight, at altitude, with margin? | T1.5–T1.6, T2.3 |
+| G2 | Aero, stability & control | Does it fly where pointed, slowly and in gusts, at every size? | T1.3, T2.2, T2.4–T2.5, T2.7 |
+| G3 | Propulsion, energy & thermal | Can it go, stay, and come back — incl. night, heat, and burn-off? | T1.2, T3.1, T3.6 |
+| G4 | Structure, envelope & materials | Will the hull hold shape, pressure, and weather for its life? | T1.4, T2.1, T2.6, T4.5 |
+| G5 | Systems, safety & operations | When something fails, disagrees, or blows — what happens next? | T3.2–T3.5, T6.x |
+| G6 | Verification, build & release | Is the evidence real, reproducible, and (for the game) tested? | T4.x, T5.x, T6.x, §11 |
 
-- [ ] **T1.0 Define concept of operations (ConOps).** Decide whether the vehicle
-  is crewed or uncrewed, cargo or passenger, and what the operating base,
-  altitude band, weather limits, and ground infrastructure look like.
-  - *Acceptance criteria:* ConOps document approved; regulatory category
-    identified; crewed/uncrewed and cargo/passenger decisions recorded.
-  - *Verification:* Stakeholder review and sign-off.
+Size/altitude tags per item: `ALL` = every design; otherwise the listed
+classes. “Game” column = where the game implements (or must implement,
+per GAME.md phase) the check.
 
-- [ ] **T1.1 Define mission profile.** Choose design payload, destination,
-  range, cruise altitude, maximum altitude, speed, endurance, and operational
-  envelope. Draft a “Mission Brief.”
-  - *Acceptance criteria (baseline A):* Mission brief completed; payload
-    capability ≥ 500 kg; cruise altitude 1,000–4,000 m; maximum altitude
-    ≥ 6,000 m (unpressurized) or a defined pressurized-gondola limit; cruise
-    speed ≥ 30 m/s; range ≥ 2,000 km; endurance ≥ 20 h (2,000 km at 30 m/s needs
-    about 18.5 h, so 20 h provides reserve); wind/gust limits stated. If crewed
-    and unpressurized above about 3,800 m, supplemental oxygen is required.
-  - *Acceptance criteria (option B):* A separate stratospheric mission case with
-    its own volume, ballonet/venting, power, and thermal budget. Do not mix the
-    two cases in one mass budget.
-  - *Verification:* Review with stakeholder; sign off.
+---
 
-- [ ] **T1.2 Select propulsion and lift concept.** Decide on lift gas (helium
-  baseline; hydrogen only with a safety case; hot air only for low-altitude
-  demonstrations), primary power (solar + battery + fuel cell), and auxiliary
-  propulsion.
-  - *Acceptance criteria:* Lift gas selected with a safety case; energy storage
-    sized for cruise, reserve, and night/endurance; electric thrusters sized for
-    maximum wind and gust; hot air explicitly excluded for high-altitude
-    operation.
-  - *Verification:* Compare against T1.1; document trade-offs and rejected
-    options.
+## 3. G0 — Mission & scope
 
-- [ ] **T1.3 Choose hull geometry and shape.** Sketch a semi-ellipsoidal hull
-  with fins for stability; define fineness ratio, reference area, and optional
-  wing-like lifting surfaces.
-  - *Acceptance criteria:* Geometry drawn in CAD; fineness ratio defined (target
-    4–6); reference area and volume defined; target volume-based drag
-    coefficient $C_d \le 0.05$. If lifting surfaces are used, their lift-to-drag
-    ratio must be ≥ 15 **and** their added mass and drag must be included in the
-    mass and power budgets.
-  - *Verification:* Visual review plus CFD sanity check.
+- [ ] **QC-0.01 Design-point declaration complete** (§1.1: size/altitude
+  class, crewed?, structure, lift gas, energy, archetype).
+  *Applies:* ALL. *Evidence:* E0 declaration signed by designer.
+  *Game:* Hangar design name + lever ranges imply the point; export/report
+  must print the declaration (GAME P9). Legacy T1.0/T1.1.
+- [ ] **QC-0.02 Mission brief quantified:** payload *capability* (mass
+  **and** volume), range/endurance with reserve, cruise/max altitude,
+  cruise speed, operating bases, weather limits, availability target.
+  Numbers must be mutually consistent at altitude (no 30 km + fast +
+  heavy mash-ups — §1.1). *Applies:* ALL (XS: endurance = minutes,
+  weather = indoor air currents). *Evidence:* E1 mass/energy closure
+  preview. *Game:* Missions contracts + Hangar cruise settings are the
+  playable form. Legacy T1.1.
+- [ ] **QC-0.03 Regulatory path named:** authority, vehicle category by
+  *their* rules (not repo size tags), crewed/uncrewed basis, expected
+  special conditions. *Applies:* ALL real designs; XS toys state the
+  applicable model-aircraft/indoor rules instead. *Evidence:* E1
+  (pre-application plan). *Game:* N/A beyond Help disclaimer (“not a
+  certification tool”). Legacy T1.0/T5.5.
+- [ ] **QC-0.04 ConOps covers the whole sortie:** launch/handling,
+  climb/cruise, loiter, descent, landing, turnaround/refill, storage —
+  including who/what is present at each phase. *Applies:* ALL.
+  *Evidence:* E0/E1 procedure sketch. *Game:* Missions cover cruise
+  only; handling phases are GAME P7. Legacy T1.0/T3.5/T6.2.
+- [ ] **QC-0.05 Rejected alternatives recorded:** lift gas, structure
+  type, archetype, and propulsion choices considered and rejected, with
+  one-line reasons (prevents silent re-litigation and scope drift).
+  *Applies:* ALL. *Game:* Help/README trade notes are the current form.
 
-- [ ] **T1.4 Material selection and cost analysis.** Shortlist the envelope
-  laminate (e.g. polyester/Vectran/TPU or Tedlar/Mylar laminate), frame material
-  (CFRP or aluminium, if a frame is used), ballonet film, and helium supply.
-  Estimate cost per kg and per m².
-  - *Acceptance criteria:* Supplier quotes obtained; materials compatible with
-    the selected gas and UV environment; cost sheet approved.
-  - *Verification:* Cost sheet and material compatibility review.
+**Gate G0 pass rule:** QC-0.01–0.03 Pass (or justified N/A for pure
+game/paper concepts, stating “not for construction”).
 
-- [ ] **T1.5 Preliminary buoyancy and lift calculations.** Compute the required
-  gas volume at cruise altitude using altitude-dependent air density, size the
-  ballonets for gas expansion, and include a lift margin.
-  - *Acceptance criteria:* Net lift ≥ 1.20 × (structure + systems + payload +
-    ballast) at cruise and maximum altitude; 1.25 × as design target at cruise;
-    volume and ballonet sizing documented.
-  - *Verification:* Spreadsheet shows the margin at sea level, cruise altitude,
-    and maximum altitude.
+---
 
-- [ ] **T1.6 Preliminary mass budget.** Build a bottom-up mass budget with
-  contingency and a weight-and-balance plan.
-  - *Acceptance criteria:* Mass budget includes ≥ 20 % contingency on estimated
-    masses; total mass (including contingency) ≤ net lift / 1.20 at maximum
-    altitude; every line item has an owner and a basis of estimate; CG range is
-    defined.
-  - *Verification:* Mass budget review; independent check of the largest items.
+## 4. G1 — Buoyancy & mass
 
-**Mass budget template**
+- [ ] **QC-1.01 Lift computed at altitude, not sea level:** net lift
+  `V(ρa−ρg)` with ISA/off-ISA density at cruise *and* max altitude,
+  gas temperature/superheat stated (AT §3.2–3.3). *Applies:* ALL.
+  *Evidence:* E1 calc. *Game:* `netLiftCruise`, `netLiftSea`,
+  `pressureHeight` in Hangar/Tunnel. Legacy T1.5/T2.3.
+- [ ] **QC-1.02 Lift margin policy met:** margin (§1.2 default 1.20×
+  min / 1.25× target) at cruise and max altitude, *including*
+  contingency. *Applies:* ALL (documented deviation allowed per §1.2).
+  *Game:* `liftMargin`, `passesLift`. Legacy T1.5/T2.3.
+- [ ] **QC-1.03 Bottom-up mass budget closes:** every line (envelope,
+  frame/fins, gondola, propulsion, energy, systems, ballast, crew,
+  payload, contingency) has a value, basis, and owner; total ≤ net
+  lift ÷ margin at max altitude. Statistical regressions alone do not
+  pass — Ch.9 gives component allowances, not sizing formulas (AT §8.3).
+  *Applies:* ALL. *Evidence:* E1 budget table (template in §13 below).
+  *Game:* aggregated now; bottom-up table is GAME P1. Legacy T1.6.
+- [ ] **QC-1.04 Contingency & growth honesty:** explicit contingency
+  (repo default ≥20 % of estimated masses) **and** a sensitivity case
+  at +30 % empty-weight growth (observed builder pitfall, AT §6.3) —
+  design must state what breaks first. *Applies:* ALL. *Game:* not yet
+  (GAME P1). Legacy T1.6.
+- [ ] **QC-1.05 Gas purity & ageing accounted:** purity-corrected gas
+  density (`ρg = k·0.169+(1−k)·1.225` for He); permeation loss over
+  service interval vs lift budget; refill/purity spec.
+  *Applies:* S+ (XS: leak check suffices). *Evidence:* E1/E2.
+  *Game:* `permeability` data exists but is unused — GAME P2.
+  Legacy T4.5/T5.6 (partially).
+- [ ] **QC-1.06 Pressure height & ballonet sizing:** for non-rigid/
+  semi-rigid, ballonet fraction `f ≈ 1−ρ(h_PH)/ρ₀` sized for
+  `h_PH ≥ cruise + margin` (repo/game default +300 m; AT Ch.13 used
+  +305 m), with venting/lift-loss allowance above PH and descent
+  ballonet-reserve check. Rigid designs: gas-cell expansion/compression
+  case instead. *Applies:* ALL non-rigid (S+); XS may use fixed-volume
+  with stated altitude ceiling. *Game:* `requiredBallonetFraction`,
+  `ballonetMarginFraction`, warnings. Legacy T1.5/T2.6.
+- [ ] **QC-1.07 Weight & balance:** CG range defined and inside limits
+  across fuel/ballast/payload states; CB-vs-CG vertical separation
+  stated; counterweight allowance ≤ ~2.5 % of gas lift budgeted or
+  CG-adjustment provision exists (AT Ch.9). *Applies:* ALL.
+  *Evidence:* E1. *Game:* not yet (GAME P1/P4). Legacy T1.6/T2.4.
+- [ ] **QC-1.08 Variable-mass buoyancy plan:** fuel burn, payload
+  exchange, rain, and superheat swing are budgeted against ballast/
+  venting/vectored thrust; usable fuel ≤ heaviness + lightness − swing
+  reserve (AT Ch.13 equation). *Applies:* ALL with consumable fuel or
+  outdoor ops. *Game:* `buoyancyFuelBudgetKg` et al., battery exempt.
+  Legacy T2.6/T3.1 (partially).
+
+**Gate G1 pass rule:** QC-1.01–1.04 and 1.06 Pass. A design that only
+closes at sea level has not passed G1.
+
+---
+
+## 5. G2 — Aero, stability & control
+
+- [ ] **QC-2.01 Geometry defined & consistent:** length, diameter,
+  fineness ratio, volume, wetted/frontal/reference areas, fin areas —
+  one geometry source feeding mass, aero, and CAD/game model alike
+  (no divergent copies). *Applies:* ALL. *Game:* `hullGeometry`
+  (prolate spheroid) drives metrics + 3D view. Legacy T1.3/T4.1.
+- [ ] **QC-2.02 Drag budget decomposed:** volume-based `CdVol` split
+  hull/fins/gondola/propulsion with reference areas stated; repo
+  starting target `CdVol ≤ 0.05` (system, not bare hull) or a justified
+  target; fineness in/near the flat optimum 4.6–5.5 or the penalty
+  accepted explicitly. *Applies:* ALL; XS at low Re must state the
+  Reynolds penalty instead of copying large-ship Cd (AT §4.1).
+  *Game:* component budget + Re factor; tunnel polar is GAME P3.
+  Legacy T1.3/T2.2/T2.5.
+- [ ] **QC-2.03 Stability sense correct:** bare-hull Munk instability
+  countered by fins (weathercock/pitch), pendular CB-above-CG where
+  applicable; static/damping/control treated as three different
+  qualities (a big fin, a damped mode, and control power are not the
+  same thing). *Applies:* ALL free-flying. *Game:*
+  `static/damping/controlPowerScore`. Legacy T2.4.
+- [ ] **QC-2.04 Fin sizing traceable:** fin area derived from
+  tail-vs-Munk balance + damping need (AT §4.3 method family), or a
+  labelled heuristic with its limits stated. Undersized-for-weathercock
+  + rudder correction is a legitimate configuration — if declared.
+  *Applies:* ALL. *Game:* `finIndex` heuristic today (GAME P3).
+  Legacy T2.4.
+- [ ] **QC-2.05 Control authority at the edges:** sufficient pitch/yaw/
+  heave authority at max altitude (low density), in crosswind/gust,
+  and at hover/low speed — where aero surfaces fade, vectored thrust
+  and/or differential thrust must carry it (declared vector ranges,
+  e.g. +70°/−45° or +120°/−90°). No-hover-control designs must state
+  their minimum controllable speed. *Applies:* ALL. *Evidence:* E1+
+  (E2 scaled test for L+). *Game:* vectored-thrust toggle + control
+  score; angle lever/free-balloon event are GAME P4. Legacy T2.4.
+- [ ] **QC-2.06 Apparent mass included:** flight-dynamic/gust response
+  uses physical + added mass (transverse added mass is comparable to
+  displaced-air mass; omitting it overstates agility ~2×, AT §4.3).
+  *Applies:* ALL analyses claiming handling qualities. *Game:*
+  apparent-mass metrics reported (response sim is GAME P10).
+- [ ] **QC-2.07 Gust, aeroelastic & interference cases:** fin flutter,
+  fin–hull interference, hull/tail download in manoeuvres, and gust
+  loads checked at size-appropriate fidelity. *Applies:* M+ (XS: tether/
+  indoor check). *Evidence:* E1 (XS) → E2 (L/XL). *Game:* not yet.
+  Legacy T2.2/T2.7.
+- [ ] **QC-2.08 Surface finish & protuberances specified:** roughness,
+  seams, gondola/propulsion installations have drag allowances, not
+  just shapes. *Applies:* S+. *Game:* hull-finish selector + gondola
+  frontal-area term. Legacy T2.5.
+
+**Gate G2 pass rule:** QC-2.01–2.05 Pass at the §1.2 evidence level for
+the size/crew class.
+
+---
+
+## 6. G3 — Propulsion, energy & thermal
+
+- [ ] **QC-3.01 Propulsor sizing by disc loading:** thrust/power from
+  actuator-disc reasoning (low disc loading = large/slow/efficient);
+  chosen propeller must not claim efficiency above its Froude ideal at
+  cruise; prop diameter/count/placement (incl. stern-ingestion claims)
+  stated with wake/velocity assumptions. *Applies:* ALL powered.
+  *Game:* `discLoadingNPerM2`, `froudeEfficiency`, warnings; sourced
+  `C_T/C_P/J` maps are GAME P5 (book has none — AT §13). Legacy T1.2/T3.1.
+- [ ] **QC-3.02 Cruise point at the efficient point:** engine/propeller
+  sized so cruise sits near the SFC/power optimum, not at max power
+  (airships cruise <20 % of top power; catalogue MCP SFC misleads,
+  turbines degrade worst, AT §6.3). *Applies:* S+ powered. *Game:*
+  part-power curves not yet (GAME P5) — ηp warning is the interim hook.
+- [ ] **QC-3.03 Energy budget closes over the mission:** propulsion +
+  electrical off-take (fans, avionics, payload — can dominate at
+  loiter, AT §6.2) + thermal, with reserve; night/cloud storage for
+  solar designs sized explicitly (storage mass is usually the driver,
+  AT §11 — 1999 cell/battery numbers are [dated], re-source them).
+  *Applies:* ALL. *Game:* `totalPowerDrawKw` (shaft + electrical load).
+  Legacy T3.1.
+- [ ] **QC-3.04 Fuel-burn buoyancy loop closed:** burning fuel lightens
+  the ship — trim/ballast/water-recovery (piston/fuel-cell only,
+  turbines excluded)/fuel-density tricks stated; He venting is
+  emergency-only. *Applies:* ALL fuel-burning. *Game:* buoyancy
+  budget cap (QC-1.08); water-recovery toggle is GAME P5. Legacy T3.1.
+- [ ] **QC-3.05 Single-failure propulsion case:** loss of largest
+  unit (or one engine for twins) still allows controlled descent/
+  diversion or a declared free-ballooning procedure (AT §9.3);
+  single-engine max speed vs operating wind stated. *Applies:* S+
+  (XS: failure = safe descent by design). *Game:* engine-count safety
+  penalty; free-balloon event GAME P4. Legacy T3.1/T3.4.
+- [ ] **QC-3.06 Thermal cases closed:** superheat day/night swing
+  (QC-1.08), gondola/payload temperature limits, battery thermal
+  runaway mitigation, cold-soak/icing where relevant. Pressurized-
+  gondola rapid-decompression case **only** if pressurized (§3 G5).
+  *Applies:* ALL outdoor; XS indoor: battery/motor heat only. *Game:*
+  swing reserve only (timeline GAME P2). Legacy T3.6/T2.7 (thermal part).
+- [ ] **QC-3.07 Lift-gas safety case proportionate to gas:** He —
+  supply/purity/asphyxiation handling; H₂ (lift *or* fuel) — flammability
+  case, materials compatibility, venting/fire strategy, authority
+  acceptance, *before* performance credit is taken for the ~8 % lift
+  gain; hot air — burner/fire/ground handling case. *Applies:* ALL by
+  gas chosen. *Game:* H₂ safety warning/penalty (no safety case possible
+  in-game — by design). Legacy T1.2/T3.4.
+
+**Gate G3 pass rule:** QC-3.01–3.04 Pass; QC-3.07 Pass for the chosen gas
+(H₂ without a case = automatic G3 Fail regardless of performance).
+
+---
+
+## 7. G4 — Structure, envelope & materials
+
+- [ ] **QC-4.01 Structural concept matches size:** rigid/semi-rigid/
+  non-rigid choice justified for the size class (pressure-stabilised
+  membranes have practical size/speed limits; frames have mass curves;
+  gigantic ships meet bending/buckling/hangar limits the scaling law
+  hides, `airship-equation.md` §4). *Applies:* ALL. Legacy T1.4/T2.1.
+- [ ] **QC-4.02 Pressure rigidity sized:** hoop tension `pD/2`, minimum
+  superpressure vs bending/thrust (kink avoidance), nose reinforcement
+  vs flight dynamic pressure — labelled reconstruction where the book
+  gives no numeric chart (AT §8.2). Differential pressure kept at the
+  minimum safe value (envelope mass follows Δp). *Applies:* non-rigid/
+  semi-rigid S+. *Game:* frame `pressurePa` thin-wall check exists;
+  kink check is GAME P6. Legacy T2.6.
+- [ ] **QC-4.03 Stress/buckling/fatigue cases:** limit/ultimate cases
+  named (pressure, bending, gust ~0.75 g vert / 0.5 g lateral-longitudinal
+  book maxima as starting points, landing, mooring, handling), margins
+  vs **allowables** (MMPDS metals, CMH-17 composites, measured
+  film/fabric/seam data — never catalogue estimates as allowables).
+  *Applies:* ALL (XS: scaled bench/pull tests acceptable).
+  *Evidence:* E1 (S) → E2 (M+) → E2+E3 reviews (L/XL).
+  *Game:* thin-wall margin only, labelled estimate. Legacy T2.1.
+- [ ] **QC-4.04 Envelope material system qualified:** finished laminate
+  (film+fabric+coatings+seams+load tapes) areal density, biaxial
+  strength, tear behaviour, He permeability, UV/ageing life, seam
+  creep — as a *system*, measured (coupon/leak/UV tests scaled to size).
+  Uniaxial strength alone fails this item. Aramid tear/stress-
+  concentration risk and modern-fibre provenance flagged (AT §7).
+  *Applies:* ALL with fabric envelopes. *Game:* catalogue sync +
+  permeability use are GAME P6/P2. Legacy T1.4/T4.5.
+- [ ] **QC-4.05 Ballonet/pressure hardware proven:** fans/scoops/valves
+  sized by volume-change *rate* at max climb/descent (AT §3.4 worked
+  example as sanity anchor), relief/venting cases bench-checked,
+  ballonet slosh/trim effects stated. *Applies:* non-rigid/semi-rigid.
+  *Game:* sizing fraction only. Legacy T2.6/T5.6.
+- [ ] **QC-4.06 Lightning, EMI, icing & environment:** protection plan
+  proportionate to outdoor crewed operations; XS indoor may N/A with
+  justification. *Applies:* M+ outdoor (assess for S). Legacy T2.7.
+
+**Gate G4 pass rule:** QC-4.01–4.04 Pass; no allowable taken from an
+unlabelled estimate.
+
+---
+
+## 8. G5 — Systems, safety & operations
+
+- [ ] **QC-5.01 Failure modes enumerated (FMEA-lite):** loss of thrust,
+  loss of pressure control, gas leak, power loss, control-surface or
+  actuator failure, sensor/autopilot failure — each with effect,
+  detection, and mitigation/procedure. Free-ballooning is a procedure,
+  not an improvisation (AT §9.3). *Applies:* ALL free-flying.
+  *Game:* partial (warnings/gates); event sim GAME P4. Legacy T3.4.
+- [ ] **QC-5.02 Navigation/guidance/communications fit for class:**
+  position/attitude sensing, guidance mode for VTOL/hover vs cruise,
+  telemetry + independent emergency beacon (crewed/long-range), link
+  budget over the operating area. *Applies:* ALL (XS: RC link + failsafe
+  per applicable rules). *Game:* N/A (no avionics model) — must stay
+  visibly out of scope in Help. Legacy T3.2/T3.3.
+- [ ] **QC-5.03 Ground handling engineered, not improvised:** mooring
+  concept (nose-mast weathercocking default), handling wind limit
+  *derived for this size/crew/system* (book figure 25 kt / 12.9 m/s is a
+  modern small/medium crewed reference, not a universal constant),
+  gust design case, crew numbers from a sourced reference (book gives
+  none — AT §13), hangar/transport/assembly path for L/XL, public
+  exclusion. Giant ships: restoring-moment scaling ∝M^(5/3) vs response
+  ∝M^(−2/3) must be addressed explicitly (AT §9.2). *Applies:* ALL
+  outdoor. *Game:* 12.9 m/s mission handling gate (proxy wind today;
+  split winds GAME P7). Legacy T3.5/T6.1.
+- [ ] **QC-5.04 Consumables & servicing closed:** lift-gas supply/
+  purity/recycling, fuel/energy refill, ballast management (water
+  preferred, shot emergency-only; tanks/heaters/sensors massed, AT §9.1),
+  in-flight replenishment only if declared. *Applies:* S+ operational.
+  *Game:* ballast mass line only. Legacy T3.5.
+- [ ] **QC-5.05 Human factors by class:** crewed — oxygen above ~3,800 m
+  unpressurized, egress, workload at pressure height (no ballonet trim),
+  pilot training/licensing path; uncrewed — lost-link behaviour,
+  geofencing/termination, public-risk case; XS — bystander/eye safety.
+  *Applies:* ALL by class. Legacy T3.4/T6.2.
+- [ ] **QC-5.06 Security & misuse surface stated:** command-link
+  authentication for uncrewed/remote, holiday behaviour for tethered
+  systems — proportionate, one paragraph minimum. *Applies:* S+ remote.
+
+**Gate G5 pass rule:** QC-5.01 and 5.03 Pass; no crewed flight release
+without 5.05.
+
+---
+
+## 9. G6 — Verification, build & release
+
+*Real-vehicle items apply scaled by size/crew (§1.2 evidence levels);
+game items apply to every game change. Both tracks live here so a game
+design and a paper design are verified the same way in structure.*
+
+### 9a. Analysis & test verification (real designs; game analogues in brackets)
+
+- [ ] **QC-6.01 Requirements traceability:** every requirement ↔ QC item
+  ↔ evidence method (analysis/test/inspection/demonstration) ↔ result.
+  *Applies:* ALL. *Game:* test names + README model summary are the RTM
+  surface. Legacy §11.
+- [ ] **QC-6.02 Independent check of the big numbers:** lift margin,
+  mass total, power required, and stability sense recomputed by a
+  second person/method (spreadsheet vs game vs CFD). *Applies:* M+
+  (XS: self-check + flight log). *Game:* unit tests with hand-checkable
+  anchors. Legacy T1.6/T2.3.
+- [ ] **QC-6.03 Scaled aero/structural validation where it matters:**
+  wind-tunnel/CFD at representative Re/altitude, tethered tests,
+  envelope coupon/leak/UV programme — updated model must still meet
+  G2/G4 targets, discrepancies dispositioned. *Applies:* M+ (S: subscale
+  flight). *Game:* historical-ship **backtest** is the analogue and the
+  credibility gate (GAME P8) — until it exists, “validated” is banned
+  vocabulary. Legacy T2.2/T4.4/T4.5.
+- [ ] **QC-6.04 Build & integration proof:** envelope/frame buildable
+  at stated size (seams, transport, hangar), subsystems pass integrated
+  functional + failure-mode tests, interfaces documented.
+  *Applies:* S+ prototypes. *Game:* N/A (build = `npm run build` QC-6.07).
+  Legacy T4.1/T4.3/T5.1/T5.2.
+- [ ] **QC-6.05 Flight/operations release:** envelope-expansion flight
+  programme (ground → tethered → low → cruise → limits), emergency
+  procedures demonstrated where safe, data recorded vs predictions,
+  pre-flight checklist + go/no-go limits approved. *Applies:* all
+  free-flying real designs. *Game:* mission suite must pass with the
+  default design after every physics change. Legacy T5.3–T5.6/T6.3.
+- [ ] **QC-6.06 Certification & commercial track (real designs only):**
+  basis agreed with the authority, special conditions tracked, crew/
+  maintenance/operations manuals, commercial licensing path.
+  *Applies:* crewed/commercial. XS/uncrewed toys: state the applicable
+  lighter regime instead of this item. Legacy T5.5/T6.1/T6.2/T6.5.
+
+### 9b. Game-change verification (`game/` only — every physics/UI touch)
+
+- [ ] **QC-6.07 Tests first, suite green:** new behaviour has tests
+  (monotonicity, limits, anchor values); `npm test` passes; count noted
+  in the commit. *Evidence:* test output. (GAME.md §2/§6.)
+- [ ] **QC-6.08 Build & runtime smoke:** `npm run build` passes; dev/
+  preview serves; no console errors introduced. Saves remain compatible
+  (`mergeDesign` defaults for new fields).
+- [ ] **QC-6.09 Docs in sync:** `game/README.md` model summary,
+  `HelpScreen`, and this checklist's game tags updated in the same
+  commit; new terms added to `NOMENCLATURE.md`.
+- [ ] **QC-6.10 Honest labelling:** new heuristics labelled in code/UI
+  with source or “heuristic — no book rule”; no certified/validated
+  claims for game output; historical figures keep per-row sources.
+
+**Gate G6 pass rule:** real design — QC-6.01–6.05 at class evidence
+levels (6.06 before commercial ops); game change — QC-6.07–6.10 all Pass.
+
+---
+
+## 10. Risks and mitigations (formerly §8 — older citations to “checklist §8” mean this section)
+
+| # | Risk | Impact | Mitigation (QC hook) |
+|---|------|--------|----------------------|
+| R1 | Gas-envelope failure (burst, leak, seam) | Catastrophic lift loss | He baseline for crewed ops; H₂ only with safety case (QC-3.07); QC-4.04 material qualification; relief/venting; redundant load paths |
+| R2 | Insufficient buoyancy margin | Cannot reach altitude/carry payload | QC-1.01/1.02/1.06; margins at cruise **and** max altitude; ballast/vent plan |
+| R3 | Propulsion failure | Loss of control / forced landing | QC-3.05 single-failure case; redundant thrusters/power; free-balloon procedure (QC-5.01) |
+| R4 | Regulatory delay / undefined basis | Schedule slip | QC-0.03 early authority engagement; special conditions tracked (QC-6.06) |
+| R5 | Material/supply cost overrun | Budget blow-out | QC-4.04 sourcing with quotes at the right evidence level; contingency (QC-1.04) |
+| R6 | Weather / gust variability | Handling accidents, lost availability | QC-5.03 derived handling limits; QC-2.07 gust cases; abort thresholds |
+| R7 | Helium supply, purity, cost | Reduced lift, grounded fleet | QC-1.05 purity spec; leak budget; recycling/supply plan (QC-5.04) |
+| R8 | Hangar/ground infrastructure (worse at XL) | Cannot build/move/house it | QC-4.01 size-feasibility; QC-5.03 site/transport path from day one |
+| R9 | Envelope ageing & permeability | Slow lift loss, grounding | QC-1.05/4.04 ageing budget, inspection intervals, repair plan |
+| R10 | Certification uncertainty | Schedule risk | QC-0.03/6.06; recognized allowables (MMPDS/CMH-17) |
+| R11 | Thermal/altitude control loss | Altitude excursion, payload damage | QC-1.08/3.06 superheat & thermal cases; ballonet/vent/ballast budget |
+| R12 | Ground-handling accident | Damage/injury | QC-5.03 engineered handling; trained crew; public exclusion |
+| R13 | Scale extrapolation error | A toy rule applied to a giant (or vice versa) | §1.1 size tags on every item; evidence scales with consequence (§1.2); Re/added-mass/size-scaling checks (QC-2.02/2.06/5.03) |
+| R14 | Model overclaim (game/sim result sold as engineering truth) | Bad design decisions downstream | QC-6.03/6.10 labelling; backtest before “validated” (GAME P8); RTM (QC-6.01) |
+| R15 | Fabricated or mis-copied constants | Silent, compounding error | §7 sourcing rule: primary source or labelled heuristic; OCR-flagged values in AT §13 never used numerically |
+
+---
+
+## 11. Open questions (formerly §9 — older citations to “checklist §9” mean this section; per design — answer in the §13 sign-off)
+
+Retained from the previous checklist, generalised:
+
+- Rigid, semi-rigid, or non-rigid? (Drives G4 entirely.)
+- Conventional troposphere, stratospheric, or micro/indoor archetype?
+  (Different vehicles; never one shared budget.)
+- Crewed or uncrewed? Pressurized gondola or not?
+- Helium, hydrogen, hot air — lift gas *and* fuel stated separately?
+- Target payload: mass **and** volume, and whose (passengers/cargo)?
+- Certification authority, basis, and expected special conditions?
+- Ground infrastructure: existing hangar/mast/gas supply, or to build?
+- Budget ceiling: prototype, certification, per-flight operations?
+- Acceptable weather limits and availability target?
+- Lift-gas supply/recycling strategy?
+- Game-specific: which GAME.md phase/fidelity ceiling applies, and has
+  the human answered GAME.md Q1/Q2 gates before P10 work starts?
+
+---
+
+## 12. Parallelization & traceability
+
+Parallelize freely *within* a gate; gates themselves are sequential
+(§1.3). Certification/authority engagement (QC-0.03) starts at G0 and
+runs alongside design — it is never a Phase-6 afterthought. Material
+sourcing, scaled tests, and subsystem work can proceed in parallel once
+their G0–G2 inputs are frozen.
+
+**Agent traceability rule (was §11):** define the test before accepting
+the design. Every QC item needs: unique ID (above), owner, acceptance
+criterion, evidence level, and result. A test-readiness review (second
+checker, QC-6.02) gates each G-transition; waivers are filed in the
+sign-off with named risk acceptance.
+
+---
+
+## 13. Sign-off template (copy per design / per game design)
+
+```markdown
+Design: <name> | Author/agent: <model, provider> | Date: <YYYY-MM-DD>
+Declaration (§1.1): size <XS/S/M/L/XL>, altitude <ALT-0/1/2>,
+  crewed <Y/N>, structure <rigid/semi/non>, gas <He/H2/hot-air>,
+  energy <...>, archetype <conventional/stratospheric/micro>
+Margin policy: <default 1.20/1.25 | deviation + reason>
+
+Gate  Pass/Fail/N-A summary (evidence links: calc ID, test log, commit)
+G0    QC-0.01 ☐ 0.02 ☐ 0.03 ☐ 0.04 ☐ 0.05 ☐
+G1    QC-1.01 ☐ 1.02 ☐ 1.03 ☐ 1.04 ☐ 1.05 ☐ 1.06 ☐ 1.07 ☐ 1.08 ☐
+G2    QC-2.01 ☐ 2.02 ☐ 2.03 ☐ 2.04 ☐ 2.05 ☐ 2.06 ☐ 2.07 ☐ 2.08 ☐
+G3    QC-3.01 ☐ 3.02 ☐ 3.03 ☐ 3.04 ☐ 3.05 ☐ 3.06 ☐ 3.07 ☐
+G4    QC-4.01 ☐ 4.02 ☐ 4.03 ☐ 4.04 ☐ 4.05 ☐ 4.06 ☐
+G5    QC-5.01 ☐ 5.02 ☐ 5.03 ☐ 5.04 ☐ 5.05 ☐ 5.06 ☐
+G6    QC-6.01 ☐ 6.02 ☐ 6.03 ☐ 6.04 ☐ 6.05 ☐ 6.06/N-A ☐
+      (game change) QC-6.07 ☐ 6.08 ☐ 6.09 ☐ 6.10 ☐
+
+Fails & waivers: <item, reason, risk acceptor, expiry — or "none">
+Independent checker (QC-6.02): <name/method>
+Claim permitted: <none | concept only | preliminary sizing | ...>
+```
+
+**Mass-budget template** (for QC-1.03; scale lines to size class —
+delete inapplicable rows with reason, never silently):
 
 | Item | Mass (kg) | Basis / notes |
-| --- | ---: | --- |
-| Payload | 500 | design payload |
-| Envelope | TBD | $\sigma \times A$ |
-| Frame / fins / landing gear | TBD | concept-dependent |
+|---|---:|---|
+| Payload (capability) | TBD | mass **and** volume |
+| Envelope (finished, incl. seams) | TBD | areal density × area (integrate by arc length) |
+| Frame / fins / landing gear | TBD | concept-dependent allowances |
 | Gondola / payload bay | TBD | |
-| Propulsion (thrusters, drives) | TBD | |
-| Power / energy storage | TBD | battery + fuel cell + solar |
+| Propulsion (thrusters, drives, vectoring) | TBD | |
+| Power / energy storage | TBD | battery + fuel cell + solar as declared |
 | Avionics / communications | TBD | |
-| Ballast / trim | TBD | |
+| Ballast / trim / counterweight | TBD | incl. §QC-1.07 allowance |
 | Crew / consumables | TBD | if crewed |
-| Contingency | TBD | ≥ 20 % of estimated masses |
-| **Total** | **TBD** | must be ≤ net lift / 1.20 at maximum altitude |
-
-### Checkpoint: Concept Complete
-
-- [ ] ConOps and mission brief approved.
-- [ ] Propulsion and lift concept selected and justified.
-- [ ] Hull geometry defined; fineness ratio and drag target set.
-- [ ] Materials shortlisted with cost estimates.
-- [ ] Mass budget includes ≥ 20 % contingency and closes with the 20 % lift
-  margin.
-- [ ] Buoyancy margin ≥ 20 % at cruise and maximum altitude.
+| Contingency | TBD | ≥20 % default (QC-1.04), +30 % growth case stated |
+| **Total** | **TBD** | ≤ net lift ÷ margin at max altitude |
 
 ---
 
-## 3. Phase 2 — Structural and Aerodynamic Analysis
+## 14. Legacy T-ID mapping (2026-12-07 checklist → QC gates)
 
-### Tasks
+Existing documents (`game/GAME.md`, `VIDEOGENERATION.md`, ConceptA,
+research digests) cite T-IDs and §1.1/§1.2/§9. Those references remain
+valid through this table; §1.1/§1.2/§9 contexts are preserved above.
 
-- [ ] **T2.1 Finite element analysis (FEA) of hull and structure.** Model the
-  envelope, frame, fins, and gondola; verify stresses under maximum load, gust,
-  pressure, and landing cases.
-  - *Acceptance criteria:* No stress above the applicable allowable with the
-    required factors; no critical buckling; fatigue and damage-tolerance cases
-    addressed.
-  - *Verification:* Run simulation; independent review of boundary conditions
-    and load cases.
-
-- [ ] **T2.2 CFD and wind-tunnel simulation of aerodynamics.** Simulate drag,
-  side force, control derivatives, and stability at the operating altitudes and
-  wind conditions; validate with a scaled model where possible.
-  - *Acceptance criteria:* Volume-based $C_d \le 0.05$ (or justified target);
-    control derivatives within limits; positive pitch/yaw/roll stability
-    margins; sufficient control authority at cruise altitude.
-  - *Verification:* Compare with T1.3 geometry; document mesh and turbulence
-    model.
-
-- [ ] **T2.3 Buoyancy and lift verification.** Confirm that net lift exceeds the
-  total mass at the maximum intended altitude, with the agreed margin.
-  - *Acceptance criteria:* Net lift ≥ 1.20 × total mass at maximum altitude;
-    ≥ 1.25 × at cruise as design target; ballast and venting rates adequate.
-  - *Verification:* Calculation sheet reviewed independently.
-
-- [ ] **T2.4 Stability and control analysis.** Determine the CG envelope, the
-  centre of buoyancy, pitch/roll/yaw stability, and the design of fin and
-  vectored-thrust control.
-  - *Acceptance criteria:* CG within the allowable range and below the centre of
-    buoyancy for pendulum stability; natural damping compatible with the
-    autopilot; control surfaces and vectored thrust provide sufficient authority
-    in crosswind and gust.
-  - *Verification:* Simulation and, later, tethered flight tests.
-
-- [ ] **T2.5 Drag reduction and surface finish specification.** Set a
-  volume-based drag target and define surface roughness, seam design, and
-  protuberance limits.
-  - *Acceptance criteria:* CFD shows the target $C_d$; surface finish specified;
-    if lifting surfaces are used, their lift-to-drag ratio is ≥ 15.
-  - *Verification:* Review simulation outputs and manufacturing tolerances.
-
-- [ ] **T2.6 Envelope pressure, ballonet, and venting analysis.** Analyse the
-  pressure envelope, ballonet volume, pressure-relief valves, emergency venting,
-  and ballast system over the full altitude band.
-  - *Acceptance criteria:* Safe pressure/altitude envelope defined; venting and
-    ballast rates sufficient for the worst-case ascent/descent; no overpressure
-    or underpressure case.
-  - *Verification:* Analysis review; bench tests of valves and ballonets.
-
-- [ ] **T2.7 Aeroelasticity, gust response, lightning, and EMI.** Check fin
-  flutter, gust response, lightning protection, and electromagnetic
-  interference.
-  - *Acceptance criteria:* No flutter within the flight envelope; gust loads
-    within structural allowables; lightning and EMI protection plan approved.
-  - *Verification:* Analysis and, where necessary, wind-tunnel or component
-    tests.
-
-### Checkpoint: Analysis Complete
-
-- [ ] FEA passes (no critical stress or buckling).
-- [ ] CFD meets drag, control, and stability targets.
-- [ ] Buoyancy margin ≥ 20 % at maximum altitude.
-- [ ] CG and control design approved.
-- [ ] Pressure, ballonet, venting, and ballast analysis approved.
+| Legacy | Now | Legacy | Now |
+|---|---|---|---|
+| T1.0 ConOps | QC-0.01/0.04 | T3.2 Nav/guidance | QC-5.02 |
+| T1.1 Mission profile | QC-0.02 (+§1.1) | T3.3 Comms/telemetry | QC-5.02 |
+| T1.2 Propulsion/lift concept | QC-0.05, 3.07 | T3.4 Safety systems | QC-5.01/5.05, 3.07 |
+| T1.3 Hull geometry | QC-2.01/2.02 | T3.5 Ground support | QC-5.03/5.04 |
+| T1.4 Materials/cost | QC-4.04 | T3.6 Thermal | QC-3.06 |
+| T1.5 Buoyancy calcs | QC-1.01/1.02/1.06 | T4.1 CAD | QC-2.01/6.04 |
+| T1.6 Mass budget | QC-1.03/1.04/1.07 | T4.2 Flight sim | QC-6.03, G2/G3 game |
+| T2.1 FEA | QC-4.03 | T4.3 Suppliers | QC-4.04/6.04 |
+| T2.2 CFD/wind tunnel | QC-2.02/2.07, 6.03 | T4.4 Scaled tests | QC-6.03/6.05 |
+| T2.3 Buoyancy verification | QC-1.01/1.02 | T4.5 Coupon/leak/UV | QC-1.05/4.04 |
+| T2.4 Stability/control | QC-2.03–2.05, 1.07 | T5.1 Envelope build | QC-6.04 |
+| T2.5 Drag/finish | QC-2.02/2.08 | T5.2 Integration tests | QC-6.04 |
+| T2.6 Pressure/ballonet | QC-1.06/1.08, 4.02/4.05 | T5.3 Ground/tethered tests | QC-6.05 |
+| T2.7 Aeroelastic/gust/lightning | QC-2.07, 4.06 | T5.4 Flight campaign | QC-6.05 |
+| T3.1 Power system | QC-3.01–3.05 | T5.5 Certification prep | QC-0.03/6.06 |
+| | | T5.6 Proof/leak test | QC-4.05/6.05 |
+| T6.1 Site/permits | QC-5.03/6.06 | T6.4 First flight | QC-6.05 |
+| T6.2 Crew/manuals | QC-5.05/6.06 | T6.5 Post-flight/cert. | QC-6.01/6.06 |
+| T6.3 Pre-flight/go-no-go | QC-6.05 | §8 Risks / §9 Open Qs / §11 RTM | §10 / §11 / §12 above (formerly-numbered aliases in headings) |
 
 ---
 
-## 4. Phase 3 — Systems Integration
+## 15. Document history
 
-### Tasks
+- **2026-12-07:** Initial checklist created; plausibility review corrected
+  the 30 km mission conflict, L/D terminology, “sea trials”, “rapid
+  decompression”, FAA/ICAO wording, and the margin inconsistency; added
+  ConOps, mass budget, pressure/ballonet, aeroelasticity, ground support,
+  thermal, coupon/leak testing, and risks R1–R12.
+- **2026-12-16:** Rewritten as a scale-agnostic agent QC hook: design-point
+  declaration (§1.1) generalises Scope A/B into size × altitude × crew
+  classes from indoor micro to gigantic/stratospheric; gates G0–G6 with
+  per-item applicability, evidence levels scaled by consequence, and
+  `[game: …]` hooks into Open Airship Lab (`evaluateDesign`,
+  `simulateMission`, screens, tests — GAME.md phases P1–P10 for what's not
+  yet implemented); Khoury & Gillett Ch.2–13 additions (ballonet sizing,
+  superheat/heaviness budget, disc loading/Froude, apparent mass,
+  permeation, vectored thrust, handling limits with scale caveats);
+  risks R13–R15 (scale extrapolation, model overclaim, fabricated
+  constants); legacy T-ID mapping (§14) preserves citations in
+  GAME.md/VIDEOGENERATION.md/ConceptA/research.
 
-- [ ] **T3.1 Power system design (electric propulsion, batteries, fuel cells,
-  solar).** Size batteries, solar panels, fuel cells, and electric thrusters;
-  define the power budget.
-  - *Acceptance criteria:* Thrusters sized for cruise and manoeuvring; power
-    budget covers propulsion, avionics, thermal management, and payload with
-    ≥ 20 % reserve; night/endurance energy defined. Wind-energy recovery is not
-    baselined; any proposal must demonstrate a net benefit after its drag
-    penalty.
-  - *Verification:* Electrical schematics reviewed; sizing verified.
-
-- [ ] **T3.2 Navigation and guidance integration.** IMU, GNSS
-  (GPS/GLONASS/Galileo/BeiDou), autopilot software, and flight computer.
-  - *Acceptance criteria:* Flight computer meets data-rate and redundancy
-    requirements; navigation algorithms validated in simulation; failure modes
-    defined.
-  - *Verification:* Software architecture documented; tested in simulation.
-
-- [ ] **T3.3 Communication and telemetry.** VHF/UHF radio, beyond-line-of-sight
-  satellite link, data downlink, and emergency beacon.
-  - *Acceptance criteria:* Link range covers the operational area; data rate
-    ≥ 10 kbps for telemetry and payload; emergency beacon independent of the
-    main power bus.
-  - *Verification:* Signal path tested in simulation and on the ground.
-
-- [ ] **T3.4 Safety systems.** Gas management (pressure relief, emergency
-  venting, ballast drop), fire suppression (especially for hydrogen), emergency
-  descent/ascent, and abort procedures.
-  - *Acceptance criteria:* Emergency procedures documented; FMEA completed;
-  fire suppression meets the applicable standard; rapid decompression is
-  addressed **only** if a pressurized gondola is used.
-  - *Verification:* Review with a safety engineer; bench tests of critical
-    valves and ballast release.
-
-- [ ] **T3.5 Ground support and infrastructure.** Define mooring mast, ground
-  crew, helium supply, hangar, transport, and weather limits.
-  - *Acceptance criteria:* Ground-support plan and equipment list approved;
-  mooring and ground-handling loads calculated.
-  - *Verification:* Site survey and procedure review.
-
-- [ ] **T3.6 Thermal management.** Analyse gondola/payload thermal control,
-  envelope superheat, and battery thermal management.
-  - *Acceptance criteria:* Payload and crew stay within temperature limits;
-  battery thermal runaway risk mitigated; superheat/aftercooling effects
-  quantified.
-  - *Verification:* Thermal model review; component tests.
-
-### Checkpoint: Integration Complete
-
-- [ ] Power subsystem integrated and tested.
-- [ ] Navigation/guidance software validated.
-- [ ] Communications link verified.
-- [ ] Safety systems approved.
-- [ ] Ground-support plan approved.
-
----
-
-## 5. Phase 4 — Prototyping and Virtual Testing
-
-### Tasks
-
-- [ ] **T4.1 CAD modelling of hull and lifting surfaces.** Create parametric
-  models in Fusion 360/SolidWorks or equivalent.
-  - *Acceptance criteria:* Models exported; geometry matches T1.5 buoyancy
-    calculations and T2.6 pressure/ballonet volumes.
-  - *Verification:* Review model files and mass properties.
-
-- [ ] **T4.2 Simulation of flight dynamics.** Run virtual flights against the
-  mission brief and CFD data; verify lift, drag, control, and stability at the
-  target altitudes.
-  - *Acceptance criteria:* Virtual flight passes all scenario checks; no loss of
-    control within the flight envelope; energy budget closes.
-  - *Verification:* Run the simulation suite; log results.
-
-- [ ] **T4.3 Supplier qualification and lead-time plan.** Convert the T1.4
-  shortlist into qualified suppliers with lead times, prices, and inspection
-  requirements.
-  - *Acceptance criteria:* Supplier list with lead times and prices; critical
-    single-source items identified; incoming-inspection plan defined.
-  - *Verification:* Quotes collected; supplier audits scheduled.
-
-- [ ] **T4.4 Scaled wind-tunnel and tethered tests.** Test a scaled model in a
-  wind tunnel and perform tethered outdoor tests of the control and mooring
-  concept.
-  - *Acceptance criteria:* Updated models meet T2 targets; no critical issues;
-    tethered tests validate ground handling and control authority.
-  - *Verification:* Iteration documented; test data archived.
-
-- [ ] **T4.5 Envelope coupon, leak, UV, and aging tests.** Test seams, film
-  permeability, UV degradation, cold-temperature flexibility, and tear
-  propagation.
-  - *Acceptance criteria:* Coupon properties meet the design allowables;
-    helium leak rate within budget; UV/aging tests show acceptable life.
-  - *Verification:* Test reports reviewed by materials and structures engineers.
-
-### Checkpoint: Prototype Ready
-
-- [ ] CAD models finalized and reviewed.
-- [ ] Simulation passes all scenarios.
-- [ ] Suppliers qualified and material sourcing confirmed.
-- [ ] Envelope coupon and leak tests pass.
-
----
-
-## 6. Phase 5 — Build and Flight Testing
-
-### Tasks
-
-- [ ] **T5.1 Ground construction of the hull envelope.** Build the first
-  prototype envelope section and install the internal structure and ballonets.
-  - *Acceptance criteria:* Envelope assembled; internal structure and ballonets
-    installed; seam and leak inspection passed.
-  - *Verification:* Physical inspection; fit check; leak test.
-
-- [ ] **T5.2 Subsystem integration tests.** Verify thrusters, battery management,
-  fuel cell, navigation software, and communications in integrated form.
-  - *Acceptance criteria:* All subsystems pass functional test; interfaces
-    verified; failure modes tested.
-  - *Verification:* Test logs and interface control documents.
-
-- [ ] **T5.3 Ground, tethered, and low-altitude flight tests.** Verify control
-  authority, stability, mooring, and ground handling.
-  - *Acceptance criteria:* Low-altitude flight passes; no control failure;
-    ground-handling limits validated.
-  - *Verification:* Record data; review against simulation.
-
-- [ ] **T5.4 Flight-test campaign.** Expand the envelope from low-altitude
-  handling to cruise altitude, endurance, and (if applicable) the stratospheric
-  mission case. Validate lift, handling, and emergency procedures.
-  - *Acceptance criteria:* Successful low-altitude, cruise, and endurance
-    flights; at least one altitude-envelope-expansion flight; emergency
-    procedures demonstrated where safe.
-  - *Verification:* Flight logs reviewed; safety checks passed.
-
-- [ ] **T5.5 Certification preparation.** Compile airworthiness, flight data,
-  safety records, and the certification basis.
-  - *Acceptance criteria:* Certification package drafted; certification basis
-    agreed with the FAA or EASA (ICAO standards referenced but not certifying);
-    special conditions identified; pre-flight checklist ready.
-  - *Verification:* Review with the regulatory liaison.
-
-- [ ] **T5.6 Envelope proof, leak, and structural test.** Perform the final
-  ground proof test of the flight envelope and gas system.
-  - *Acceptance criteria:* No unacceptable leakage or structural damage; pressure
-    relief and venting verified; ballast release verified.
-  - *Verification:* Test report signed by structures and safety engineers.
-
-### Checkpoint: Tested and Certified
-
-- [ ] Ground, tethered, and flight tests pass.
-- [ ] Envelope proof and leak tests pass.
-- [ ] Regulatory documents compiled and reviewed.
-- [ ] Pre-flight checklist approved.
-
----
-
-## 7. Phase 6 — First Commercial Flight
-
-### Tasks
-
-- [ ] **T6.1 Launch-site selection and permit acquisition.** Choose an airfield
-  with a hangar, mooring mast, helium supply, and clear airspace; obtain the
-  required permits. A coastal or ocean site is needed only if the mission
-  requires it.
-  - *Acceptance criteria:* Site selected; permits obtained; ground-support
-    equipment available.
-  - *Verification:* Permit copies filed; site survey completed.
-
-- [ ] **T6.2 Crew training and operations manual.** Pilot certification
-  (FAA lighter-than-air airship type rating or EASA equivalent), ground-crew
-  training, emergency procedures, and maintenance schedule.
-  - *Acceptance criteria:* Crew trained and current; operations manual finalized;
-    maintenance and inspection schedule approved.
-  - *Verification:* Review with crew and regulator.
-
-- [ ] **T6.3 Pre-flight checklist and go/no-go criteria.** Final verification
-  before launch.
-  - *Acceptance criteria:* Checklist complete; all systems green; weather within
-    limits; ballast and gas quantities verified.
-  - *Verification:* Dry run of the checklist.
-
-- [ ] **T6.4 First commercial flight.** Execute the flight and record data.
-  - *Acceptance criteria:* Flight successful; payload delivered or mission
-    completed; no safety events.
-  - *Verification:* Post-flight analysis; mission brief met.
-
-- [ ] **T6.5 Post-flight analysis and commercial certification.** Review flight
-  performance, update the design, and obtain the commercial licence.
-  - *Acceptance criteria:* Commercial certificate issued or pending approval;
-    corrective actions identified.
-  - *Verification:* Regulatory submission filed; flight data reviewed.
-
-### Checkpoint: First Flight Complete
-
-- [ ] Flight executed and mission completed.
-- [ ] Data logged (altitude profile, speed, weather, energy).
-- [ ] Post-flight analysis shows performance meets the mission brief.
-- [ ] Path to commercial certification identified.
-
----
-
-## 8. Risks and Mitigations
-
-| # | Risk | Impact | Mitigation |
-|---|------|--------|------------|
-| R1 | Gas-envelope failure (burst, leak, seam failure) | Catastrophic loss of lift; structural collapse | Use helium for crewed commercial operations; hydrogen only with a rigorous safety case (about 8 % more lift but flammable); compatible materials; leak, UV, and aging tests; pressure relief and emergency venting; redundant load paths. |
-| R2 | Insufficient buoyancy margin | Cannot reach altitude or carry payload | 20 % minimum and 25 % design target; test at sea level, cruise, and maximum altitude; ballast and venting plan. |
-| R3 | Propulsion failure | Loss of control or forced landing | Redundant electric thrusters and power paths; auxiliary power; ballast drop for emergency ascent; no hydrogen burner. |
-| R4 | Regulatory delay | Delayed commercial launch | Early engagement with FAA/EASA; identify the certification basis and special conditions; parallel certification preparation. ICAO is not the certifying authority. |
-| R5 | Material cost overruns | Budget overrun | Early supplier quotes; contingency; use CFRP only where the weight saving is justified; qualify multiple suppliers. |
-| R6 | Weather and wind variability | Flight safety; ground-handling accidents | Autopilot; real-time weather monitoring; conservative wind/gust/lightning/icing limits; abort thresholds; trained ground crew. |
-| R7 | Helium supply, purity, and cost | Operational constraint; reduced lift | Long-term supply contracts; helium recycling; purity specification; leak detection. |
-| R8 | Hangar and ground infrastructure | Schedule and cost | Early site selection; hangar sizing; mooring mast; ground-crew training. |
-| R9 | Envelope aging and permeability | Loss of lift over time | UV-resistant outer layer; permeability testing; inspection intervals; patch/repair procedures. |
-| R10 | Certification uncertainty | Schedule risk | Pre-application meeting with the authority; define special conditions; use recognized design allowables (MMPDS, CMH-17). |
-| R11 | Thermal and altitude control | Loss of altitude control; payload overheating | Superheat/aftercooling analysis; ballonet and venting design; ballast budget; thermal management. |
-| R12 | Ground-handling accident | Damage or injury | Wind limits; mooring procedures; trained crew; emergency release. |
-
----
-
-## 9. Open Questions
-
-- Rigid, semi-rigid, or non-rigid (blimp) design? This choice drives the entire
-  structural and materials concept.
-- Commercial airship (1–4 km) or stratospheric demonstrator (20–30 km)? These
-  are different vehicles and should not share one mass budget.
-- Crewed or uncrewed? Pressurized gondola or not?
-- Helium or hydrogen? Helium is the safe baseline; hydrogen needs a safety case.
-- Target payload type and volume, not just mass?
-- Certification authority and basis: FAA, EASA, or another national authority?
-  What special conditions are expected?
-- Ground infrastructure: existing hangar, mooring mast, helium supply?
-- Budget ceiling for the prototype and for certification?
-- Acceptable weather limits and operational availability?
-- Helium supply and recycling strategy?
-
----
-
-## 10. Parallelization Opportunities
-
-- **Scaled wind-tunnel testing** can run while CAD modelling proceeds.
-- **Material sourcing and CFD simulation** are independent.
-- **Subsystem integration tests** (power, communications, avionics) can run in
-  parallel with envelope construction.
-- **Certification planning** should start in Phase 1 and run in parallel with
-  design, not after the first flight.
-
----
-
-## 11. Verification (requirements traceability)
-
-The “TDD-style” idea is useful as a metaphor: define the test before the design
-is accepted. In practice, use a requirements traceability matrix (RTM):
-
-- [ ] Every requirement has a unique ID, an owner, and an acceptance criterion.
-- [ ] Every acceptance criterion maps to a verification method (analysis, test,
-  inspection, or demonstration).
-- [ ] A test readiness review is held before each phase gate.
-- [ ] Only proceed to the next phase when all acceptance criteria are met or
-  formally waived with a documented risk acceptance.
-
----
-
-## 12. Document history
-
-- **2026-12-07:** Initial checklist created.
-- **2026-12-07:** Plausibility review. Corrected the 30 km mission conflict,
-  L/D terminology, “sea trials,” “rapid decompression,” FAA/ICAO wording, and
-  margin inconsistency; added ConOps, mass budget, envelope pressure/ballonet,
-  aeroelasticity, ground support, thermal management, coupon/leak testing, and
-  additional risks.
-
-*Next step: make the scope decision in §1.1, then begin Phase 1 with T1.0–T1.6.*
+*Next step for any design: complete §1.1, copy the §13 sign-off, and score
+G0 before touching geometry.*

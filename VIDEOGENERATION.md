@@ -30,8 +30,9 @@ terminology, and caveats:
 
 1. `AGENTS.md` — conduct, git/commit, and reporting rules (binding)
 2. `README.md` — project status, scope decision A/B, caveats
-3. `checklist.md` — phases T1–T6, conventions (§1.2), risks (§8), open
-   questions (§9)
+3. `checklist.md` — QC gates G0–G6 (legacy T1–T6 in its §14 mapping),
+   conventions (§1.2), risks (§10, formerly §8), open questions (§11,
+   formerly §9)
 4. `OpenAirship_TODO.md` — research TODO, key references, routine commands
 5. `prior_work/RESEARCHAGENT.md` — prioritised journals/conferences/keywords
 6. `airship_research.sh` and `airship_research.log` — existing weekly routine
@@ -228,7 +229,7 @@ terminology, and caveats:
 | 3–5 | External items ×7 | <60 s each | Real photo/figure/video panel with on-screen credit + source URL · what happened · why it matters for OpenAirship · source + date footer (text-only only with the on-screen reason required by the media-first rule) |
 | 6 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes — **visuals: own RL 01 stock footage first** (muted trimmed `flight`/`promo` clip and/or matching `renders/*.png`, truthfully captioned as unbuilt-concept imagery; text-only only per the documented own-stock exception) |
 | 7 | Deep dive | ~50 s | One topic visualised (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
-| 8 | Risks & next week | ~25 s | Open questions from `checklist.md` §9 touched this week; what to watch |
+| 8 | Risks & next week | ~25 s | Open questions from `checklist.md` §11 (formerly §9) touched this week; what to watch |
 | 9 | This week in airship history | ~40 s | Verified on-this-week anniversary (or labelled non-anniversary fallback): event, full date, why it matters today, source footer |
 | 10 | Sources & caveats | ~15 s | Full source list (short form) + concept-phase/not-certified/estimates-not-allowables caveats |
 
