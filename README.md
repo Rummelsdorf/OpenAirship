@@ -6,10 +6,6 @@ the engineering notes from this repo. The documents below cover first principles
 plan for first commercial flight; the game turns those notes into a playable
 design, test, and rating sandbox.
 
-**Status:** Planning / concept phase. No vehicle has been built. The engineering
-documents are notes and a project checklist, not a certified design. The game is a
-reduced-order simulation, not CFD or a certification tool.
-
 ---
 
 ## Playable design game: Open Airship Lab
@@ -55,31 +51,13 @@ Compare screen and in [`game/src/data.ts`](game/src/data.ts). See
 
 ## Key assumptions and scope decision
 
-All airships will be hybrid airships, using Helium, Hydrogen and hot air techniques
-for buoyancy. Hydrogen will also be used as fuel gas for internal combustion engines
-(propellers or jet turbines), with a redundant solar-electric propulsion system.
-
-The curated facts and formulas in this repo will be applicable to every scope: from
-the indoors flying toys to actual gigantic luxury cruis liners.
-
-Other baseline assumptions:
-
-- **Lift gas:** helium is the safe baseline. Hydrogen gives about 8 % more lift
-  but requires a rigorous safety case.
-- **Lift margin:** 20 % minimum, 25 % design target.
-- **Primary lift:** buoyancy, not aerodynamic lift. Wing-like surfaces are
-  optional and must justify their added mass and drag.
-- **“L/D”:** fineness ratio (length/diameter) unless explicitly called
-  lift-to-drag.
-- **Certification:** national authority (FAA, EASA, etc.). ICAO publishes
-  standards but does not issue airworthiness certificates.
+All airships can be modeled using this repository, from the 100 liter toy/indoor drone towards large luxury cruisers with never imagined shapes and abilities.
 
 ---
 
 ## Important caveats
 
-- All material properties and costs are **typical estimates for concept
-  studies**, not design allowables. Use MMPDS for metals, CMH-17 for composites,
+- All material properties and costs are **typical estimates for concept studies**, not design allowables. Use MMPDS for metals, CMH-17 for composites,
   and measured supplier data for films, fabrics, and seams.
 - No regulatory approval, flight test, or supplier quote has been obtained yet.
 - The repository is under Git; the game and the engineering notes are versioned
@@ -89,13 +67,11 @@ Other baseline assumptions:
 
 ## Suggested next steps
 
-1. Make the scope decision in `checklist.md` §1.1 (A or B).
-2. Complete Phase 1: ConOps, mission brief, lift/propulsion concept, geometry,
-   materials shortlist, buoyancy calculation, and mass budget.
-3. Resolve the open questions in `checklist.md` §9 and
-   `materials_catalogue/README.md` §9.
-4. Start certification planning early with the chosen national authority.
+1. Read through the repository, whatever interests you the most.
+2. Do your own research that could help manifest better real airships.
+3. Find the appropriate files and documents in this repository and improve them with your research. Always correct errors wherever you encounter them.
+4. Take credit for every valuable commit.
 
 ---
 
-*Last revised: 2026-12-09 — added the Open Airship Lab browser game.*
+

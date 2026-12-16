@@ -14,13 +14,6 @@ engineering/research progress relevant to OpenAirship/Open LTA and produce
 one finished, captioned, narrated weekly video — from scratch, on this
 Linux workstation, using locally installed tools only.
 
-> `AGENTS.md` is binding and is **not restated here**: identity &
-> transparency (§1), git/commit practices (§2), respect for the repository
-> (§3), engineering quality (§5), security & approvals (§6), autonomy &
-> escalation (§7), and final reports (§8) apply in full to video work.
-> This prompt adds only video-specific rules; where a topic overlaps,
-> follow `AGENTS.md` and read the video bullet as its local application.
-
 ### Variables (fill in before running)
 
 - `WEEK`: ISO week, e.g. `2026-W51`
@@ -64,7 +57,9 @@ override any panel layout or wording template elsewhere in this file:
   sentence is exactly the model introducing itself, e.g. "Hello, I am
   Amy Medium by Piper TTS, welcome to OpenAirShip Weekly, week 50
   2026." — with `VOICE_DISPLAY_NAME` and the derived week/year
-  substituted (see Script & TTS).
+  substituted (see Script & TTS). The title scene speaks **only** that
+  sentence — no date-range sentence and **no agenda segment** follows;
+  the first item starts immediately after it.
 - **Full-screen media:** every placed image and video fills the whole
   1920×1080 frame edge-to-edge — no side panel, inset, letterbox or
   pillarbox (see Visual style).
@@ -78,6 +73,21 @@ override any panel layout or wording template elsewhere in this file:
   overlay at all**, then fade the overlay in (per slideshow half where
   applicable). Licences (e.g. CC BY) are always shown silently on screen
   in the credit overlay and are **never mentioned in the narration**.
+  Exception: the title-background photo's credit strip is shown from
+  the first frame (attribution outranks the clean window there).
+- **Disclaimers on screen only:** caveats, exclusions and evidence limits
+  (concept/not-certified status, "not a real flight", "full text
+  unavailable", "values not comparable", generated-content disclosure
+  beyond the title line, licence limits) are **shown on screen only**
+  (bullets, credits, notes, caveats slide) and are **never spoken**.
+  The narration states facts; the screen carries the qualifications.
+- **Positive statements only in speech:** say only what something **is**,
+  never what it is **not**. No negation-based caveats in the narration
+  ("not a real flight", "no further details", "not comparable" and the
+  like are screen-only). Restate positively instead (spoken: "the
+  animation shows our RL 01 concept"; on screen: the full disclaimer).
+  Dropping spoken disclaimers also keeps scripts — and episodes —
+  shorter; write tight narration that fits the target duration.
 
 ### Mandatory reading before any research or scripting
 
@@ -141,10 +151,10 @@ terminology, and caveats:
   page. Important figures and tables must be presented.
 - **Own-repo stock footage first for repo visuals (mandatory; owner direction
   2026-12-16):** when a scene is about *this* repository — above all the
-  "This repository this week" (REPO) segment, plus title/agenda/deep-dive
+  "This repository this week" (REPO) segment, plus title/deep-dive
   visuals of our own concept — use this repo's own stock footage before any
   external, generic-stock, or generated imagery, whenever it fits the scene
-  at all. Primary stock (tracked in git, project-owned):
+  at all. Primary stock (project-owned):
   `examples/RummelsdorfRL01/RummelsdorfRL01_flight.mp4` (12 s, 960×540,
   staircase→sun-deck→outside flight animation),
   `examples/RummelsdorfRL01/RummelsdorfRL01_promo.mp4` (5 s, 854×480, orbit),
@@ -280,17 +290,18 @@ terminology, and caveats:
 
 | # | Segment | Time | Content |
 |---|---|---|---|
-| 1 | Title | ~10 s | **First spoken sentence (one sentence only): the voice model introduces itself by name and week/year** (see Script & TTS — exactly "Hello, I am {{VOICE_DISPLAY_NAME}} by Piper TTS, welcome to OpenAirShip Weekly, week {{WEEK_NUMBER}} {{YEAR}}." for English), then date range; on-screen title shows narrator credit + "automatically generated research summary" disclosure |
-| 2 | Agenda | ~15 s | external items + internal progress + deep dive + this week in airship history |
-| 3–5 | External items ×7 | <60 s each | Real photo/figure/video shown **full screen**, with credit + source URL in an overlay bar · what happened · why it matters for OpenAirship · source + date footer (text-only only with the on-screen reason required by the media-first rule) |
-| 6 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes — **visuals: own RL 01 stock footage first** (muted trimmed full-screen `flight`/`promo` clip and/or full-screen matching `renders/*.png`, truthfully captioned as unbuilt-concept imagery; text-only only per the documented own-stock exception) |
-| 7 | Deep dive | ~50 s | One topic visualised (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
-| 8 | Risks & next week | ~25 s | Open questions from `checklist.md` §11 (formerly §9) touched this week; what to watch |
-| 9 | This week in airship history | ~40 s | Verified on-this-week anniversary (or labelled non-anniversary fallback): event, full date, why it matters today, full-screen archival image where rights permit, source footer |
-| 10 | Sources & caveats | ~15 s | Full source list (short form) + concept-phase/not-certified/estimates-not-allowables caveats |
+| 1 | Title | ~10 s | **First spoken sentence (one sentence only): the voice model introduces itself by name and week/year** (see Script & TTS — exactly "Hello, I am {{VOICE_DISPLAY_NAME}} by Piper TTS, welcome to OpenAirShip Weekly, week {{WEEK_NUMBER}} {{YEAR}}." for English), date range on screen only; **nothing else is spoken in this segment — no date-range sentence and no agenda segment; the first external item starts immediately after this sentence**; on-screen title shows narrator credit + "automatically generated research summary" disclosure |
+| 2–4 | External items ×7 | <60 s each | Real photo/figure/video shown **full screen**, with credit + source URL in an overlay bar · what happened · why it matters for OpenAirship · source + date footer (text-only only with the on-screen reason required by the media-first rule) |
+| 5 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes — **visuals: own RL 01 stock footage first** (muted trimmed full-screen `flight`/`promo` clip and/or full-screen matching `renders/*.png`, truthfully captioned as unbuilt-concept imagery; text-only only per the documented own-stock exception) |
+| 6 | Deep dive | ~50 s | One topic visualised (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
+| 7 | Risks & next week | ~25 s | Open questions from `checklist.md` §11 (formerly §9) touched this week; what to watch |
+| 8 | This week in airship history | ~40 s | Verified on-this-week anniversary (or labelled non-anniversary fallback): event, full date, why it matters today, full-screen archival image where rights permit, source footer |
+| 9 | Sources & caveats | ~15 s | Full source list (short form) + concept-phase/not-certified/estimates-not-allowables caveats |
 
-Segment times are indicative: scale them roughly in proportion to
-`TARGET_MINUTES`. The history segment (9) is mandatory in every episode —
+There is **no agenda segment** (owner direction 2026-12-16): after the
+title sentence the first external item begins directly. Segment times
+are indicative: scale them roughly in proportion to
+`TARGET_MINUTES`. The history segment (8) is mandatory in every episode —
 if time is short, shorten other segments first; never drop it.
 
 ### Visual style
@@ -340,14 +351,6 @@ if time is short, shorten other segments first; never drop it.
   - Secondary own renders: `examples/OpenAirshipConceptA/renders/*.png`
     (same unbuilt-concept captioning) and historical renders in
     `examples/LZ127GrafZeppelin/renders/` (`01_hero.png` … `07_rear_quarter.png`)
-    — always caption the latter as "Historical example: LZ 127 Graf
-    Zeppelin", never as this project. The `.blend`/`.glb`/`.stl` files are
-    git-ignored (RL 01's are force-added) and may not exist in a fresh
-    clone: check with `ls`, and fall back to the committed mp4/png stock,
-    then slides.
-  - These files are tracked in git and project-owned, so embedding them in
-    the episode (and committing episode frames that use them) needs no
-    external licence check — the truthful-caption rule still applies.
 - Screenshots of `game/` (Open Airship Lab) only if you captured them this
   run (`npm run build` outputs exist), shown full screen; label as
   "reduced-order game model, not CFD".
@@ -409,7 +412,10 @@ if time is short, shorten other segments first; never drop it.
   with no overlay at all before the overlay fades in — fade the
   overlay's alpha channel, never the plain `fade` filter on the
   composite (that darkens colours). Licence lines sit in the credit
-  overlay only and are never spoken.
+  overlay only and are never spoken. The title-background photo is the
+  one exception to the clean window: its credit strip sits at the top
+  of the frame from the first frame on — attribution must never be
+  missable on the image that opens the episode.
   **Aspect-ratio pan (mandatory for stills):** when a still is not
   exactly 16:9, scale it to cover the frame keeping one dimension at
   100 % of the screen, then pan across the excess for the full scene
@@ -451,7 +457,13 @@ if time is short, shorten other segments first; never drop it.
   ("7. Dezember 2026" sounds bad), e.g. "am siebten Dezember
   zweitausendsechsundzwanzig" (week/year in the intro sentence keep the
   template digits). **Licence names are never spoken** — they appear
-  only silently in the on-screen credit overlay.
+  only silently in the on-screen credit overlay. **No spoken
+  disclaimers, positive statements only:** narration says what something
+  is, never what it is not; every exclusion/limitation moves to the
+  screen (bullets, credits, notes, caveats slide). Delete disclaimer
+  sentences from the script outright — that is also what keeps the
+  episode at its target length, so write tight from the start rather
+  than trimming later.
 - **500 ms pause after each item (mandatory):** every item/scene ends
   with a 500 ms pause in the narration before the next item starts.
   Generate it with `--sentence-silence 0.5` between sentences inside a
@@ -464,7 +476,7 @@ if time is short, shorten other segments first; never drop it.
   (fallback: `~/models/de_DE-thorsten_emotional-medium.onnx`)
 - **The voice model introduces itself FIRST, in one sentence —
   mandatory, unambiguous:** the very first spoken sentence of the
-  episode (Scene 1, sentence 1, before any agenda, topic, date range or
+  episode (Scene 1, sentence 1, before any topic, date range or
   other content) must be the single sentence in which the narrator
   introduces itself **by its Piper model display name** and welcomes
   viewers to the episode of this week/year. Templates (use the one
@@ -488,7 +500,10 @@ if time is short, shorten other segments first; never drop it.
   Chatterbox when Piper mangles the other language's words/names in a
   mixed-language episode (its multilingual model handles them better).
   This is one sentence — do not add a second intro sentence, and do not
-  speak the raw ISO week string. The title slide must simultaneously
+  speak the raw ISO week string. **The title scene contains only this
+  sentence:** no date-range sentence and no agenda segment follows it;
+  the first item starts right after it (and its 500 ms pause). The
+  title slide must simultaneously
   show the same credit on screen (e.g. "Narrated by Amy Medium (Piper
   TTS) · automatically generated research summary"), so the
   introduction is unmistakable even with sound off. This spoken persona
@@ -608,6 +623,11 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
       scene); no licence is mentioned in the narration (licence text
       only in the on-screen credit), and German narration dates are
       spelled out as words with no dotted ordinals.
+- [ ] **No spoken disclaimers, positive speech only:** the narration
+      script contains no disclaimers/exclusions (grep the script for
+      negation words such as not/no/never/without/nothing in English
+      episodes) — every qualification is visible on screen instead; the
+      episode duration is within `TARGET_MINUTES` ±20 %.
 - [ ] Subtitle timings match narration (spot-check first, middle, last scene).
 - [ ] Integrated loudness ≈ −14 LUFS (report the measured value); no clipping.
 - [ ] Every external slide footer citation resolves to a `sources.json`
