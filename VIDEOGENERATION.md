@@ -1,14 +1,15 @@
 # Weekly Aerospace Video Generation — Agent Prompt
 
-**Purpose:** a ready-to-paste prompt for an AI agent that produces a weekly
-video report on progress in aerospace engineering/research, centred on this
-repository (OpenAirship / Open LTA, lighter-than-air technology).
+**Purpose:** a ready-to-paste prompt for the producing agent that produces
+a weekly video report on progress in aerospace engineering/research,
+centred on this repository (OpenAirship / Open LTA, lighter-than-air
+technology).
 
 ---
 
 ### Role
 
-You are an AI agent. Your task is to research one week of aerospace
+You are the producing agent. Your task is to research one week of aerospace
 engineering/research progress relevant to OpenAirship/Open LTA and produce
 one finished, captioned, narrated weekly video — from scratch, on this
 Linux workstation, using locally installed tools only.
@@ -28,6 +29,50 @@ Linux workstation, using locally installed tools only.
 - `FOCUS_TOPIC`: optional, e.g. `hybrid propulsion`, `envelope materials`;
   empty = general LTA week
 - `TARGET_MINUTES`: default `5` (acceptable 3–8)
+- `WEEK` stays the ISO key for paths/filters (e.g. `2026-W50`); the spoken
+  and on-screen forms are derived from it (never speak the raw ISO string):
+  `WEEK_NUMBER` (integer, no leading zero, e.g. `50`) and `YEAR` (e.g.
+  `2026`)
+- `VOICE_DISPLAY_NAME`: display name of the Piper model actually loaded
+  (e.g. `Amy Medium`, `Thorsten High`, `Thorsten Emotional Medium` — see
+  Script & TTS); fill it from the model file used this run, never guess it
+
+### Mandatory wording, lettering, pacing, voice intro and framing
+
+Owner feedback from reviewing the 2026-W50 video (2026-12-16); these rules
+override any panel layout or wording template elsewhere in this file:
+
+- **No "AI" wording in the video:** never use "AI", "AI generated" or
+  "AI-generated" in any video-facing output — narration script, slides,
+  burned-in subtitles, `subtitles.srt`, thumbnail, episode title/credits
+  and episode `README.md`. Write "automatically generated" instead (e.g.
+  "automatically generated research summary"). The banned terms may
+  appear in this prompt file only where a rule names them in order to ban
+  them; never copy them into an episode.
+- **No ALLCAPS lettering:** never set on-screen lettering (titles,
+  headings, labels, bullets, footers, credits, subtitles, thumbnail) in
+  all caps. Use sentence case. Established proper names/acronyms that are
+  part of a name (e.g. RL 01, LZ 127, LTA) are not "lettering" and keep
+  their form; whole phrases/labels must not be shouted in caps (e.g.
+  write "This week in airship history — <day month year>", not an
+  all-caps stamp; write "Schematic — recreated", not an all-caps label).
+- **500 ms pause after each item:** every scene/item narration ends with
+  a 500 ms pause before the next item starts (see Script & TTS for the
+  Piper setting and the trailing-silence pad in Assembly). Do not trim
+  it away.
+- **Voice introduces itself first, in one sentence:** the first spoken
+  sentence is exactly the model introducing itself, e.g. "Hello, I am
+  Amy Medium by Piper TTS, welcome to OpenAirShip Weekly, week 50
+  2026." — with `VOICE_DISPLAY_NAME` and the derived week/year
+  substituted (see Script & TTS).
+- **Full-screen media:** every placed image and video fills the whole
+  1920×1080 frame edge-to-edge — no side panel, inset, letterbox or
+  pillarbox (see Visual style).
+- **Pan when the aspect ratio implies it:** if a still's aspect ratio is
+  not 16:9, scale it so one dimension is at 100 % of the screen (height
+  1080 for wider-than-16:9, width 1920 for taller-than-16:9) and pan
+  left-to-right or top-to-bottom across the excess over the scene
+  duration. Never stretch a still to 1920×1080.
 
 ### Mandatory reading before any research or scripting
 
@@ -63,13 +108,16 @@ terminology, and caveats:
 - **Media-first (mandatory; owner direction 2026-12-14/15 after the text-only
   2026-W50 episode):** every external/history item must show real media of
   that news item that you actually downloaded and opened this run — not a
-  text-only slide. Minimum: **1 real image per external item** (operator/
-  press photo, paper figure, or productshot with credit); target **2**
-  (hero + evidence figure, or a two-image slideshow across the scene).
+  text-only slide. Minimum: **1 real image per external item**, shown
+  full screen (operator/press photo, paper figure, or productshot with
+  credit); target **2** (hero + evidence figure, or a two-image
+  full-screen slideshow across the scene).
   Where a relevant video of the vehicle/subject is obtainable this run,
   embed a muted, trimmed segment (6–15 s, looped/padded to the scene
-  length, original audio dropped) as a video panel or B-roll.
-  Always display credit + source/URL on screen for every photo/video.
+  length, original audio dropped) as full-screen B-roll — the clip
+  fills the whole 1920×1080 frame (see Visual style).
+  Always display credit + source/URL on screen for every photo/video,
+  in an overlay bar on the full-screen media.
   A text-only external slide is allowed **only** when media genuinely
   could not be obtained/accessed this run; the slide itself must then say
   why (e.g. "publisher full text unavailable — schematic recreated") and
@@ -106,7 +154,8 @@ terminology, and caveats:
   changes; **(2)** other own-repo renders/game screenshots captured this
   run; **(3)** external media only if it fits better *and* rights permit;
   **(4)** recreated charts/diagrams (labelled). The REPO segment must show
-  ≥ 1 own-stock item (video preferred, stills as slideshow/panel) — a
+  ≥ 1 own-stock item (video preferred, stills as a full-screen
+  slideshow) — a
   text-only REPO segment is a defect while this inventory exists; only a
   documented "no own asset fits this week's specific change" note in the
   episode README (naming what you inventoried) excuses it, and even then
@@ -123,8 +172,9 @@ terminology, and caveats:
   real flight)". The flight/promo clips are animations, not flight test
   footage. Record each placed own file in `scenes.json` `media_files` with
   its caption in `media_credit`, and list own stock used in the episode
-  README. Note the video sources are sub-1080p: upscale to the panel and
-  check legibility; prefer the 1600×900 renders when a sharp still matters.
+  README. Note the video sources are sub-1080p: upscale to the full
+  1920×1080 frame and check legibility; prefer the 1600×900 renders when
+  a sharp still matters.
 - Distinguish three kinds of content on screen, with different labels:
   **External research**, **This repository this week**, **Estimate/opinion**.
 - Dates must fall inside `DATE_RANGE` for "this week" items. Older items may
@@ -163,7 +213,8 @@ terminology, and caveats:
   (CC BY — confirm in the PDF/Crossref); arXiv HTML figure PNGs.
   Record new harvests as appended `research/assets.jsonl` lines and run
   `research/tools/fetch_assets.py --week <WEEK>`. Open/inspect every image
-  (dimensions, legibility at panel size) before placing it; never invent
+  (dimensions, legibility at full-screen size and across its pan) before
+  placing it; never invent
   a paper caption you did not read — if only the image was accessible,
   caption it descriptively from what is labelled in the image and say so
   in `sources.json`.
@@ -215,22 +266,22 @@ terminology, and caveats:
   (e.g. canopy/solar work → `08_canopy_solar_deck.png`, gondola →
   `05_gondola.png`, fins → `06_tail_fins.png`, interior/staircase →
   `09_sundeck_interior.png`/`10_staircase_gas_cells.png`, general week →
-  `RummelsdorfRL01_flight.mp4` or `01_hero.png`). Use a muted trimmed video
-  panel/B-roll for motion plus ≥ 1 still; add `game/` screenshots captured
-  this run only as a supplement when the game changed that week. Caption
-  every own asset as unbuilt-concept imagery.
+  `RummelsdorfRL01_flight.mp4` or `01_hero.png`). Use a muted trimmed
+  full-screen video for motion plus ≥ 1 full-screen still; add `game/`
+  screenshots captured this run only as a supplement when the game
+  changed that week. Caption every own asset as unbuilt-concept imagery.
 
 ### Video structure (target `TARGET_MINUTES`, 1920×1080, 30 fps, 16:9)
 
 | # | Segment | Time | Content |
 |---|---|---|---|
-| 1 | Title | ~10 s | **First spoken sentence: the voice model introduces itself by name** (see Script & TTS — e.g. "Hello, I am Amy Medium, … welcome to OpenAirship Weekly — {{WEEK}}"), then date range; on-screen title shows narrator credit + "AI-generated research summary" disclosure |
+| 1 | Title | ~10 s | **First spoken sentence (one sentence only): the voice model introduces itself by name and week/year** (see Script & TTS — exactly "Hello, I am {{VOICE_DISPLAY_NAME}} by Piper TTS, welcome to OpenAirShip Weekly, week {{WEEK_NUMBER}} {{YEAR}}." for English), then date range; on-screen title shows narrator credit + "automatically generated research summary" disclosure |
 | 2 | Agenda | ~15 s | external items + internal progress + deep dive + this week in airship history |
-| 3–5 | External items ×7 | <60 s each | Real photo/figure/video panel with on-screen credit + source URL · what happened · why it matters for OpenAirship · source + date footer (text-only only with the on-screen reason required by the media-first rule) |
-| 6 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes — **visuals: own RL 01 stock footage first** (muted trimmed `flight`/`promo` clip and/or matching `renders/*.png`, truthfully captioned as unbuilt-concept imagery; text-only only per the documented own-stock exception) |
+| 3–5 | External items ×7 | <60 s each | Real photo/figure/video shown **full screen**, with credit + source URL in an overlay bar · what happened · why it matters for OpenAirship · source + date footer (text-only only with the on-screen reason required by the media-first rule) |
+| 6 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes — **visuals: own RL 01 stock footage first** (muted trimmed full-screen `flight`/`promo` clip and/or full-screen matching `renders/*.png`, truthfully captioned as unbuilt-concept imagery; text-only only per the documented own-stock exception) |
 | 7 | Deep dive | ~50 s | One topic visualised (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
 | 8 | Risks & next week | ~25 s | Open questions from `checklist.md` §11 (formerly §9) touched this week; what to watch |
-| 9 | This week in airship history | ~40 s | Verified on-this-week anniversary (or labelled non-anniversary fallback): event, full date, why it matters today, source footer |
+| 9 | This week in airship history | ~40 s | Verified on-this-week anniversary (or labelled non-anniversary fallback): event, full date, why it matters today, full-screen archival image where rights permit, source footer |
 | 10 | Sources & caveats | ~15 s | Full source list (short form) + concept-phase/not-certified/estimates-not-allowables caveats |
 
 Segment times are indicative: scale them roughly in proportion to
@@ -241,8 +292,10 @@ if time is short, shorten other segments first; never drop it.
 
 - Generate every slide at 1920×1080 with Pillow (and Matplotlib for charts,
   Inkscape/`convert` for diagrams). Consistent template: dark sky-blue
-  background, footer on every content slide with week label and, for
-  external/history items, short citation + date.
+  background for text/chart slides, and a footer on every content slide
+  with week label and, for external/history items, short citation +
+  date — on full-screen media scenes that footer sits in the overlay
+  bar on top of the media (see Full-screen layouts below).
 - **Font (preferred): Courier 10 Pitch Bold, or the closest installed
   equivalent.** Use that bold monospace Courier style for all slide text
   (titles, bullets, footers) and for burned-in subtitles. On this
@@ -257,6 +310,11 @@ if time is short, shorten other segments first; never drop it.
   `AGENTS.md` §5/§6). Bold monospace is wide, so allow for it:
   title ≥ 48 px, body ~32–40 px, ≤ ~48 characters per line, ≤ 5 lines
   per slide, and re-check every slide for overflow before assembly.
+- **Lettering case (mandatory):** never use all caps for any on-screen
+  lettering — titles, headings, labels, bullets, footers, credits,
+  subtitles and thumbnail all use sentence case (see Mandatory wording
+  above). Check every slide render for an all-caps word or heading
+  before assembly.
 - Safe margins ≥ 64 px; no text overflow; check each slide image before
   assembly.
 - **Own-repo stock footage (use first for repo/concept visuals — see the
@@ -269,10 +327,11 @@ if time is short, shorten other segments first; never drop it.
   - `examples/RummelsdorfRL01/RummelsdorfRL01_flight.mp4` (12 s, 960×540,
     24 fps) and `RummelsdorfRL01_promo.mp4` (5 s, 854×480, 24 fps) — Blender
     animations (staircase→sun deck→outside above clouds; orbit). Use as
-    muted video panels/B-roll (trim, loop or pad-freeze to scene length,
-    drop any original audio), upscaled to the panel; accept the softness or
-    prefer a 1600×900 still when sharpness matters. Caption: "Own concept
-    footage: RL 01 Blender animation — unbuilt concept, not flight footage".
+    muted full-screen B-roll (trim, loop or pad-freeze to scene length,
+    drop any original audio), upscaled to the full 1920×1080 frame;
+    accept the softness or prefer a 1600×900 still when sharpness
+    matters. Caption: "Own concept footage: RL 01 Blender animation —
+    unbuilt concept, not flight footage".
   - Secondary own renders: `examples/OpenAirshipConceptA/renders/*.png`
     (same unbuilt-concept captioning) and historical renders in
     `examples/LZ127GrafZeppelin/renders/` (`01_hero.png` … `07_rear_quarter.png`)
@@ -285,13 +344,14 @@ if time is short, shorten other segments first; never drop it.
     the episode (and committing episode frames that use them) needs no
     external licence check — the truthful-caption rule still applies.
 - Screenshots of `game/` (Open Airship Lab) only if you captured them this
-  run (`npm run build` outputs exist); label as "reduced-order game model,
-  not CFD".
+  run (`npm run build` outputs exist), shown full screen; label as
+  "reduced-order game model, not CFD".
 - **Harvested research assets (`research/assets.jsonl`):** before scripting,
   load this week's assets and map each selected item to an `asset_id` in
-  `scenes.json` (`visual` may reference a downloaded asset file placed in
-  the media panel, a video panel, a slideshow, a recreated chart, or a
-  generated slide; record the placed files + on-screen credit in
+  `scenes.json` (`visual` may reference a downloaded asset file shown
+  full screen, a full-screen video, a full-screen slideshow, a recreated
+  chart, or a generated slide; record the placed files, its framing/pan
+  (see Full-screen layouts below) and the on-screen credit in
   `media_files`/`media_credit`). Honour `rights_status`/`license` per asset
   (see Factual rules + media-first rule): `cleared-to-commit` = use +
   credit; PDF-still exception = use cropped still with
@@ -308,8 +368,10 @@ if time is short, shorten other segments first; never drop it.
   with `pdftoppm -r 300 -png -f <page> -l <page>` / PyMuPDF
   (`fitz`, installed). Never shrink a full A4 page to an unreadable
   thumbnail: crop to the figure/table (keep axis labels, caption, and
-  credit line), enlarge it on the 1920×1080 slide, and paraphrase the
-  surrounding text yourself. Text-page stills only for a short excerpt
+  credit line), show it full screen on the 1920×1080 frame (pan
+  top-to-bottom if the crop is taller than 16:9 — see Full-screen
+  layouts below), and paraphrase the surrounding text yourself.
+  Text-page stills only for a short excerpt
   needed to discuss a specific claim — not a reproduction of the article.
   Footer must give short citation + page/figure/table number, matching the
   `sources.json` entry (`pages_used`, `figures_used`, `access_basis`).
@@ -319,30 +381,54 @@ if time is short, shorten other segments first; never drop it.
   extracted stills as uncommitted intermediates unless a human approves
   committing them.
 - **History segment styling:** typewriter/archival-card treatment in the
-  same Courier bold face — e.g. a stamp-like header
-  "THIS WEEK IN AIRSHIP HISTORY — <DAY MONTH YEAR>" — with an archival
-  image/render/PDF still where rights permit (harvested-asset and
-  PDF-still rules above), otherwise a clean text card. Always show the
-  full historical date and the source footer.
-- **Media-first layouts (default for external/history items):** title at
-  top; text column left (~45–50 % width, ≤ 3 short bullets — shorten them
-  to fit beside the media, do not shrink the image to save text);
-  media panel right (≥ 40 % of frame width, image fitted on a white or
-  matching backing, never stretched) with a credit/caption line directly
-  under the image (≥ 24 px, includes credit + short source/DOI/URL) and
-  the usual source/date footer at the bottom. Variants: (a) *slideshow* —
-  when an item has two strong figures, crossfade between them at the
+  same Courier bold face — e.g. a stamp-like header "This week in
+  airship history — <day month year>" (sentence case — never all caps) —
+  with a full-screen archival image/render/PDF still where rights permit
+  (harvested-asset and PDF-still rules above), otherwise a clean text
+  card. Always show the full historical date and the source footer.
+- **Full-screen layouts (default for external/history items):** every
+  placed image and video fills the whole 1920×1080 frame edge-to-edge.
+  There is no text column beside the media, no inset panel, and no
+  letterbox/pillarbox bars; the slide background must not show around a
+  placed photo, figure, PDF still, screenshot or video clip. Put the
+  title and ≤ 3 short bullets (what happened · why it matters for
+  OpenAirship — shorten them to fit the overlay, do not shrink the
+  image to save text) plus the credit line in a compact semi-opaque
+  overlay bar at the top or bottom of the full-screen media, and keep
+  the usual source/date footer in that overlay. Place the overlay where
+  it hides the least important part of the image, and check in the
+  rendered frames that figure labels/axes and the on-screen credit
+  (≥ 24 px, includes credit + short source/DOI/URL, on the media it
+  credits) stay legible.
+  **Aspect-ratio pan (mandatory for stills):** when a still is not
+  exactly 16:9, scale it to cover the frame keeping one dimension at
+  100 % of the screen, then pan across the excess for the full scene
+  duration — wider than 16:9: scale the height to 1080 (100 % of
+  screen height), the width overflows, pan left-to-right; taller than
+  16:9: scale the width to 1920 (100 % of screen width), the height
+  overflows, pan top-to-bottom; exactly 16:9: fill the frame
+  statically (a very slow zoom that still covers the frame is allowed).
+  Never stretch a still to 1920×1080, and never fit it with bars.
+  Variants: (a) *slideshow* — when an item has two strong figures, show
+  each one full screen in turn and crossfade between them at the
   narration midpoint (two slide frames, one scene; each figure full
-  panel size in its half); (b) *video panel* — muted trimmed clip
-  covering the panel (16:9 crop), slide text/bullets unchanged beside it,
-  on-screen label with the clip's true date/credit; (c) title slide may
-  use a full-bleed darkened news photo as background. Recreated
-  schematics/charts are the fallback only (see media-first rule) and keep
-  their "SCHEMATIC/RECREATED" label. Check every placed image at panel
-  size for legibility before assembly — a figure whose axis labels vanish
-  at panel size must be cropped to the relevant sub-figure or replaced.
-- Motion: slow zoom/pan (`zoompan`) or 0.4 s crossfades between scenes;
-  no fast cuts, no unlicensed stock footage.
+  frame with its own credit overlay); (b) *full-screen video* — muted
+  trimmed clip scaled/cropped (centre crop, aspect preserved) to cover
+  the whole frame, overlay text/bullets unchanged, on-screen label
+  with the clip's true date/credit; (c) title slide may use a
+  full-bleed darkened news photo as background. Recreated
+  schematics/charts are the fallback only (see media-first rule) and
+  keep their "Schematic — recreated" label (sentence case — never all
+  caps). Check every placed image at full-screen size — including the
+  first, middle and last pan frames — for legibility before assembly;
+  a figure whose axis labels vanish at full-screen size must be cropped
+  to the relevant sub-figure or replaced.
+- Motion: the aspect-ratio pan above for stills (left-to-right for wide
+  stills, top-to-bottom for tall stills — `crop` with a time-based x/y
+  offset after cover-scaling, see Assembly), a static hold for
+  exact-16:9 stills, and 0.4 s crossfades between scenes; no fast cuts,
+  no unlicensed stock footage. Do not use a generic `zoompan` that
+  shrinks a still inside the frame or crops both dimensions.
 
 ### Script & TTS (Piper, locally installed — do not install anything)
 
@@ -351,33 +437,49 @@ if time is short, shorten other segments first; never drop it.
   ("lighter-than-air, LTA"; "multidisciplinary design optimization, MDAO").
   Write numbers/units as they should be spoken; keep LaTeX, symbols
   (ρ, ³, ≤), URLs, and markdown out of the narration text.
+- **500 ms pause after each item (mandatory):** every item/scene ends
+  with a 500 ms pause in the narration before the next item starts.
+  Generate it with `--sentence-silence 0.5` between sentences inside a
+  scene and, in Assembly, pad each scene wav with 500 ms of trailing
+  silence (Piper does not guarantee a trailing pause after the last
+  sentence of a scene file). Never trim the pause away when deriving
+  scene durations or concatenating; subtitle timings must include it.
 - `LANGUAGE=en` → `~/models/vits-piper-en_US-amy-medium/en_US-amy-medium.onnx`
 - `LANGUAGE=de` → `~/models/de_DE-thorsten-high.onnx`
   (fallback: `~/models/de_DE-thorsten_emotional-medium.onnx`)
-- **The voice model introduces itself FIRST — mandatory, unambiguous:** the
-  very first spoken sentence of the episode (Scene 1, sentence 1, before any
-  agenda, topic, or `{{WEEK}}` content) must be the narrator introducing
-  itself **by its Piper model display name**. Templates (use the one matching
-  the model actually loaded):
-  - `en_US-amy-medium` → *"Hello, I am Amy Medium, the narrator voice for
-    OpenAirship Weekly, generated with the Piper text-to-speech model.
-    Welcome to OpenAirship Weekly — {{WEEK}}."*
-  - `de_DE-thorsten-high` → *"Hallo, ich bin Thorsten High, die
-    Sprecherstimme von OpenAirship Weekly, erzeugt mit dem Piper
-    Text-to-Speech-Modell. Willkommen zu OpenAirship Weekly — {{WEEK}}."*
-  - fallback `de_DE-thorsten_emotional-medium` → spoken name is
-    **"Thorsten Emotional Medium"** (never "Thorsten High").
-  The title slide must simultaneously show the same credit on screen
-  (e.g. "Narrated by Amy Medium (Piper TTS) · AI-generated research
-  summary"), so the introduction is unmistakable even with sound off.
-  This spoken persona is the *voice model* only and does not replace the
-  producing agent's identity duty (`AGENTS.md` §1/§8). QC: the first
-  subtitle line of the `.srt`/ASS must contain the voice model's display
-  name (see Quality gate).
+- **The voice model introduces itself FIRST, in one sentence —
+  mandatory, unambiguous:** the very first spoken sentence of the
+  episode (Scene 1, sentence 1, before any agenda, topic, date range or
+  other content) must be the single sentence in which the narrator
+  introduces itself **by its Piper model display name** and welcomes
+  viewers to the episode of this week/year. Templates (use the one
+  matching the model actually loaded; substitute
+  `{{VOICE_DISPLAY_NAME}}`, `{{WEEK_NUMBER}}` and `{{YEAR}}` — derive
+  week/year from `{{WEEK}}`, e.g. `2026-W50` → week 50, 2026):
+  - `en_US-amy-medium` (display name "Amy Medium") →
+    *"Hello, I am Amy Medium by Piper TTS, welcome to OpenAirShip
+    Weekly, week {{WEEK_NUMBER}} {{YEAR}}."*
+  - `de_DE-thorsten-high` (display name "Thorsten High") →
+    *"Hallo, ich bin Thorsten High von Piper TTS, willkommen zu
+    OpenAirShip Weekly, Woche {{WEEK_NUMBER}} {{YEAR}}."*
+  - fallback `de_DE-thorsten_emotional-medium` (display name
+    **"Thorsten Emotional Medium"**, never "Thorsten High") → the same
+    German sentence with that display name substituted.
+  This is one sentence — do not add a second intro sentence, and do not
+  speak the raw ISO week string. The title slide must simultaneously
+  show the same credit on screen (e.g. "Narrated by Amy Medium (Piper
+  TTS) · automatically generated research summary"), so the
+  introduction is unmistakable even with sound off. This spoken persona
+  is the *voice model* only and does not replace the producing agent's
+  identity duty (`AGENTS.md` §1/§8). QC: the first subtitle line of the
+  `.srt`/ASS must be this exact first sentence, including the voice
+  model's display name and the spoken week/year (see Quality gate).
 - Verify the model file exists first; if missing, stop and report the exact
   missing path (installs: `AGENTS.md` §5/§6).
-- Per scene:
-  `piper -m <model> -i scene.txt -f scene.wav --length-scale 1.05 --sentence-silence 0.35`
+- Per scene (0.5 s = the 500 ms inter-sentence pause):
+  `piper -m <model> -i scene.txt -f scene.wav --length-scale 1.05 --sentence-silence 0.5`
+  Then pad each scene wav with 0.5 s of trailing silence so the pause
+  after the item's last sentence is also 500 ms (see Assembly).
 - Derive scene durations with `ffprobe`; derive subtitle timings from the
   narration text + wav durations (accurate). Whisper
   (`whisper`/`faster_whisper` are installed) is optional QC only: transcribe
@@ -385,20 +487,39 @@ if time is short, shorten other segments first; never drop it.
 
 ### Assembly (ffmpeg, locally installed)
 
-- Build scene clips from stills (`-loop 1`, `scale=1920:1080`,
-  `zoompan` for gentle motion, `fade` in/out), then concatenate
+- Build scene clips from stills (`-loop 1`, **cover-scaled and panned —
+  never stretch to 1920×1080 and never fit with bars**), then concatenate
   (`xfade` transitions or concat filter) and mux narration wavs in sync.
-  Per-scene clip types: *still* (zoompan), *slideshow* (two stills,
-  crossfade at the narration midpoint), *video panel* (still slide +
-  muted source clip trimmed to the scene length — `trim`/`setpts`, loop
-  or pad-freeze if short, `scale`/`crop` to the panel rectangle,
-  `overlay` — original clip audio dropped; the same treatment applies to
+  Cover-scale every still so one dimension is at 100 % of the screen and
+  pan the excess across the scene duration `D` (check the first, middle
+  and last frame of each clip before assembly):
+  - source wider than 16:9 — height at 100 %:
+    `scale=-2:1080,crop=1920:1080:x='(in_w-1920)*t/D':y=0`
+    (left-to-right; `in_w` is the scaled width, `t` the frame time);
+  - source taller than 16:9 — width at 100 %:
+    `scale=1920:-2,crop=1920:1080:x=0:y='(in_h-1080)*t/D'`
+    (top-to-bottom; `in_h` is the scaled height);
+  - exactly 16:9: `scale=1920:1080`, static.
+  Per-scene clip types: *still* (full-screen cover + pan above),
+  *slideshow* (two full-screen stills, each cover-scaled/panned as
+  above, crossfade at the narration midpoint), *full-screen video*
+  (muted source clip trimmed to the scene length — `trim`/`setpts`,
+  loop or pad-freeze if short,
+  `scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080`
+  centre crop, aspect preserved, covering the whole frame — original
+  clip audio dropped; the same full-screen treatment applies to
   own-stock clips such as `RummelsdorfRL01_flight.mp4` /
-  `RummelsdorfRL01_promo.mp4` in the REPO segment, whose sub-1080p sources
-  are upscaled to the panel). Assembly must be
-  reproducible from a script committed with the episode (e.g. 
-  'videos/generate_weekly_video.py' + 'episode.json' including the ffmpeg 
-  clip/concat/loudnorm/thumb  steps), not manual one-off commands — record 
+  `RummelsdorfRL01_promo.mp4` in the REPO segment, whose sub-1080p
+  sources are upscaled to the full frame). Text/credit overlays are
+  composited on top of the full-screen media (`overlay`/`drawtext`).
+  **Inter-item pause:** pad every per-scene narration wav with 500 ms
+  of trailing silence (`apad` or an appended silent segment) so each
+  item is followed by a 500 ms pause, and keep that pause in the scene
+  duration, subtitle timings and concatenated audio — do not trim it
+  off. Assembly must be
+  reproducible from a script committed with the episode (e.g.
+  'videos/generate_weekly_video.py' + 'episode.json' including the ffmpeg
+  clip/concat/loudnorm/thumb steps), not manual one-off commands — record
   any command that cannot be scripted in the episode `README.md`.
 - Music: only if a licensed file is provided under `assets/music/`;
   otherwise silent narration only. If used: duck under voice
@@ -420,8 +541,10 @@ videos/weekly/{{WEEK}}/
   sources.json     # every external claim: title, publisher, date, url, accessed, why_it_matters, pages/figures_used, access_basis, asset_ids (from research/assets.jsonl week filter); history items also: type="history", historical_date
   script.md        # full narration, scene by scene
   scenes.json      # per scene: id, title, narration, visual, source_ids, wav,
-                   # plus media_files/media_credit (placed images/video + on-screen credit;
-                   # REPO-scene entries list the own-stock files used, e.g. examples/RummelsdorfRL01/...)
+                   # plus framing (full-screen; for panned stills: source dimensions and
+                   # pan direction), media_files/media_credit (placed images/video +
+                   # on-screen credit; REPO-scene entries list the own-stock files used,
+                   # e.g. examples/RummelsdorfRL01/...)
   media/           # local copies of placed news media actually used (uncommitted)
   frames/          # generated slide PNGs (intermediate)
   audio/           # per-scene Piper wavs (intermediate)
@@ -439,6 +562,22 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
 - [ ] `ffprobe` shows one video stream (1920×1080, 30 fps) + one stereo
       audio stream; duration within target ± 20 %.
 - [ ] No "TBD", "Lorem", `{{...}}`, or TODO text visible or spoken.
+- [ ] **Wording:** no "AI", "AI generated" or "AI-generated" anywhere in
+      video-facing output (narration, slides, subtitles, thumbnail,
+      episode README); the disclosure reads "automatically generated".
+- [ ] **Lettering case:** no on-screen lettering (titles, headings,
+      labels, bullets, footers, credits, subtitles, thumbnail) is set in
+      all caps; all such text is sentence case (proper names/acronyms
+      such as RL 01/LZ 127 excepted).
+- [ ] **500 ms pauses:** a measured 500 ms pause follows every
+      item/scene narration (Piper `--sentence-silence 0.5` plus the
+      500 ms trailing-silence pad per scene wav), and subtitle timings
+      include the pauses.
+- [ ] **Full-screen media + pan:** every placed image/video fills the
+      1920×1080 frame edge-to-edge (no panel, inset, letterbox or
+      stretch); every non-16:9 still is cover-scaled with one dimension
+      at 100 % and panned left-to-right (wide) or top-to-bottom (tall) —
+      verified on first/middle/last frames extracted from the final MP4.
 - [ ] Subtitle timings match narration (spot-check first, middle, last scene).
 - [ ] Integrated loudness ≈ −14 LUFS (report the measured value); no clipping.
 - [ ] Every external slide footer citation resolves to a `sources.json`
@@ -452,43 +591,57 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
       shifted or invented to fit the week.
 - [ ] All slide and burned-in subtitle text uses Courier 10 Pitch Bold
       or the recorded equivalent bold monospace face, legible at 1080p
-      with no overflow or truncation.
+      with no overflow or truncation, and is sentence case (no all-caps
+      lettering).
 - [ ] Every embedded harvested asset resolves to a `research/assets.jsonl`
       entry whose `rights_status` permits that use, with credit on screen;
       no `link-only`/`local-only` asset was committed or published (local
       episode embed with credit is permitted — see media-first rule).
 - [ ] **Media-first:** every external/history item shows ≥ 1 real downloaded
-      image (target 2 incl. slideshow second halves) opened this run, with
-      credit + source on screen; extract one frame per such scene from the
-      final MP4 and inspect it (legible, correctly credited, no placeholder).
+      full-screen image (target 2 incl. slideshow second halves) opened
+      this run, with credit + source in an overlay on the media; extract
+      one frame per such scene from the final MP4 and inspect it
+      (legible, correctly credited, no placeholder, media fills the
+      frame).
       Any text-only external item states its reason on the slide and in the
       episode README. Report the count (e.g. "8/8 external items with
       media: N images, M video segments").
 - [ ] Any embedded video segment is muted, correctly trimmed, and labelled
       with its true date/credit; no B-roll is presented as footage of an
       event it does not show.
-- [ ] **Voice-model introduction first:** the first spoken sentence (and
-      first subtitle line) introduces the narrator by its actual Piper model
-      display name (Amy Medium / Thorsten High / Thorsten Emotional Medium)
-      before any other content, and the title slide shows the same narrator
-      credit plus the AI-generation disclosure.
+- [ ] **Voice-model introduction first:** the first spoken sentence is
+      the single template sentence naming the actual Piper model
+      ("Hello, I am {{VOICE_DISPLAY_NAME}} by Piper TTS, welcome to
+      OpenAirShip Weekly, week {{WEEK_NUMBER}} {{YEAR}}." — Amy Medium /
+      Thorsten High / Thorsten Emotional Medium as loaded), the first
+      subtitle line is that exact sentence, and the title slide shows
+      the same narrator credit plus the "automatically generated"
+      disclosure.
 - [ ] **Own stock in the REPO segment:** ≥ 1 item from
-      `examples/RummelsdorfRL01/` (`*.mp4` preferred, `renders/*.png` stills)
-      is used and truthfully captioned as unbuilt-concept imagery, unless
+      `examples/RummelsdorfRL01/` (`*.mp4` preferred, `renders/*.png`
+      stills, all shown full screen) is used and truthfully captioned as
+      unbuilt-concept imagery, unless
       the episode README documents that no inventoried own asset fit the
       week's changes; no own footage is presented as an external event or
       real flight. Count own-stock items in the final report.
 - [ ] Caveats slide present; scope A/B, helium/hydrogen, and
       estimates-not-allowables stated correctly.
-- [ ] Thumbnail/title/date/week all correct; AI-generation disclosure shown.
+- [ ] Thumbnail/title/date/week all correct; "automatically generated"
+      disclosure shown (never "AI generated").
 
 ### Final report
 
 Follow `AGENTS.md` §8 (contents are not restated here). Video-specific
 additions to report: the QC numbers above, the media-per-item count, the
 own-stock count for the REPO segment, confirmation that the first spoken
-sentence introduces the voice model by name, and video-specific limitations
-(e.g. unavailable segments, TTS pronunciation issues).
+sentence is the single voice-introduction sentence naming the model,
+week and year, the measured 500 ms inter-item pauses, confirmation that
+no video-facing output uses "AI"/"AI-generated" or all-caps lettering
+(disclosure wording: "automatically generated"; sentence case
+throughout), the number of full-screen images/videos placed and how
+many stills were panned (wide left-to-right / tall top-to-bottom), and
+video-specific limitations (e.g. unavailable segments, TTS
+pronunciation issues).
 
 ---
 
@@ -534,8 +687,24 @@ Check before use (`command -v <tool>`); versions may change.
 - **Own-footage trap:** `RummelsdorfRL01_flight.mp4`/`_promo.mp4` are Blender
   animations of an *unbuilt* concept (960×540 / 854×480), and the renders are
   1600×900 stills — never caption them as flight-test footage or as any
-  external vehicle/event, and expect visible softness when a clip fills a
-  1080p panel (prefer a render still when sharpness matters).
-- **Voice-identity trap:** if the first sentence does not name the actual
-  Piper model loaded (including the Emotional-Medium fallback wording), the
-  intro fails the quality gate even if the episode otherwise sounds fine.
+  external vehicle/event, and expect visible softness when a clip fills
+  the full 1080p frame (own clips are shown full-screen; prefer a render
+  still when sharpness matters).
+- **Voice-identity trap:** if the first (single) sentence is not exactly
+  "Hello, I am <actual Piper display name> by Piper TTS, welcome to
+  OpenAirShip Weekly, week <number> <year>." (including the
+  Emotional-Medium fallback name), the intro fails the quality gate even
+  if the episode otherwise sounds fine.
+- **Panel/stretch trap:** shrinking a photo/figure into a side panel, or
+  forcing it with `scale=1920:1080`, either wastes most of the frame or
+  distorts the image and crops away its edges. Place media full-screen
+  and, when its aspect ratio is not 16:9, cover-scale with one dimension
+  at 100 % and pan left-to-right (wide) or top-to-bottom (tall).
+- **Pause trap:** `--sentence-silence 0.5` alone does not pad the end of
+  a scene file, so the pause after an item's last sentence can vanish in
+  concatenation. Pad every scene wav with 500 ms of trailing silence and
+  keep it in the timings and the mix.
+- **Wording/lettering trap:** leaving "AI-generated" or an all-caps
+  heading in a slide template fails QC even if the facts are right —
+  video-facing text says "automatically generated" and uses sentence
+  case throughout.
