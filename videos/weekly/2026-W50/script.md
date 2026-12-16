@@ -4,7 +4,7 @@ Generated from `scenes.json` by `build_video.py`. The research digest follows be
 
 ## s1 - Title - OpenAirship Weekly - 2026-W50
 
-OpenAirship Weekly, week 50. An A I generated research summary, 28 November to 13 December 2026. Run date 13 December 2026, by Muse Ember 1.1 Free.
+Hello, I am Amy Medium, the narrator voice for OpenAirship Weekly, generated with the Piper text to speech model. Welcome to OpenAirship Weekly, week 50. An A I generated research summary, 28 November to 13 December 2026. Run date 13 December 2026, by Muse Ember 1.1 Free.
 
 ## s2 - Agenda - external items + repo + deep dive + history
 
@@ -44,7 +44,7 @@ A December 2026 Chinese Journal of Aeronautics paper addresses multi time scale 
 
 ## s11 - This repository this week (committed git history only)
 
-This repository this week, from committed git history only. The repository was initialised on the 8th of December. On the 13th of December, the weekly video generation prompt and the cropped P D F still rule were committed. Research and video working tree files from this run are uncommitted, and are not counted as committed progress.
+This repository this week, from committed git history only. The repository was initialised on the 8th of December. On the 13th of December, the weekly video generation prompt and the cropped P D F still rule were committed. Research and video working tree files from this run are uncommitted, and are not counted as committed progress. The aircraft on screen is our own R L 01 concept animation, not a real flight.
 
 ## s12 - Deep dive - slipstream rudder numbers (recreated chart)
 

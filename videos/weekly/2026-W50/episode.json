@@ -10,16 +10,17 @@
         "2026-W50"
       ],
       "footer": "AI-generated summary",
-      "narration": "OpenAirship Weekly, week 50. An A I generated research summary, 28 November to 13 December 2026. Run date 13 December 2026, by Muse Ember 1.1 Free.",
+      "narration": "Hello, I am Amy Medium, the narrator voice for OpenAirship Weekly, generated with the Piper text to speech model. Welcome to OpenAirship Weekly, week 50. An A I generated research summary, 28 November to 13 December 2026. Run date 13 December 2026, by Muse Ember 1.1 Free.",
       "source_ids": [],
       "title_text": "Title - OpenAirship Weekly - 2026-W50 (Pathfinder photo background)",
       "visual": "title slide frames/s01.png: full-bleed photo asset 2026-W50-001 (LTA Research, Castle Airport) darkened under the title",
       "media_files": [
         "media/2026-W50-001.jpg"
       ],
-      "media_credit": "Photo: LTA Research (Pathfinder 1 at Castle Airport), via ltaresearch.com update 2026-12-08; local embed, not committed.",
+      "media_credit": "Photo: LTA Research (Pathfinder 1 at Castle Airport), via ltaresearch.com update 2026-12-08; local embed, not committed. Title slide also credits the narrator: Amy Medium (Piper TTS).",
       "body": [
         "2026-11-28 to 2026-12-13 (baseline backfill)",
+        "Narrated by Amy Medium (Piper TTS)",
         "AI-generated research summary",
         "Run date: 2026-12-13 | Agent: Muse Ember 1.1 Free"
       ],
@@ -388,14 +389,14 @@
         "THIS WEEK"
       ],
       "footer": "git log | 2026-11-28 to 2026-12-13",
-      "narration": "This repository this week, from committed git history only. The repository was initialised on the 8th of December. On the 13th of December, the weekly video generation prompt and the cropped P D F still rule were committed. Research and video working tree files from this run are uncommitted, and are not counted as committed progress.",
+      "narration": "This repository this week, from committed git history only. The repository was initialised on the 8th of December. On the 13th of December, the weekly video generation prompt and the cropped P D F still rule were committed. Research and video working tree files from this run are uncommitted, and are not counted as committed progress. The aircraft on screen is our own R L 01 concept animation, not a real flight.",
       "source_ids": [],
-      "title_text": "This repository this week (committed git history only) + LZ 127 render",
-      "visual": "slide frames/s11.png + LZ 127 Graf Zeppelin repo render panel (captioned historical example)",
+      "title_text": "This repository this week (committed git history only) + own RL 01 stock footage",
+      "visual": "slide frames/s11.png + muted own-stock video panel: examples/RummelsdorfRL01/RummelsdorfRL01_flight.mp4 (Blender animation of the unbuilt RL 01 concept, captioned on screen)",
       "media_files": [
-        "examples/LZ127GrafZeppelin/renders/02_side_starboard.png"
+        "examples/RummelsdorfRL01/RummelsdorfRL01_flight.mp4"
       ],
-      "media_credit": "Image: historical example LZ 127 Graf Zeppelin, repo render examples/LZ127GrafZeppelin/renders/02_side_starboard.png (captioned on screen).",
+      "media_credit": "Video: own project stock footage examples/RummelsdorfRL01/RummelsdorfRL01_flight.mp4 (Blender animation of the unbuilt RL 01 concept; muted, trimmed 0-12 s, looped/padded to scene length, upscaled from 960x540; truthful caption on screen).",
       "bullets": [
         "2026-12-08: repository initialised",
         "2026-12-13: video prompt committed",
@@ -403,12 +404,17 @@
         "This run's files: uncommitted (not counted)"
       ],
       "media": {
-        "kind": "image",
-        "file": "examples/LZ127GrafZeppelin/renders/02_side_starboard.png",
+        "kind": "video",
+        "file": "examples/RummelsdorfRL01/RummelsdorfRL01_flight.mp4",
+        "trim": [
+          0,
+          12
+        ],
+        "frame_at": 6,
         "credit": [
-          "Historical example: LZ 127 Graf",
-          "Zeppelin (repo render), not this",
-          "project's vehicle."
+          "Own concept footage: RL 01",
+          "Blender animation - unbuilt",
+          "concept, not a real flight."
         ]
       }
     },

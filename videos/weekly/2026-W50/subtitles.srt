@@ -1,172 +1,180 @@
 1
-00:00:00,000 --> 00:00:02,967
-OpenAirship Weekly, week 50.
+00:00:00,000 --> 00:00:10,190
+Hello, I am Amy Medium, the narrator voice for OpenAirship Weekly, generated with the Piper text to speech model.
 
 2
-00:00:02,967 --> 00:00:10,066
-An A I generated research summary, 28 November to 13 December 2026.
+00:00:10,190 --> 00:00:13,707
+Welcome to OpenAirship Weekly, week 50.
 
 3
-00:00:10,066 --> 00:00:15,363
-Run date 13 December 2026, by Muse Ember 1.1 Free.
+00:00:13,707 --> 00:00:19,749
+An A I generated research summary, 28 November to 13 December 2026.
 
 4
-00:00:15,363 --> 00:00:15,851
-Agenda.
+00:00:19,749 --> 00:00:24,258
+Run date 13 December 2026, by Muse Ember 1.1 Free.
 
 5
-00:00:15,851 --> 00:00:28,670
-Eight external research items, then this repository this week, a deep dive on the slipstream rudder numbers, risks and next week, this week in airship history, and sources and caveats.
+00:00:24,258 --> 00:00:24,749
+Agenda.
 
 6
-00:00:28,670 --> 00:00:40,281
-On the 7th of December 2026, Pathfinder 1 left Moffett Federal Airfield and flew east across the Carquinez Strait to Castle Airport in Merced County, California.
+00:00:24,749 --> 00:00:37,635
+Eight external research items, then this repository this week, a deep dive on the slipstream rudder numbers, risks and next week, this week in airship history, and sources and caveats.
 
 7
-00:00:40,281 --> 00:00:44,896
-It was the farthest the airship had travelled over land to date.
+00:00:37,635 --> 00:00:49,255
+On the 7th of December 2026, Pathfinder 1 left Moffett Federal Airfield and flew east across the Carquinez Strait to Castle Airport in Merced County, California.
 
 8
-00:00:44,896 --> 00:00:56,723
-In drier air, the crew practised managing humidity effects: denser air increases static lift, and also increases hull and fin aerodynamic force at a given airspeed.
+00:00:49,255 --> 00:00:53,874
+It was the farthest the airship had travelled over land to date.
 
 9
-00:00:56,723 --> 00:01:07,998
-An all-moving rudder partly immersed in the propeller slipstream is predicted to give yaw moment augmentation ratios greater than one, peaking at twenty point five five.
+00:00:53,874 --> 00:01:05,711
+In drier air, the crew practised managing humidity effects: denser air increases static lift, and also increases hull and fin aerodynamic force at a given airspeed.
 
 10
-00:01:07,998 --> 00:01:13,269
-Net longitudinal propulsive force is predicted to fall by up to eleven percent.
+00:01:05,711 --> 00:01:17,058
+An all-moving rudder partly immersed in the propeller slipstream is predicted to give yaw moment augmentation ratios greater than one, peaking at twenty point five five.
 
 11
-00:01:13,269 --> 00:01:27,546
-Matched scale indoor flight tests against a bow propeller baseline showed yaw manoeuvrability at near zero airspeed, and a thirteen point seven percent reduction in mean peak horizontal acceleration during startup.
+00:01:17,058 --> 00:01:22,363
+Net longitudinal propulsive force is predicted to fall by up to eleven percent.
 
 12
-00:01:27,546 --> 00:01:31,082
-Closed loop performance still remains to be assessed.
+00:01:22,363 --> 00:01:36,732
+Matched scale indoor flight tests against a bow propeller baseline showed yaw manoeuvrability at near zero airspeed, and a thirteen point seven percent reduction in mean peak horizontal acceleration during startup.
 
 13
-00:01:31,082 --> 00:01:41,204
-A journal paper dated the 28th of November 2026 reports implementing a fuzzy logic controller for an uncrewed airship carrying a slung payload.
+00:01:36,732 --> 00:01:40,290
+Closed loop performance still remains to be assessed.
 
 14
-00:01:41,204 --> 00:01:48,000
-Title and metadata only were fetched this run, so details beyond the title are not claimed here.
+00:01:40,290 --> 00:01:50,288
+A journal paper dated the 28th of November 2026 reports implementing a fuzzy logic controller for an uncrewed airship carrying a slung payload.
 
 15
-00:01:48,000 --> 00:01:59,926
-An open access journal paper dated the 10th of December 2026 proposes an adaptive interval, hierarchical reinforcement learning, path planning method for a stratospheric airship.
+00:01:50,288 --> 00:01:56,999
+Title and metadata only were fetched this run, so details beyond the title are not claimed here.
 
 16
-00:01:59,926 --> 00:02:05,822
-This is scope B material: a stratospheric vehicle, not the conventional scope A airship.
+00:01:56,999 --> 00:02:09,019
+An open access journal paper dated the 10th of December 2026 proposes an adaptive interval, hierarchical reinforcement learning, path planning method for a stratospheric airship.
 
 17
-00:02:05,822 --> 00:02:16,780
-A preprint dated the 2nd of December 2026 proposes unified, constraint embedded dynamic inversion for multi envelope trajectory tracking of unmanned airships.
+00:02:09,019 --> 00:02:14,961
+This is scope B material: a stratospheric vehicle, not the conventional scope A airship.
 
 18
-00:02:16,780 --> 00:02:26,420
-Its figures compare three dimensional trajectories under the proposed controller against baselines, nominally and in a transient gust test.
+00:02:14,961 --> 00:02:26,061
+A preprint dated the 2nd of December 2026 proposes unified, constraint embedded dynamic inversion for multi envelope trajectory tracking of unmanned airships.
 
 19
-00:02:26,420 --> 00:02:35,914
-A December 2026 journal paper describes STRATOS, a software tool for rapid airship transformation and optimised shaping.
+00:02:26,061 --> 00:02:35,826
+Its figures compare three dimensional trajectories under the proposed controller against baselines, nominally and in a transient gust test.
 
 20
-00:02:35,914 --> 00:02:44,459
-The paper's own architecture diagram and interface screenshots are shown on screen, under a C C B Y licence.
+00:02:35,826 --> 00:02:45,315
+A December 2026 journal paper describes STRATOS, a software tool for rapid airship transformation and optimised shaping.
 
 21
-00:02:44,459 --> 00:02:47,623
-No performance numbers are claimed here.
+00:02:45,315 --> 00:02:53,855
+The paper's own architecture diagram and interface screenshots are shown on screen, under a C C B Y licence.
 
 22
-00:02:47,623 --> 00:02:56,934
-A December 2026 paper in Aerospace Science and Technology studies airship dynamics during a tethered docking manoeuvre.
+00:02:53,855 --> 00:02:57,018
+No performance numbers are claimed here.
 
 23
-00:02:56,934 --> 00:03:02,567
-Its reference frame diagram is shown on screen, under a C C B Y licence.
+00:02:57,018 --> 00:03:06,292
+A December 2026 paper in Aerospace Science and Technology studies airship dynamics during a tethered docking manoeuvre.
 
 24
-00:03:02,567 --> 00:03:16,623
-A December 2026 Chinese Journal of Aeronautics paper addresses multi time scale joint estimation of battery state of charge and state of health for stratospheric airships, based on the D A E K F method.
+00:03:06,292 --> 00:03:11,903
+Its reference frame diagram is shown on screen, under a C C B Y licence.
 
 25
-00:03:16,623 --> 00:03:22,259
-The system schematic and cell voltage results from the paper are shown on screen.
+00:03:11,903 --> 00:03:26,117
+A December 2026 Chinese Journal of Aeronautics paper addresses multi time scale joint estimation of battery state of charge and state of health for stratospheric airships, based on the D A E K F method.
 
 26
-00:03:22,259 --> 00:03:26,492
-This repository this week, from committed git history only.
+00:03:26,117 --> 00:03:31,816
+The system schematic and cell voltage results from the paper are shown on screen.
 
 27
-00:03:26,492 --> 00:03:30,366
-The repository was initialised on the 8th of December.
+00:03:31,816 --> 00:03:36,296
+This repository this week, from committed git history only.
 
 28
-00:03:30,366 --> 00:03:38,114
-On the 13th of December, the weekly video generation prompt and the cropped P D F still rule were committed.
+00:03:36,296 --> 00:03:40,397
+The repository was initialised on the 8th of December.
 
 29
-00:03:38,114 --> 00:03:46,076
-Research and video working tree files from this run are uncommitted, and are not counted as committed progress.
+00:03:40,397 --> 00:03:48,598
+On the 13th of December, the weekly video generation prompt and the cropped P D F still rule were committed.
 
 30
-00:03:46,076 --> 00:03:51,156
-Deep dive: the slipstream rudder numbers, recreated from the abstract.
+00:03:48,598 --> 00:03:57,026
+Research and video working tree files from this run are uncommitted, and are not counted as committed progress.
 
 31
-00:03:51,156 --> 00:03:55,655
-Yaw moment peaks at twenty point five five times the baseline.
+00:03:57,026 --> 00:04:02,949
+The aircraft on screen is our own R L 01 concept animation, not a real flight.
 
 32
-00:03:55,655 --> 00:04:00,081
-Predicted net propulsive force falls by up to eleven percent.
+00:04:02,949 --> 00:04:08,046
+Deep dive: the slipstream rudder numbers, recreated from the abstract.
 
 33
-00:04:00,081 --> 00:04:05,378
-Startup peak acceleration falls by thirteen point seven percent in tests.
+00:04:08,046 --> 00:04:12,560
+Yaw moment peaks at twenty point five five times the baseline.
 
 34
-00:04:05,378 --> 00:04:10,312
-Each bar uses its own scale, so lengths are not directly comparable.
+00:04:12,560 --> 00:04:17,002
+Predicted net propulsive force falls by up to eleven percent.
 
 35
-00:04:10,312 --> 00:04:19,963
-The authors state closed loop performance remains to be assessed, so treat this as open loop evidence, not a flight ready controller.
+00:04:17,002 --> 00:04:22,317
+Startup peak acceleration falls by thirteen point seven percent in tests.
 
 36
-00:04:19,963 --> 00:04:41,609
-Risks tracked in the checklist include envelope failure, insufficient buoyancy margin, propulsion failure, regulatory delay, material cost overruns, weather variability, helium supply and cost, hangar infrastructure, envelope ageing, certification uncertainty, thermal and altitude control, and ground handling accidents.
+00:04:22,317 --> 00:04:27,268
+Each bar uses its own scale, so lengths are not directly comparable.
 
 37
-00:04:41,609 --> 00:04:48,757
-Next week, watch the slipstream rudder closed loop question, and progress towards phase four to six tasks.
+00:04:27,268 --> 00:04:36,952
+The authors state closed loop performance remains to be assessed, so treat this as open loop evidence, not a flight ready controller.
 
 38
-00:04:48,757 --> 00:04:52,847
-This week in airship history, the 13th of December 1872.
+00:04:36,952 --> 00:04:58,310
+Risks tracked in the checklist include envelope failure, insufficient buoyancy margin, propulsion failure, regulatory delay, material cost overruns, weather variability, helium supply and cost, hangar infrastructure, envelope ageing, certification uncertainty, thermal and altitude control, and ground handling accidents.
 
 39
-00:04:52,847 --> 00:05:02,195
-Paul Haenlein tested the first airship powered by an internal combustion engine at Brunn, reaching nineteen kilometres per hour.
+00:04:58,310 --> 00:05:05,363
+Next week, watch the slipstream rudder closed loop question, and progress towards phase four to six tasks.
 
 40
-00:05:02,195 --> 00:05:06,430
-The engine ran on coal gas taken from the envelope itself.
+00:05:05,363 --> 00:05:09,510
+This week in airship history, the 13th of December 1872.
 
 41
-00:05:06,430 --> 00:05:19,064
-Why it matters today: burning lift gas trades buoyancy for propulsion, a safety and mass budget lesson that still shapes our helium baseline and propulsion integration work.
+00:05:09,510 --> 00:05:18,991
+Paul Haenlein tested the first airship powered by an internal combustion engine at Brunn, reaching nineteen kilometres per hour.
 
 42
-00:05:19,064 --> 00:05:24,632
-Sources in short form are on screen, with full links in the episode notes.
+00:05:18,991 --> 00:05:23,286
+The engine ran on coal gas taken from the envelope itself.
 
 43
-00:05:24,632 --> 00:05:33,811
+00:05:23,286 --> 00:05:36,099
+Why it matters today: burning lift gas trades buoyancy for propulsion, a safety and mass budget lesson that still shapes our helium baseline and propulsion integration work.
+
+44
+00:05:36,099 --> 00:05:41,702
+Sources in short form are on screen, with full links in the episode notes.
+
+45
+00:05:41,702 --> 00:05:50,939
 Caveats: concept phase, nothing certified, scope A versus B undecided, and materials are estimates, not design allowables.
 
