@@ -33,10 +33,6 @@ Historical specifications are rounded public figures with sources listed in the
 Compare screen and in [`game/src/data.ts`](game/src/data.ts). See
 [`game/README.md`](game/README.md) for controls, scoring, and model limits.
 
-> **Agents:** read [`game/GAME.md`](game/GAME.md) before changing the game — it
-> defines how to work here and the step-by-step roadmap to a preliminary-design
-> engineering dashboard.
-
 ---
 
 ## Documents
@@ -46,7 +42,6 @@ Compare screen and in [`game/src/data.ts`](game/src/data.ts). See
 | [`airship-equation.md`](airship-equation.md) | First-order buoyancy and scaling relations, worked example, and the structural/altitude limits that turn the scaling law into an engineering constraint. |
 | [`checklist.md`](checklist.md) | Phased design, build, test, and certification checklist with acceptance criteria, risks, and open questions. |
 | [`materials_catalogue/README.md`](materials_catalogue/README.md) | Envelope, structural, propulsion, energy, electronics, and adhesive materials with typical properties, example suppliers, and selection notes. |
-| [`game/GAME.md`](game/GAME.md) | Agent instructions and phased roadmap for growing Open Airship Lab (`game/`) step by step into a preliminary-design engineering dashboard. |
 | [`AGENTS.md`](AGENTS.md) | Collaboration and engineering-conduct guidelines for AI agents working in this repository. |
 
 ### Examples
