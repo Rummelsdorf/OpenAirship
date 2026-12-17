@@ -1,4 +1,4 @@
-Ich würde das Pitchdeck noch stärker als Vision und Einladung zu einem internationalen Open-Source-Großprojekt gestalten. Es soll potenzielle Mitgründer, Ingenieure, Universitäten, Forschungseinrichtungen, Maker und Förderer begeistern.
+Ich würde das Pitchdeck noch stärker als Vision und Einladung zu einem internationalen ethical source-available-Großprojekt gestalten. Es soll potenzielle Mitgründer, Ingenieure, Universitäten, Forschungseinrichtungen, Maker und Förderer begeistern.
 
 Der Fokus liegt auf den positiven Möglichkeiten: nachhaltige Mobilität, technologische Unabhängigkeit, offene Innovation, wissenschaftlicher Fortschritt, globale Zusammenarbeit und langfristiger gesellschaftlicher Nutzen.
 
@@ -18,14 +18,14 @@ Damit das Ganze tatsächlich wie ein großes internationales Forschungsprojekt w
 | `GOVERNANCE.md` | Entscheidungsstrukturen |
 | `SAFETY.md` | Sicherheits- und Qualitätsprinzipien |
 | `SUSTAINABILITY.md` | Ökologische Leitlinien |
-| `LICENSES.md` | Lizenzmodell |
+| `LICENSE.md` | Lizenzmodell |
 
-Ein strategisch wichtiger Punkt: Ich würde Open LTA nicht als Projekt vermarkten, das verspricht, das Flugzeug der Zukunft zu bauen. Ich würde es als Projekt positionieren, das die offene technologische Grundlage schafft, damit viele Menschen gemeinsam herausfinden können, wie die Zukunft des nachhaltigen Fliegens aussehen kann.
+Ein strategisch wichtiger Punkt: Ich würde OpenAirship nicht als Projekt vermarkten, das verspricht, das Flugzeug der Zukunft zu bauen. Ich würde es als Projekt positionieren, das die offene technologische Grundlage schafft, damit viele Menschen gemeinsam herausfinden können, wie die Zukunft des nachhaltigen Fliegens aussehen kann.
 
 Das ist glaubwürdiger, wissenschaftlich anschlussfähiger und langfristig wesentlich größer als ein einzelnes Luftschiff.
 
 
-Ich würde das Projekt als internationale Open-Source-Engineering-Initiative positionieren: ambitioniert genug, um langfristig eine neue Generation nachhaltiger Luftschiffe zu ermöglichen, aber offen, modular und wissenschaftlich fundiert genug, damit jeder bereits heute einen Beitrag leisten kann.
+Ich würde das Projekt als internationale ethical source-available-Engineering-Initiative positionieren: ambitioniert genug, um langfristig eine neue Generation nachhaltiger Luftschiffe zu ermöglichen, aber offen, modular und wissenschaftlich fundiert genug, damit jeder bereits heute einen Beitrag leisten kann.
 
 Der folgende Entwurf ist als direkt verwendbare `README.md` gedacht. Er kombiniert Pitchdeck, Projektvision, technische Forschungsbereiche, Community-Aufbau und langfristige Roadmap.
 
@@ -47,12 +47,12 @@ Einige Vorschläge:
 
 | Name | Bedeutung |
 | --- | --- |
-| Open Airship Initiative | Klar, verständlich und international |
-| Open LTA | Open Lighter-Than-Air |
+| OpenAirship Initiative | Klar, verständlich und international |
+| OpenAirship | Open Lighter-Than-Air |
 | Project AETHER | Zukunftsorientiert, wissenschaftlich |
 | Open Aerosphere | Breiter Fokus auf nachhaltige Luftfahrt |
 | Aeronaut Commons | Gemeinsames Wissen und Engineering |
 | Open Skies Engineering | Offene Entwicklung zukünftiger Flugtechnologien |
 
-Mein Favorit ist Open LTA (Open Lighter-Than-Air Initiative). Damit kannst du später auch Stratosphärenplattformen, Forschungsballons und andere Leichter-als-Luft-Technologien integrieren, ohne die ursprüngliche Vision einzuschränken.
+Mein Favorit ist OpenAirship.
 
