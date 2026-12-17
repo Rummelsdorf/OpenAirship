@@ -28,3 +28,14 @@ renders/
 # Research-run local asset downloads (rights-restricted; see
 # research/assets.jsonl rights_status) — manifest is committed, binaries are not
 research/assets-local/
+
+# Historical example modelcards — local only, not tracked
+examples/Dyer_Airship/
+examples/LZ127GrafZeppelin/
+examples/LZ129Hindenburg/
+examples/LZ130GrafZeppelinII/
+examples/Parseval_Airship/
+examples/USS_Akron/
+examples/USS_Macon/
+examples/Zeppelin_NT/
+examples/Model_list.md

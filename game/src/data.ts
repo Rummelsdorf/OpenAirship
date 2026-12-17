@@ -213,7 +213,7 @@ export const HISTORICAL_AIRSHIPS: HistoricalAirship[] = [
     speedKmh: 128,
     rangeKm: 10_000,
     powerKw: 2_050,
-    source: 'Wikipedia / Airships.net; example modelcard in examples/LZ127GrafZeppelin',
+    source: 'Wikipedia / Airships.net; approximate public figures',
     sourceUrl: 'https://en.wikipedia.org/wiki/LZ_127_Graf_Zeppelin',
   },
   {
@@ -230,7 +230,7 @@ export const HISTORICAL_AIRSHIPS: HistoricalAirship[] = [
     speedKmh: 135,
     rangeKm: 16_500,
     powerKw: 3_532,
-    source: 'Wikipedia / Airships.net; examples/LZ129Hindenburg/Modelcard.md',
+    source: 'Wikipedia / Airships.net; approximate public figures',
     sourceUrl: 'https://en.wikipedia.org/wiki/LZ_129_Hindenburg',
   },
   {

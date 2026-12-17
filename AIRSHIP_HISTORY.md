@@ -92,16 +92,9 @@ segment in any given week of the year.
   Pacific-leg arrival (26 Aug) is listed as a standalone row above.
 - **Pathfinder 1 (7 Dec 2026):** the most recent entry; sourced to LTA Research's own update
   (see Sources), also recorded in `research/2026-W50.md`.
-- **Repository data-quality note:** `examples/USS_Macon/Modelcard.md` in this repository
-  erroneously repeats the USS Akron dates (launch 8 Aug 1931, maiden flight 23 Sep 1931,
-  loss 4 Apr 1933). Those Macon dates were **not** used here; the Macon rows above use
-  external sources instead (christened 11 Mar 1933, first flight 21 Apr 1933, lost 12 Feb 1935).
-
 ## Sources
 
-Opened and checked for this table on 2026-12-14. Ship histories were cross-checked against
-the in-repository modelcards cited in the game data (`game/src/data.ts`), where they agreed;
-where they disagreed (see the Macon note above), the external source was used.
+Opened and checked for this table on 2026-12-14, from the external sources below.
 
 - Wikipedia, "Airship" (history section: Meusnier 1783, Giffard, Haenlein, Dupuy de Lôme era):
   https://en.wikipedia.org/wiki/Airship
@@ -121,11 +114,4 @@ where they disagreed (see the Macon note above), the external source was used.
   LZ 130 Graf Zeppelin II, Parseval airships, Zeppelin NT, Goodyear GZ-20,
   Hybrid Air Vehicles Airlander 10, Aeros Corp (Aeroscraft), Pathfinder 1 (airship),
   Jean-Pierre Blanchard, Paul Haenlein — https://en.wikipedia.org/
-- In-repository seeds (cross-checked, not solely relied on): `examples/LZ127GrafZeppelin/Modelcard.md`
-  and `Rigid_Airship_Modelcard.md` (first flight 18 Sep 1928, retired 18 Jun 1937),
-  `examples/LZ129Hindenburg/Modelcard.md` (first flight 4 Mar 1936, loss 6 May 1937),
-  `examples/LZ130GrafZeppelinII/Modelcard.md` (first flight 14 Sep 1938, last flight 20 Aug 1939),
-  `examples/USS_Akron/Modelcard.md` (launch 8 Aug 1931, maiden flight 23 Sep 1931),
-  `examples/Parseval_Airship/Modelcard.md` (first flight 26 May 1906),
-  `examples/Zeppelin_NT/Modelcard.md` (first flight 18 Sep 1997), `examples/Model_list.md` (LZ 4).
 
