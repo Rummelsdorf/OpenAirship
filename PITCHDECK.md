@@ -223,10 +223,10 @@ There are many ways to make a meaningful contribution.
 OpenAirShip will grow incrementally, building a solid scientific and organizational foundation.
 
 ### Phase 1 — Foundation
-- [X] Licensing principles established with LICENSE.md
-- [X] Established project identity and mission
-- [X] Publish the initial documentation
-- [X] Define governance and contribution principles
+- [✅] Licensing principles established with LICENSE.md
+- [✅] Established project identity and mission
+- [✅] Publish the initial documentation
+- [✅] Define governance and contribution principles
 - [ ] Establish GitHub organization
 - [ ] Build the first international community
 

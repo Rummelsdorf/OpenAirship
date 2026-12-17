@@ -391,8 +391,8 @@ Definitions are compressed to one or two lines. "(AT §x)" gives the section of
 | Non-rigid / pressure airship / blimp | Pressurised membrane only; ballonets hold shape and Δp |
 | Semi-rigid | Pressurised envelope + full-length keel lattice sharing bending |
 | Metal-clad (ZMC-2) | Metal-skinned pressure airship; noted as rigid exception |
-| Hybrid — dynastat | STOL aeroplane+airship; powered lift replaces ballast exchange |
-| Hybrid — rotastat | VTOL helicopter+airship flying crane; slow/short-range |
+| Dynastat | STOL aeroplane+airship; powered lift replaces ballast exchange |
+| Rotastat | VTOL helicopter+airship flying crane; slow/short-range |
 | HALROP (dart) | Long-tail-boom stratospheric station-keeper; sacrifices manoeuvrability |
 | Lenticular | Disc hull; pitch-unstable bare, gust-sensitive, drag-expensive |
 | Winged-hull / deltoid / flat-body | Aero-lift buy-down of ballast/handling at structural-efficiency cost |
@@ -477,7 +477,6 @@ Read this before copying any number between documents.
 | **`n`** | Propeller rev/s (Ch.5) / fineness (Ch.16) / interference `n_h,n_f` (Ch.3) | — | Spell out in solar sizing |
 | **`g`** | Gravity vs solar `A_p/A_w` ratio (Ch.16) | — | Spell out in solar sections |
 | **`σ`** | ISA density ratio (Ch.8) | Repo `airship-equation.md` areal density | Use `σ_areal` for repo areal density |
-| **Hybrid** | Book Ch.17 categories A/B/C lift augmentation; Ch.15 dynastat/rotastat | Repo README: helium+H₂+hot-air buoyancy scope, H₂ fuel + solar-electric redundancy | State which hybrid axis (lift / fuel / energy) is meant |
 | **`m`** | Solar air mass (Ch.16) / mass (Ch.4) | — | Context-check in solar chain |
 | **Pressure height** | Ballonets-empty altitude | Design value = cruise+305 m (Ch.13) | Distinguish achieved PH from design PH |
 

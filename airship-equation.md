@@ -1,6 +1,9 @@
 # The "Airship Equation"
 
- **Scope.** This note derives first-order buoyancy and scaling relations for any type of airship. It treats the envelope as a thin shell with constant areal density. Structural strength, wind loads, thermal effects, and altitude expansion are discussed as limits in §4; they are what turn the scaling law into an engineering constraint.
+ **Scope.** This note derives first-order buoyancy and scaling relations for any type of
+ airship. It treats the envelope as a thin shell with constant areal density. Structural 
+ strength, wind loads, thermal effects, and altitude expansion are discussed as limits in
+ §4; they are what turn the scaling law into an engineering constraint.
 
 ## 1. The airship equation: buoyancy
 

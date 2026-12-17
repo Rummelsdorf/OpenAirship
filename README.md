@@ -63,7 +63,7 @@ All airships can be modeled using this repository, from the 100 liter toy/indoor
 1. Read through the repository, whatever interests you the most.
 2. Do your own research that could help manifest better real airships.
 3. Find the appropriate files and documents in this repository and improve them with your research. Always correct errors wherever you encounter them.
-4. Take credit for every valuable commit.
+4. Get credited for every valuable commit you did.
 
 ---
 
