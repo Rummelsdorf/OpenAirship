@@ -6,6 +6,8 @@ Copyright (c) 2026 Albert Rummelsdorf & OpenAirship
 
 All rights reserved, subject to the permissions and restrictions set forth below.
 
+Scope. This License applies to the original Software and other original material authored by the Copyright Holders and distributed under this License. It does not claim rights in, and does not restrict, historical facts, public-domain material, or third-party material included in or referenced by the Software, such as historical descriptions and specifications of past aircraft and vessels; such material remains subject to its own terms or, in the case of facts and public-domain material, to no exclusive rights. Historical examples, including military aircraft and vessels, are included for education, research, and documentation; their inclusion, and the description of historical facts about them, does not by itself constitute a use of the Software for a military purpose under Section 2. The restrictions in Sections 2 and 3 apply to uses of the Software as defined in the Grant of Rights below.
+
 1. Grant of Rights
 
 Permission is hereby granted, free of charge, to any individual or organization that complies with this License, to:
