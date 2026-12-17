@@ -139,7 +139,7 @@ Roadmap phases (GAME.md §5; `T…` = `../checklist.md` item):
 | P7 | Missions v2: separate handling vs en-route wind, weather scenarios, T-item gates (T3.5) | planned |
 | P8 | Validation: historical-ship backtest through the same physics, residuals, uncertainty (T2.2/T4.4) | planned |
 | P9 | Exploration/export: carpet plots, constrained search, JSON/report export, shareable designs (Ch.18) | planned |
-| P10 | Gated advanced: 6-DOF-lite, CFD import, hybrid/Scope-B — human decision first | gated |
+| P10 | Gated advanced: 6-DOF-lite, CFD import, hybrid-lift/stratospheric-regime modes — human decision first (scope is flexible per design declaration; no Scope-A/B split, see `GAME.md`) | gated |
 
 Terminology collisions to respect when reading the model (GAME.md §2,
 `../NOMENCLATURE.md` §6): book "gross lift" is this game's `(ρa−ρg)V` term;

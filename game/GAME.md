@@ -22,6 +22,19 @@
 >   exist, label the relation a **heuristic** in code, UI and tests.
 > - Physics first, gamification second. If a score and the physics disagree,
 >   fix the score or demote it — never tune physics to flatter a grade.
+>
+> **Scope — deliberately flexible (no Scope-A / Scope-B):** this game has
+> **no fixed scope split** into labelled vehicle classes (no "Scope-A" vs
+> "Scope-B", no preset altitude/archetype box). Any airship design may be
+> modelled, provided it *declares its own design point* first — size class,
+> altitude class, crewed/uncrewed, structure, lift gas, energy, archetype
+> (`checklist.md` §1.1) — and is scored and gated **against that declared
+> point only**. Do not add new Scope-A/B-style labels; if a future feature
+> needs a regime boundary, declare the design point explicitly instead.
+> Features for regimes beyond today's default design (stratospheric,
+> hybrid-lift, non-spheroid hulls, …) are therefore **not excluded by
+> scope** — they are gated only by modelling honesty and the Phase-10
+> human-decision gate in §9 Q1, never by a scope label.
 
 ---
 
@@ -231,7 +244,8 @@ free-balloon scenario passes only if ballast budget ≥ heaviness.
 - [ ] Solar-electric sizing, **modern data** (Ch.16 physics, 1999 numbers
       [dated]): projected area `A_p`, flux by altitude/air-mass, night
       storage fraction, cell efficiency from current datasheets recorded
-      in `materials_catalogue/`. Solar as *redundant* layer per repo scope.
+      in `materials_catalogue/`. Solar as an optional/redundant layer
+      where the design's declared point (§1.1) calls for it.
 - [ ] CODAG-style split (efficient cruise unit + boost unit) as an engine
       configuration option once part-power curves exist.
 - [ ] Water-recovery credit (fuel-cell/piston, humidity-dependent,
@@ -297,7 +311,7 @@ backtested, with numbers.
       consistent with `examples/*/manifest` conventions for STL/GLB handoff.
 - [ ] Shareable design via URL hash (in addition to localStorage saves).
 
-### Phase 10 — Gated advanced (human decision required first, §9 Q1/Q2)
+### Phase 10 — Gated advanced (human decision required first, §9 Q1)
 
 - [ ] Linearised 6-DOF-lite flight model (Cook Ch.4 + apparent mass,
       fuel-burn mass variation handled explicitly) — replaces score proxies
@@ -305,8 +319,10 @@ backtested, with numbers.
 - [ ] CFD data import (external Cd vs α/β CSV → tunnel comparison) and/or
       STL export button; the game never runs CFD itself.
 - [ ] Hybrid lift fraction (dynastat Cat-B powered lift) and/or
-      stratospheric Scope-B mode (dart hull, superpressure, solar night
-      storage) — only if the human confirms scope.
+      stratospheric-regime mode (dart hull, superpressure, solar night
+      storage) — allowed by the flexible-scope rule (top of this file)
+      when a design declares that point; still gated by the human
+      decision in §9 Q1 (fidelity ceiling), not by any scope label.
 
 ---
 
@@ -353,7 +369,7 @@ answer recorded here (edit this section and commit the decision).
 | # | Question | Recommended default | Gate |
 |---|---|---|---|
 | Q1 | Target user & fidelity ceiling: students/hobbyists, or engineers doing preliminary sizing? How far toward CFD/6-DOF? | Hobbyist-first UI, engineering-honest numbers underneath; P10 only on request | P10 |
-| Q2 | Scope: keep game Scope-A (conventional, 1–4 km)? Add stratospheric Scope-B mode? | Scope-A | P10 |
+| Q2 | Vehicle scope / operating regime? | **Flexible — decided, no Scope-A/Scope-B split.** Each design declares its own point (`checklist.md` §1.1) and is scored against that declaration; do not introduce scope labels | — |
 | Q3 | May UI ever say “validated”? | Only quantified backtest language from P8, with residuals | P8 claims |
 | Q4 | Calibration tolerance: may heuristics be tuned to match historical ships? | Yes, in P8 only, residuals published, constants labelled | P8 |
 | Q5 | Budget/effort for sourced data (prop charts, supplier datasheets, handling-crew reference)? | Use repo/library sources first; external fetch only via `research/` process | P5, P7 |
