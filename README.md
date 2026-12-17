@@ -1,6 +1,6 @@
-# Open Airship — Freee Open Source Airship Tools for Future Airship Development
+# Open Airship — Free and Open Source Airship Tools for Future Airship Development
 
-This repository will contain everything needed in order to desgin a new atmospheric
+This repository will contain everything needed in order to design a new atmospheric
 airship (dirigible). For motivating new Airship Design, we develop **Open Airship Lab**, a browser-based design game built on
 the engineering notes from this repo. The documents below cover first principles through a
 plan for first commercial flight; the game turns those notes into a playable
