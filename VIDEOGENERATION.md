@@ -95,7 +95,7 @@ Read these files in this repository first; they are ground truth for scope,
 terminology, and caveats:
 
 1. `AGENTS.md` — conduct, git/commit, and reporting rules (binding)
-2. `README.md` — project status, scope decision A/B, caveats
+2. `README.md` — project status document
 3. `OpenAirship_TODO.md` — research TODO, key references, routine commands
 4. `materials_catalogue/README.md` — if materials are mentioned
 5. `airship-equation.md` — if buoyancy/scaling is visualised

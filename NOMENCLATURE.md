@@ -163,7 +163,7 @@ Definitions are compressed to one or two lines. "(AT §x)" gives the section of
 - **Activity factor (propeller)** — Total blade area / disc area ratio, typically 100–150 (AT §6.1, Ch.5).
 - **AEW** — Airborne early warning (role used for the Ch.18 design-synthesis trade study: radar frequency vs power/aperture). ⚠ Figure axes OCR-unreliable (AT §12, Ch.18).
 - **Air mass (solar)** — Optical path length of sunlight through the atmosphere relative to vertical, `m=1/sin A`; governs clear-sky direct flux (AT §11, Ch.16).
-- **Airship** — Fundamentally a balloon (aerostat) with a means of propulsion, ballonet pressure control and fins for (dynamic) stability; the conventional form is a streamline hull of revolution with appendages (AT §1, Ch.1–2). *Repo scope note:* this repo's baseline is a helium hybrid (buoyancy primary) — see `README.md`.
+- **Airship** — Fundamentally a balloon (aerostat) with a means of propulsion, ballonet pressure control and fins for (dynamic) stability; the conventional form is a streamline hull of revolution with appendages (AT §1, Ch.1–2).
 - **Albedo** — Fraction of incident solar radiation reflected by a surface (desert sand 0.4, cloud up to 0.9 in book values) (AT §11, Ch.16).
 - **Allen–Perkins (method)** — Viscous slender-body extension adding a crossflow (cylinder-drag) force at `U·sinα`; component of the Jones–DeLaurier estimation method (AT §4.3, Ch.3).
 - **Airscoop** — Forward-facing intake collecting ram air to feed ballonets/pressure system (AT §9.1, Ch.10).
@@ -224,7 +224,7 @@ Definitions are compressed to one or two lines. "(AT §x)" gives the section of
 
 - **Fin** — Stabilising/control surface at hull tail (cruciform ± or X-config). Provides weathercock/pitch restoring moment against the Munk moment and damping (`Mq`, `Nr` growing with speed); usually sized slightly small for full weathercock stability and corrected with rudder/elevator. Practical fins: low aspect ratio, wake-immersed, size-capped by structure/manoeuvre loads (AT §4.2–4.3, §5).
 - **finIndex (repo)** — Game metric Sfin/V^(2/3) (`game/src/physics.ts`). **Repo invention, not a book rule** — no fin-area sizing rule exists in Ch.3–4 (AT §5, §13).
-- **Fineness ratio `l/d`** — Hull length/diameter. Repo's "L/D" unless "lift-to-drag" is written (repo convention, `README.md`). Optima: CdVol min at 5.5, CdS min at 4.6, flat minimum (AT §4.1; repo target 4–6).
+- **Fineness ratio `l/d`** — Hull length/diameter. Repo's "L/D" unless "lift-to-drag" is written (repo convention). Optima: CdVol min at 5.5, CdS min at 4.6, flat minimum (AT §4.1; repo target 4–6).
 - **Flap stall** — Control-surface stall at large deflection (~0.26–0.35 rad in worked example); caps usable control power (AT §5, Ch.4).
 - **Form drag** — See Drag (form).
 - **Free ballooning** — Total-propulsion-failure procedure: preserve envelope pressure, dump ballast/gas to near-neutral, attempt restart, select wind/terrain altitude, drift-land side-on. Game failure mode: TAS→wind drift (AT §9.3, Ch.12).
@@ -244,7 +244,6 @@ Definitions are compressed to one or two lines. "(AT §x)" gives the section of
 - **Heaviness / lightness (static)** — Signed deviation from neutral buoyancy in kg (positive = heavy). Normally flown slightly heavy. Maximum takeoff heaviness (single-engine climb, structure, field length) + maximum landing lightness (controllability) = usable fuel budget (AT §6.3, §9.3).
 - **Hoop tension** — Circumferential membrane tension `p·r = pD/2` in a pressure vessel/envelope (AT §8.2, Ch.7).
 - **HTA (heavier-than-air)** — Aeroplane baseline for SFC/power comparisons (catalogue SFC quoted at ≥80% top power; airships cruise <20% top power) (AT §6.3, Ch.13).
-- **Hybrid (lift)** — Partial powered lift supplementing buoyancy. Book categories: A none, B partial (vectored thrust), C total powered lift (§6). **Repo scope:** helium buoyant primary, aero lift optional/justified (`README.md`).
 
 ### I
 
@@ -270,7 +269,7 @@ Definitions are compressed to one or two lines. "(AT §x)" gives the section of
 - **Lenticular (hull)** — Disc/oblate spheroid shape. Book verdict: pitch-unstable bare hull, high gust loads, drag higher (surface/volume 1.3–1.5× conventional + separation); stabiliser fixes cost structure mass (AT §10.1–10.2, Ch.14–15).
 - **Lift-augmentation categories A/B/C** — A: none (pure aerostatic, ≲25 kt civil certification likely, ≲5,000 m³ manual-handling economics); B: partial (vectored thrust, extreme patrol endurance preserved); C: total powered lift (gas carries empty weight only, crane-lift justification) (AT §12, Ch.17).
 - **Lift gas** — He (repo baseline, safe), H₂ (+~8% lift, flammability/safety case), hot air (~30% of He lift — small/sporting only), methane (taxonomy only) (AT §3.2, §10.2). *Book gives no H₂ lift-gas density/permeation/safety data in Ch.5–9 extract (§13).*
-- **Lift-to-drag (repo "L/D" when so written)** — Aerodynamic lift/drag of wing-like surfaces. ⚠ Distinct from fineness ratio; repo convention requires spelling out which is meant (`README.md`, `checklist.md` §1.2). Book's Ch.14 lenticular discussion uses dynamic lift loads.
+- **Lift-to-drag (repo "L/D" when so written)** — Aerodynamic lift/drag of wing-like surfaces. ⚠ Distinct from fineness ratio. Book's Ch.14 lenticular discussion uses dynamic lift loads.
 - **Load factor** — Incremental acceleration capability; book maxima ~0.75 g vertical, 0.5 g side/longitudinal (gust/manoeuvre) (AT §8.2, Ch.7).
 
 ### M
@@ -402,8 +401,7 @@ Definitions are compressed to one or two lines. "(AT §x)" gives the section of
 | Sunship | Worked solar-electric conventional hull (Ch.16) — performance case, not a type |
 
 Lift-augmentation categories (Ch.17): **A** none, **B** partial/vectored,
-**C** total powered lift — see §2.L. Repo Scope-A/B (`checklist.md` §1.1)
-is a **repo** split (conventional vs stratospheric), not book categories.
+**C** total powered lift — see §2.L. 
 
 ---
 

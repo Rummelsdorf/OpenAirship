@@ -1,7 +1,6 @@
-# OPEN LTA
 ### Building the Open Future of Lighter-Than-Air Technology
 
-**An International Open-Source Research & Engineering Initiative**
+**An International Ethical Source Available Research & Engineering Initiative**
 
 _Open Knowledge. Open Engineering. Shared Innovation._
 
@@ -11,7 +10,7 @@ _Open Knowledge. Open Engineering. Shared Innovation._
   <strong>What if the future of aerospace technology were developed openly, collaboratively, and across borders?</strong>
 </p>
 
-Open LTA is an international open-source research and engineering initiative dedicated to exploring, developing, and advancing the next generation of lighter-than-air technologies.
+OpenAirShip is an international open-source research and engineering initiative dedicated to exploring, developing, and advancing the next generation of lighter-than-air technologies.
 
 Our ambition is to create an open technological foundation that brings together engineers, researchers, universities, makers, developers, and organizations worldwide.
 
@@ -29,7 +28,7 @@ Aviation faces significant challenges, including environmental impact, energy co
 
 We believe that lighter-than-air technology deserves a new chapter.
 
-Open LTA aims to establish an international platform for researching, developing, and advancing technologies that could enable new possibilities in:
+OpenAirShip aims to establish an international platform for researching, developing, and advancing technologies that could enable new possibilities in:
 
 - Sustainable transportation and mobility
 - Scientific research and atmospheric observation
@@ -61,9 +60,8 @@ We aim to:
 - Support sustainable technological development.
 - Preserve knowledge for future generations.
 
-Our goal is not simply to develop a vehicle.
 
-**It is to build an open technological foundation for an entire field.**
+**Our goal is to build an open technological foundation for an entire field.**
 
 ---
 
@@ -75,7 +73,7 @@ Open-source development has transformed the way software and digital technologie
 
 We believe similar principles can create new opportunities in aerospace engineering and physical technology development.
 
-Open LTA embraces five fundamental principles:
+OpenAirShip embraces five fundamental principles:
 
 | Principle | Our Approach |
 |---|---|
@@ -85,13 +83,13 @@ Open LTA embraces five fundamental principles:
 | Open Science | Reproducible research and independent validation |
 | Open Education | Accessible learning and participation |
 
-Where appropriate, technical documentation, CAD models, simulations, research results, and engineering concepts will be published under suitable open licenses.
+Where appropriate, technical documentation, CAD models, simulations, research results, and engineering concepts will be published under suitable ethical licenses.
 
 ---
 
 ## 🔬 Research & Technology Areas
 
-Open LTA is designed as a modular research initiative.
+OpenAirShip is designed as a modular research initiative.
 
 Our research areas will evolve as the community grows and new scientific opportunities emerge.
 
@@ -151,7 +149,7 @@ Our research areas will evolve as the community grows and new scientific opportu
 
 We believe large technological challenges should be approached through smaller, clearly defined research projects.
 
-Open LTA follows a modular development philosophy.
+OpenAirShip follows a modular development philosophy.
 
 Each research area should be independently understandable, documented, and expandable.
 
@@ -174,7 +172,7 @@ The entire ecosystem grows through shared contributions.
 
 Aerospace engineering requires a strong commitment to safety, scientific rigor, and responsible development.
 
-These principles are fundamental to Open LTA.
+These principles are fundamental to OpenAirShip.
 
 Our approach includes:
 
@@ -197,7 +195,7 @@ No technological ambition should come at the expense of responsible engineering.
 
 ### A Project Without Borders
 
-Open LTA is intended to become an international collaboration platform.
+OpenAirShip is intended to become an international collaboration platform.
 
 We welcome participation from:
 
@@ -222,15 +220,14 @@ There are many ways to make a meaningful contribution.
 
 ### From an Open Idea to an International Research Ecosystem
 
-Open LTA will grow incrementally, building a solid scientific and organizational foundation.
+OpenAirShip will grow incrementally, building a solid scientific and organizational foundation.
 
 ### Phase 1 — Foundation
-
-- [ ] Establish project identity and mission
-- [ ] Publish the initial documentation
+- [X] Licensing principles established with LICENSE.md
+- [X] Established project identity and mission
+- [X] Publish the initial documentation
+- [X] Define governance and contribution principles
 - [ ] Establish GitHub organization
-- [ ] Define governance and contribution principles
-- [ ] Establish licensing principles
 - [ ] Build the first international community
 
 ### Phase 2 — Knowledge & Research
@@ -291,17 +288,17 @@ Open hardware and collaborative research offer opportunities to extend similar p
 
 At the same time, sustainable mobility, energy efficiency, advanced materials, and autonomous systems are becoming increasingly important research areas.
 
-Open LTA wants to connect these developments.
+OpenAirShip wants to connect these developments.
 
 **The opportunity is not just to participate in the future of aerospace. It is to help shape its foundations.**
 
 ---
 
-## 🤝 What Makes Open LTA Different?
+## 🤝 What Makes OpenAirShip Different?
 
 ### A Shared Foundation Instead of a Closed Development Program
 
-Open LTA is not intended to be a conventional aerospace company.
+OpenAirShip is not intended to be a conventional aerospace company.
 
 It is not limited to one aircraft design, one institution, or one commercial product.
 
@@ -326,7 +323,7 @@ We want to create an environment in which collaboration is more valuable than is
 
 ### Help Us Build the Foundation
 
-Open LTA is looking for its first contributors, collaborators, and founding partners.
+OpenAirShip is looking for its first contributors, collaborators, and founding partners.
 
 We are particularly interested in connecting with:
 
@@ -387,7 +384,7 @@ Imagine new generations of scientists and engineers building upon work that othe
 
 Imagine sustainable lighter-than-air technologies emerging from years of collaborative research and scientific progress.
 
-This is the future Open LTA wants to help enable.
+This is the future OpenAirShip wants to help enable.
 
 Not through one organization working alone, but through an international community building something together.
 
@@ -401,7 +398,7 @@ Every major technological initiative starts with an idea.
 
 But ideas become meaningful when people come together to explore them, challenge assumptions, share knowledge, and turn possibilities into reality.
 
-Open LTA is an invitation to participate in that process.
+OpenAirShip is an invitation to participate in that process.
 
 We are looking for people who believe in:
 
@@ -425,7 +422,7 @@ Let's explore what becomes possible when we build together.
 
 ---
 
-# OPEN LTA
+# OpenAirShip
 
 ### Building the Open Future of Lighter-Than-Air Technology.
 
@@ -435,23 +432,11 @@ _Open Knowledge. Open Engineering. Shared Innovation._
 
 ---
 
-## Project Links
-
-| Resource | Link |
-|---|---|
-| GitHub | https://github.com/OPEN-LTA |
-| Website | Coming soon |
-| Community | Coming soon |
-| Contact | Coming soon |
-| Research Network | Coming soon |
-
----
-
 ## Project Status
 
 **Current Stage:** Initial Foundation & Community Building
 
-Open LTA is an emerging international research and engineering initiative.
+OpenAirShip is an emerging international research and engineering initiative.
 
 Its technological ambitions are exploratory. Specific systems, designs, and concepts have not necessarily been developed, validated, or certified.
 

@@ -36,25 +36,14 @@ Declare, in writing, with values:
    cannot span a ~65:1 expansion to 30 km).
 3. **Crewed / uncrewed / tethered-only**, cargo/passenger/none, and
    pressurized gondola yes/no.
-4. **Archetype:** *Conventional* (ALT-1, buoyancy-primary, fins +
-   vectored thrust — the former “Scope A”), *Stratospheric/HAPS*
-   (ALT-2, low speed, long endurance, solar/battery night budget — the
-   former “Scope B”), or *Micro/indoor* (ALT-0). A design may note
-   secondary archetypes for later variants, but gates are scored against
-   the declared primary only.
+4. **Archetype:** *Conventional* (ALT-1, buoyancy-primary, fins + vectored thrust), 
+*Stratospheric/HAPS* (ALT-2, low speed, long endurance, solar/battery night budget), 
+or *Micro/indoor* (ALT-0). A design may note secondary archetypes for later variants, but gates are scored against the declared primary only.
 5. **Structural type:** rigid / semi-rigid / non-rigid (`NOMENCLATURE.md`).
 6. **Lift gas & primary energy:** helium baseline; hydrogen only with a
    safety case; hot air only for ALT-0/low-altitude cases. “Hybrid” must
    state which axis is hybrid: lift augmentation, fuel, or energy store.
 
-> Historical correction retained (2026-12-07 plausibility review): the
-> once-implied combination “30 km + 500 kg payload + 50 m/s + 2,000 km”
-> describes a stratospheric platform, not a conventional airship. At 30 km
-> air density is ~1.5 % of sea level, aero surfaces are weak, and the
-> envelope needs ~65:1 expansion or venting. “Sea trials” do not exist for
-> airships (tethered/ground/flight tests instead); rapid decompression
-> applies only to a pressurized gondola; ICAO does not certify — the
-> national authority (FAA, EASA, …) does.
 
 ### 1.2 Conventions (binding on all designs and the game)
 

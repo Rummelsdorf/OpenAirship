@@ -1,4 +1,4 @@
-# Open Airship — Free and Open Source Airship Tools for Future Airship Development
+# Open Airship — Ethical Source Available Airship Tools for Future Airship Development
 
 This repository will contain everything needed in order to design a new atmospheric
 airship (dirigible). For motivating new Airship Design, we develop **Open Airship Lab**, a browser-based design game built on
@@ -39,13 +39,6 @@ Compare screen and in [`game/src/data.ts`](game/src/data.ts). See
 | [`checklist.md`](checklist.md) | Phased design, build, test, and certification checklist with acceptance criteria, risks, and open questions. |
 | [`materials_catalogue/README.md`](materials_catalogue/README.md) | Envelope, structural, propulsion, energy, electronics, and adhesive materials with typical properties, example suppliers, and selection notes. |
 | [`AGENTS.md`](AGENTS.md) | Collaboration and engineering-conduct guidelines for AI agents working in this repository. |
-
-### Examples
-
-| Example | Purpose |
-| --- | --- |
-| [`examples/LZ127GrafZeppelin/`](examples/LZ127GrafZeppelin/README.md) | Procedural Blender reconstruction of LZ 127 “Graf Zeppelin” with `.blend`, `.glb`, CFD `.stl`, manifest and preview renders. |
-| [`examples/OpenAirshipConceptA/`](examples/OpenAirshipConceptA/README.md) | Parametric Blender artist's rendition of this project's own Scope-(A) concept airship (OA-01), with preview renders, `.glb`, CFD `.stl` and manifest. Concept only — not built, not mass-closed. |
 
 ---
 
