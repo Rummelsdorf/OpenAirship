@@ -149,6 +149,23 @@ override any panel layout or wording template elsewhere in this file:
   form), never all caps. If the generator cannot render the centre
   word, patch it (tested) before production — never hand-draw
   around it.
+- **Progress bar at the bottom edge (all episodes):** a thin
+  (≈8 px) horizontal bar spans the full frame width at the very
+  bottom edge, **below the footer text** (leave room for it — footer
+  text ends above the bar), divided into one block per agenda point
+  with block widths proportional to that point's share of the final
+  episode duration (actual scene wav durations grouped by agenda
+  point, thin dark separators between blocks). States: completed
+  blocks solid light, the current block bright with its filled
+  portion advancing scene by scene within the block, upcoming blocks
+  dark/faint; the final scene's bar is full. The bar carries **no
+  text or labels** (the centre footer word above is the only agenda
+  text) and is persistent chrome on every scene — including during
+  the clean window (it is navigation chrome, not overlay text). Give
+  it a thin dark outline so it stays legible on any media. Rendered
+  per scene by the generator from scene durations + agenda ids; if
+  unsupported, patch it (tested) before production — never hand-draw
+  around it.
 
 ### Mandatory reading before any research or scripting
 
@@ -376,7 +393,10 @@ if time is short, shorten other segments first; never drop it.
   overlay bar on top of the media (see Full-screen layouts below).
   Footer size ≥ 20 px, legible at 1080p; if citation and centre word
   collide, shorten the citation first — the centre word must stay
-  visible for every scene of its segment.
+  visible for every scene of its segment. Below the footer text, the
+  bottom-edge progress bar runs on every scene (mandatory wording
+  rule above): segmented by agenda point, completed/current/upcoming
+  states, no text.
 - **Font (preferred): Courier 10 Pitch Bold, or the closest installed
   equivalent.** Use that bold monospace Courier style for all slide text
   (titles, bullets, footers) and for burned-in subtitles. On this
@@ -483,7 +503,10 @@ if time is short, shorten other segments first; never drop it.
   overlay only and are never spoken. The title-background photo is the
   one exception to the clean window: its credit strip sits at the top
   of the frame from the first frame on — attribution must never be
-  missable on the image that opens the episode.
+  missable on the image that opens the episode. The bottom-edge
+  progress bar is persistent chrome and is likewise exempt from the
+  clean window (visible from frame one, like the title credit strip);
+  it is not overlay text.
   **Aspect-ratio pan (mandatory for stills):** when a still is not
   exactly 16:9, scale it to cover the frame keeping one dimension at
   100 % of the screen, then pan across the excess for the full scene
@@ -759,6 +782,13 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
       the first, a middle, and the last segment (word changes at
       segment boundaries, constant within a segment); the centre word
       contains no space; no spoken agenda segment exists.
+- [ ] **Bottom-edge progress bar:** every scene carries the full-width
+      segmented bar at the bottom edge (one block per agenda point,
+      widths ∝ final durations): completed blocks solid, current block
+      bright and advancing per scene, upcoming faint, no text on it —
+      verified on extracted frames from the first, a middle, and the
+      final scene (bar full at the end) and present during clean
+      windows; bar never collides with footer text.
 - [ ] **Silent sources:** the Sources & caveats segment has **no
       narration audio** (verified: no narration wav/subtitle cues for
       those scenes; full source list + caveats legible on screen

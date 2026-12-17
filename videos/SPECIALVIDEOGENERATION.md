@@ -154,7 +154,11 @@ compressed to one word, for every scene of its segment (no other
 labels visible, no strip). Special labels in segment order: `Intro`,
 `Pathfinder`, `Sceye`, `Industry`, `Design`, `Materials`, `Guidance`,
 `Science`, `Numbers`, `Outlook`, `Sources` (visual position indicator
-only; still no spoken agenda segment).
+only; still no spoken agenda segment). The base bottom-edge
+**progress bar** also applies: 11 blocks (one per label above),
+widths proportional to final durations, words nowhere on the bar —
+during the Sources+farewell segment the final `Sources` block fills
+to full.
 
 **Special intro/farewell templates** (single first sentence / final
 farewell; substitute the actual voice model name):
@@ -228,6 +232,11 @@ farewell; substitute the actual voice model name):
   agenda point), legible, with no other agenda labels visible;
   left = special label, right = short citation/date (shorten the
   citation before ever dropping/truncating the centre word).
+- **Bottom-edge progress bar (base rule):** full-width ≈8 px bar
+  below the footer on every scene, 11 agenda blocks ∝ final
+  durations, completed solid / current bright-advancing / upcoming
+  faint, no text, persistent through clean windows (base chrome
+  exemption).
 - **Overlay bullets only for unspoken content:** default overlay is
   title + credit + footer; a bullet appears only when its content is
   not spoken (caveat/disclaimer/label). If the narration speaks a
@@ -277,8 +286,9 @@ Sources+farewell scene(s) — a scene whose visual is the sources
 slide(s) with farewell narration over it, held long enough for the
 full list to be legible (≥ ~15 s; paginate the list across scenes or
 slideshow halves if one slide is illegible); footer centre agenda
-word rendering (only the current segment's one-word label per scene);
-final-MP4 filename
+word rendering (only the current segment's one-word label per scene)
+and bottom-edge segmented progress bar rendering (11 blocks ∝ final
+durations, per-scene states); final-MP4 filename
 (expects `openairship-weekly-2026-year-review.mp4` — rename after
 assembly or patch); intro/farewell are ordinary narration scenes
 (no hard-coded weekly template may override the special templates).
@@ -334,6 +344,12 @@ All base-spec gate items apply unchanged. Additionally:
       with no other agenda labels visible — verified on extracted
       frames from the first, a middle, and the Sources segment
       (farewell-over-sources scene centre = `Sources` only).
+- [ ] **Bottom-edge progress bar:** 11 blocks (one per special agenda
+      label) ∝ final segment durations on every scene — completed
+      solid, current bright and advancing per scene, upcoming faint,
+      no text, present through clean windows, full at the final
+      frame — verified on extracted first/middle/final frames; never
+      collides with footer text.
 
 ### Final report
 
