@@ -187,8 +187,15 @@ farewell; substitute the actual voice model name):
 ### Script & TTS (special deltas — base rules otherwise apply verbatim)
 
 - **Prose narration only:** no spoken bullet points — narration is
-  flowing prose sentences; on-screen bullets are display keywords and
-  are never read aloud (base rule).
+  flowing prose sentences; on-screen bullets exist only for unspoken
+  caveats/labels, are never read aloud, and **no on-screen bullet may
+  repeat the gist of anything spoken** (if it is spoken, it gets no
+  bullet — base rule, owner direction 2026-12-17). **Never
+  meta-describe the visuals:** no "... is shown on screen", "as
+  shown", "as you can see", "in this image/slide", "pictured here",
+  "here we see", "the following slide/graphic", "see below/above"
+  (German equivalents likewise) in narration or subtitles — speak
+  about the subject directly (base rule).
 - **Sources shown, never spoken:** no URLs, DOIs, publisher citations
   or licence names in narration. Special layout override: the Sources
   segment (row 11) is **not silent** — the farewell prose is spoken
@@ -208,6 +215,10 @@ farewell; substitute the actual voice model name):
 ### Visual style (special deltas)
 
 - Base full-screen media/pan/clean-window rules apply to every item.
+- **Overlay bullets only for unspoken content:** default overlay is
+  title + credit + footer; a bullet appears only when its content is
+  not spoken (caveat/disclaimer/label). If the narration speaks a
+  point's gist, that point gets no on-screen bullet (base rule).
 - **PDF Ken Burns (exception items only):** rendered PDF stills move
   with a slow Ken Burns pan/zoom across the tight crop for the scene
   duration (cover-scaled, frame always fully covered — vertical pans
@@ -277,14 +288,20 @@ All base-spec gate items apply unchanged. Additionally:
       included or their absence stated; no item dated after
       `WINDOW_END`, and pre-window items (e.g. the Dec 2025 Pathfinder
       certificate) labelled with their real date if used as context.
-- [ ] Prose-only narration verified (no spoken bullet points); the
-      full source list is legible **on screen during the spoken
-      farewell** (no citation spoken anywhere — the farewell template
-      is the only speech over the sources slide(s)), there is **no
-      separate farewell/closing slide**, and the final spoken words
-      are exactly the farewell hook ("For Science!" /
-      "Für die Wissenschaft!") with the sources still visible — last
-      subtitle line equals the hook sentence, nothing spoken after it.
+- [ ] Prose-only narration verified (no spoken bullet points), **no
+      on-screen bullet duplicates spoken gist** (every remaining bullet
+      is unspoken caveat/label content), and **no meta visual
+      narration** (grep narration/subtitles for "shown on screen",
+      "as shown", "as you can see", "in this image/slide", "pictured",
+      "here we see", "following slide/graphic", "see below/above" +
+      German equivalents — zero hits); the full source list is legible
+      **on screen during the spoken farewell** (no citation spoken
+      anywhere — the farewell template is the only speech over the
+      sources slide(s)), there is **no separate farewell/closing
+      slide**, and the final spoken words are exactly the farewell
+      hook ("For Science!" / "Für die Wissenschaft!") with the sources
+      still visible — last subtitle line equals the hook sentence,
+      nothing spoken after it.
 - [ ] Every numeral quoted on screen traces to an opened source this
       run (DRDO corroboration or "reported" framing; metadata-only
       papers contribute no numbers); recreated chart/map labelled

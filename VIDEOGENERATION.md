@@ -85,18 +85,38 @@ override any panel layout or wording template elsewhere in this file:
   never what it is **not**. No negation-based caveats in the narration
   ("not a real flight", "no further details", "not comparable" and the
   like are screen-only). Restate positively instead (spoken: "the
-  animation shows our RL 01 concept"; on screen: the full disclaimer).
+  RL 01 is our unbuilt concept"; on screen: the full disclaimer).
   Dropping spoken disclaimers also keeps scripts — and episodes —
   shorter; write tight narration that fits the target duration.
 - **No spoken bullet points (prose narration only):** the voice speaks
   flowing prose sentences — never bullet lists, numbered lists, or
   read-out slide bullets, and never list markers ("one, two, three",
-  bullet characters, dashes) at the start of a spoken line. On-screen
-  bullets stay (short keywords in the overlay/footer); the narration
-  paraphrases the same facts as complete sentences woven together, in
+  bullet characters, dashes) at the start of a spoken line. The
+  narration carries the facts as complete sentences woven together, in
   its own order. The TTS input text (`narration` in `episode.json`,
   per-scene text files, `script.md`) contains prose paragraphs only —
   no bullet characters, no list numbering, no markdown.
+- **No on-screen bullet repeats spoken content (owner direction
+  2026-12-17):** if the gist of a point **is spoken**, there is **no
+  bullet point for it on screen** — the screen must not duplicate the
+  narration as keyword bullets. On-screen bullets are reserved for
+  content the voice does **not** say: caveats/disclaimers, status and
+  exclusion labels ("Schematic — recreated", concept/not-certified
+  notes), and similar display-only qualification. Titles, credits and
+  source/date footers are not bullets and stay. Default overlay =
+  title + credit + footer only; add a bullet only when its content is
+  genuinely unspoken. Before assembly, walk every scene: for each
+  bullet, check "is this gist in the narration?" — if yes, delete the
+  bullet (keep the narration).
+- **Never meta-describe the visuals in speech:** the narration (and
+  therefore the subtitles, same text) never refers to what is on
+  screen — no "... is shown on screen", "as shown", "as you can see",
+  "in this image/slide", "pictured here", "here we see", "the
+  following slide/graphic/image", "see below/above" or equivalents
+  (German: "auf dem Bildschirm gezeigt", "wie man sieht", "im Bild",
+  "auf dieser Folie", "hier sehen wir", "wie gezeigt"). Speak about
+  the subject itself, directly — the audience can see the picture
+  without being told it is there.
 - **Sources are shown, never spoken:** bibliographic sources (titles as
   citations, publishers, URLs, DOIs, access dates, page/figure numbers,
   licences) appear **on screen only** — per-scene credit/footer, the
@@ -315,7 +335,7 @@ terminology, and caveats:
 | # | Segment | Time | Content |
 |---|---|---|---|
 | 1 | Title | ~10 s | **First spoken sentence (one sentence only): the voice model introduces itself by name and week/year** (see Script & TTS — exactly "Hello, I am {{VOICE_DISPLAY_NAME}} by {{TTS_PROVIDER}}, welcome to OpenAirship Weekly, week {{WEEK_NUMBER}} {{YEAR}}." for English), date range on screen only; **nothing else is spoken in this segment — no date-range sentence and no agenda segment; the first external item starts immediately after this sentence**; on-screen title shows narrator credit + "automatically generated research summary" disclosure |
-| 2–4 | External items ×7 | <60 s each | Real photo/figure/video shown **full screen**, with credit + source URL in an overlay bar · what happened · why it matters for OpenAirship · source + date footer (text-only only when the on-screen reason required by the media-first rule applies) |
+| 2–4 | External items ×7 | <60 s each | Real photo/figure/video shown **full screen**, with credit + source URL in an overlay bar · what happened and why it matters, **spoken in prose** · source + date footer (on-screen bullets only for unspoken caveats/labels — never duplicating the spoken gist; text-only only when the on-screen reason required by the media-first rule applies) |
 | 5 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes — **visuals: own RL 01 stock footage first** (muted trimmed full-screen `flight`/`promo` clip and/or full-screen matching `renders/*.png`, truthfully captioned as unbuilt-concept imagery; text-only permitted only under the documented own-stock exception) |
 | 6 | Deep dive | ~50 s | One topic visualized (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
 | 7 | Risks & next week | ~25 s | Open questions from `checklist.md` §11 (formerly §9) touched this week; what to watch |
@@ -424,10 +444,13 @@ if time is short, shorten other segments first; never drop it.
   There is no text column beside the media, no inset panel, and no
   letterbox/pillarbox bars; the slide background must not show around a
   placed photo, figure, PDF still, screenshot or video clip. Put the
-  title and ≤ 3 short bullets (what happened · why it matters for
-  OpenAirship — shorten them to fit the overlay, do not shrink the
-  image to save text) plus the credit line in a compact semi-opaque
-  overlay bar at the top or bottom of the full-screen media, and keep
+  title plus the credit line in a compact semi-opaque overlay bar at
+  the top or bottom of the full-screen media, and keep — **bullets
+  only for unspoken content** (caveats, disclaimers, status/labels
+  such as "Schematic — recreated"): if the narration speaks the gist
+  of a point, no bullet for that point appears on screen (mandatory
+  wording rule above — shorten any remaining qualifying text to fit
+  the overlay, do not shrink the image to save text) — and keep
   the usual source/date footer in that overlay. Place the overlay where
   it hides the least important part of the image, and check in the
   rendered frames that figure labels/axes and the on-screen credit
@@ -490,9 +513,16 @@ if time is short, shorten other segments first; never drop it.
   episode at its target length, so write tight from the start rather
   than trimming later. **Prose only, no bullet points in speech:**
   narration is written as continuous prose paragraphs of short spoken
-  sentences; the on-screen bullets are condensed keywords and are
-  never read aloud (no "firstly/secondly" enumerations of slide
-  bullets either — weave the facts into sentences). **Sources are
+  sentences; on-screen bullets exist only for unspoken caveats/labels
+  and are never read aloud (no "firstly/secondly" enumerations either
+  — weave the facts into sentences), and a bullet whose gist the
+  narration already speaks is deleted from the screen, not repeated
+  (mandatory wording rule above). **Never meta-describe the visuals:**
+  no "... is shown on screen", "as shown", "as you can see", "in this
+  image/slide", "pictured here", "here we see", "the following
+  slide/graphic", "see below/above" (German equivalents likewise) in
+  narration or subtitles — speak about the subject directly.
+  **Sources are
   never spoken:** keep URLs, DOIs, publisher names as citations,
   access dates and licence names out of the narration text entirely;
   they live in footers/credits, the silent Sources segment and
@@ -685,9 +715,21 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
       fields, per-scene text files, `script.md`) is prose only — no
       spoken-text line begins with a bullet/list marker (•, -, *,
       or "1."-style numbering) and there is no markdown in any spoken
-      text; subtitle lines are prose sentences. (On-screen slide
-      bullets are exempt — they are display text, never spoken;
-      hyphens inside words are fine.)
+      text; subtitle lines are prose sentences. (This greps spoken
+      text only — on-screen bullets are checked by the next two items;
+      hyphens inside spoken words are fine.)
+- [ ] **No on-screen bullet duplicates spoken gist:** per scene,
+      every remaining on-screen bullet carries only unspoken content
+      (caveat/disclaimer/label) — checked against the narration text;
+      any bullet whose gist is spoken was removed (titles, credits and
+      footers exempt — they are not bullets).
+- [ ] **No meta visual narration:** grep the narration/subtitle text
+      for "shown on screen", "as shown", "as you can see", "in this
+      image", "in this slide", "pictured", "here we see", "the
+      following slide/graphic/image", "see below", "see above"
+      (German: "auf dem Bildschirm", "wie man sieht", "im Bild",
+      "auf dieser Folie", "hier sehen wir", "wie gezeigt") — zero hits
+      in spoken text.
 - [ ] **Silent sources:** the Sources & caveats segment has **no
       narration audio** (verified: no narration wav/subtitle cues for
       those scenes; full source list + caveats legible on screen
@@ -753,7 +795,8 @@ additions to report: the QC numbers above, the media-per-item count, the
 own-stock count for the REPO segment, confirmation that the first spoken
 sentence is the single voice-introduction sentence naming the model,
 week and year, confirmation that the narration is prose-only (no spoken
-bullet points), that every source was shown on screen only (silent
+bullet points, no on-screen bullet duplicating spoken gist, no meta
+visual narration such as "... is shown on screen"), that every source was shown on screen only (silent
 Sources segment, no spoken citations), and that the episode ends with
 the spoken farewell whose last words are the hook ("For Science!" /
 "Für die Wissenschaft!"), the measured 500 ms inter-item pauses, confirmation that
@@ -835,4 +878,12 @@ Check before use (`command -v <tool>`); versions may change.
   Write the narration as prose sentences from the start, keep every
   citation in footers/credits/`sources.json` and the silent Sources
   segment, and end with the spoken farewell + hook instead of a
-  read-out source list.
+  read-out source list. The mirror trap is duplication: leaving the
+  spoken gist sitting on screen as keyword bullets (or narrating
+  "... is shown on screen" / "as you can see") — if it is spoken, it
+  does not also get a bullet, and the voice talks about the subject,
+  never about the picture.
+- **Meta-narration trap:** sentences like "the following slide shows
+  ...", "as shown on screen ..." or "here we see ..." fail QC even
+  when the facts are right — delete them and state the subject fact
+  directly; the picture needs no announcement.
