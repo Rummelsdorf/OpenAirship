@@ -134,19 +134,21 @@ override any panel layout or wording template elsewhere in this file:
   demonstrably misreads the umlaut — check at QC-listen, record which
   form was used). Templates in Script & TTS. The closing card shows
   the hook on screen as well. Nothing is spoken after the hook.
-- **Footer agenda strip (one word per point):** every content slide
-  footer carries the episode's agenda as compressed **one-word**
-  labels in order, with the **current point highlighted** (bright /
-  inverse) for exactly the scenes belonging to it; completed points
-  dimmed, upcoming points faintest. Weekly agenda labels, in order:
-  `Intro · Progress · Repository · Deepdive · Risks · History ·
-  Sources · Farewell`. This is a visual progress indicator only — it
-  does **not** reintroduce a spoken agenda segment (there is none),
-  and the strip is footer navigation, not content bullets (exempt
-  from the no-duplicate-bullet rule). Labels are single tokens
-  (sentence case; proper names keep their form), never all caps. If
-  the generator cannot render the strip, patch it (tested) before
-  production — never hand-draw around it.
+- **Footer centre = current agenda point only (one word):** the
+  centre of every content slide footer shows **only the current
+  agenda point**, compressed to **one word** (a single token, e.g.
+  `Progress`), for exactly the scenes belonging to that point — no
+  other agenda labels are visible, there is no agenda strip/list.
+  The word changes when the agenda point changes. Weekly labels, in
+  order: `Intro`, `Progress`, `Repository`, `Deepdive`, `Risks`,
+  `History`, `Sources`, `Farewell`. This is a visual position
+  indicator only — it does **not** reintroduce a spoken agenda
+  segment (there is none), and the centre word is footer navigation,
+  not a content bullet (exempt from the no-duplicate-bullet rule).
+  Labels are single tokens (sentence case; proper names keep their
+  form), never all caps. If the generator cannot render the centre
+  word, patch it (tested) before production — never hand-draw
+  around it.
 
 ### Mandatory reading before any research or scripting
 
@@ -367,15 +369,14 @@ if time is short, shorten other segments first; never drop it.
 - Generate every slide at 1920×1080 with Pillow (and Matplotlib for charts,
   Inkscape/`convert` for diagrams). Consistent template: dark sky-blue
   background for text/chart slides, and a footer on every content slide
-  with week label (left), the **agenda strip** (centre: all agenda
-  points as one-word labels in order, current point highlighted —
-  mandatory wording rule above) and, for external/history items,
-  short citation + date (right) — on full-screen media scenes that
-  footer sits in the overlay bar on top of the media (see Full-screen
-  layouts below). Keep the strip on one line (footer size ≥ 20 px,
-  legible at 1080p); if citation and strip collide, shorten the
-  citation first — the highlighted current point must stay visible
-  for every scene of its segment.
+  with week label (left), **only the current agenda point as one
+  word** (centre — no other agenda labels visible; mandatory wording
+  rule above) and, for external/history items, short citation +
+  date (right) — on full-screen media scenes that footer sits in the
+  overlay bar on top of the media (see Full-screen layouts below).
+  Footer size ≥ 20 px, legible at 1080p; if citation and centre word
+  collide, shorten the citation first — the centre word must stay
+  visible for every scene of its segment.
 - **Font (preferred): Courier 10 Pitch Bold, or the closest installed
   equivalent.** Use that bold monospace Courier style for all slide text
   (titles, bullets, footers) and for burned-in subtitles. On this
@@ -682,7 +683,7 @@ videos/weekly/{{WEEK}}/
   sources.json     # every external claim: title, publisher, date, url, accessed, why_it_matters, pages/figures_used, access_basis, asset_ids (from research/assets.jsonl week filter); history items also: type="history", historical_date
   script.md        # full narration, scene by scene
   scenes.json      # per scene: id, title, narration, visual, source_ids, wav,
-                   # agenda point id for the footer strip (highlighted label)
+                   # agenda point id (rendered as the one-word centre footer label)
                    # plus framing (full-screen; for panned stills: source dimensions and
                    # pan direction), media_files/media_credit (placed images/video +
                    # on-screen credit; REPO-scene entries list the own-stock files used,
@@ -750,13 +751,14 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
       (German: "auf dem Bildschirm", "wie man sieht", "im Bild",
       "auf dieser Folie", "hier sehen wir", "wie gezeigt") — zero hits
       in spoken text.
-- [ ] **Footer agenda strip:** every content scene's footer shows all
-      agenda labels as one-word tokens in order
-      (`Intro · Progress · Repository · Deepdive · Risks · History ·
-      Sources · Farewell`) with exactly the current segment's label
-      highlighted and legible on one line — verified on extracted
-      frames from the first, a middle, and the last segment; no label
-      contains a space; no spoken agenda segment exists.
+- [ ] **Footer centre agenda word:** every content scene's footer
+      centre shows **only** the current agenda point as exactly one
+      word (`Intro`/`Progress`/`Repository`/`Deepdive`/`Risks`/
+      `History`/`Sources`/`Farewell` per segment), legible, with no
+      other agenda labels visible — verified on extracted frames from
+      the first, a middle, and the last segment (word changes at
+      segment boundaries, constant within a segment); the centre word
+      contains no space; no spoken agenda segment exists.
 - [ ] **Silent sources:** the Sources & caveats segment has **no
       narration audio** (verified: no narration wav/subtitle cues for
       those scenes; full source list + caveats legible on screen
