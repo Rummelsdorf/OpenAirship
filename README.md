@@ -1,4 +1,4 @@
-# Open Airship — Ethical Source Available Airship Tools for Future Airship Development
+# OpenAirship — Ethical Source Available Airship Tools for Future Airship Development
 
 This repository will contain everything needed in order to design a new atmospheric
 airship (dirigible). For motivating new Airship Design, we develop **Open Airship Lab**, a browser-based design game built on
@@ -39,6 +39,9 @@ Compare screen and in [`game/src/data.ts`](game/src/data.ts). See
 | [`checklist.md`](checklist.md) | Phased design, build, test, and certification checklist with acceptance criteria, risks, and open questions. |
 | [`materials_catalogue/README.md`](materials_catalogue/README.md) | Envelope, structural, propulsion, energy, electronics, and adhesive materials with typical properties, example suppliers, and selection notes. |
 | [`AGENTS.md`](AGENTS.md) | Collaboration and engineering-conduct guidelines for AI agents working in this repository. |
+| [`LICENSE.md`](LICENSE.md) | Licensing model |
+| [`NOMENCLATURE.md`](NOMENCLATURE.md) | Nomenclature and definitions. Ammend when introducing new concepts/definitions |
+
 
 ---
 

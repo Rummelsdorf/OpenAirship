@@ -16,19 +16,19 @@ Linux workstation, using locally installed tools only.
 
 ### Variables (fill in before running)
 
-- `WEEK`: ISO week, e.g. `2026-W51`
+- `WEEK`: ISO week, e.g. `2026-W51`; the spoken
+  and on-screen forms are derived from it (never speak the raw ISO string):
+  `WEEK_NUMBER` (integer, no leading zero, e.g. `50`) and `YEAR` (e.g.
+  `2026` or `2027`)
 - `DATE_RANGE`: the 7-day window covered, e.g. `2026-12-07 to 2026-12-13`
 - `LANGUAGE`: `en` (default) or `de`
 - `FOCUS_TOPIC`: optional, e.g. `hybrid propulsion`, `envelope materials`;
   empty = general LTA week
 - `TARGET_MINUTES`: default `5` (acceptable 3–8)
-- `WEEK` stays the ISO key for paths/filters (e.g. `2026-W50`); the spoken
-  and on-screen forms are derived from it (never speak the raw ISO string):
-  `WEEK_NUMBER` (integer, no leading zero, e.g. `50`) and `YEAR` (e.g.
-  `2026`)
 - `VOICE_DISPLAY_NAME`: display name of the Piper model actually loaded
   (e.g. `Amy Medium`, `Thorsten High`, `Thorsten Emotional Medium` — see
   Script & TTS); fill it from the model file used this run, never guess it
+- `TTS_PROVIDER`: Name of the TTS provider, eg. `Piper` or `Chatterbox`
 
 ### Mandatory wording, lettering, pacing, voice intro and framing
 
@@ -98,7 +98,7 @@ terminology, and caveats:
 2. `README.md` — project status document
 3. `OpenAirship_TODO.md` — research TODO, key references, routine commands
 4. `materials_catalogue/README.md` — if materials are mentioned
-5. `airship-equation.md` — if buoyancy/scaling is visualiced
+5. `airship-equation.md` — if buoyancy/scaling is visualized
 6. `research/README.md` + `research/assets.jsonl` (filter `week` = `WEEK`) and
    that week's `research/YYYY-Www.md` digest — harvested visuals with
    per-asset `rights_status`, captions, credits, and page/figure numbers
@@ -288,10 +288,10 @@ terminology, and caveats:
 
 | # | Segment | Time | Content |
 |---|---|---|---|
-| 1 | Title | ~10 s | **First spoken sentence (one sentence only): the voice model introduces itself by name and week/year** (see Script & TTS — exactly "Hello, I am {{VOICE_DISPLAY_NAME}} by Piper TTS, welcome to OpenAirship Weekly, week {{WEEK_NUMBER}} {{YEAR}}." for English), date range on screen only; **nothing else is spoken in this segment — no date-range sentence and no agenda segment; the first external item starts immediately after this sentence**; on-screen title shows narrator credit + "automatically generated research summary" disclosure |
+| 1 | Title | ~10 s | **First spoken sentence (one sentence only): the voice model introduces itself by name and week/year** (see Script & TTS — exactly "Hello, I am {{VOICE_DISPLAY_NAME}} by {{TTS_PROVIDER}}, welcome to OpenAirship Weekly, week {{WEEK_NUMBER}} {{YEAR}}." for English), date range on screen only; **nothing else is spoken in this segment — no date-range sentence and no agenda segment; the first external item starts immediately after this sentence**; on-screen title shows narrator credit + "automatically generated research summary" disclosure |
 | 2–4 | External items ×7 | <60 s each | Real photo/figure/video shown **full screen**, with credit + source URL in an overlay bar · what happened · why it matters for OpenAirship · source + date footer (text-only only when the on-screen reason required by the media-first rule applies) |
 | 5 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes — **visuals: own RL 01 stock footage first** (muted trimmed full-screen `flight`/`promo` clip and/or full-screen matching `renders/*.png`, truthfully captioned as unbuilt-concept imagery; text-only permitted only under the documented own-stock exception) |
-| 6 | Deep dive | ~50 s | One topic visualiced (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
+| 6 | Deep dive | ~50 s | One topic visualized (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
 | 7 | Risks & next week | ~25 s | Open questions from `checklist.md` §11 (formerly §9) touched this week; what to watch |
 | 8 | This week in airship history | ~40 s | Verified on-this-week anniversary (or labelled non-anniversary fallback): event, full date, why it matters today, full-screen archival image where rights permit, source footer |
 | 9 | Sources & caveats | ~15 s | Full source list (short form) + concept-phase/not-certified/estimates-not-allowables caveats |
@@ -587,7 +587,7 @@ videos/weekly/{{WEEK}}/
   audio/           # per-scene Piper wavs (intermediate)
   subtitles.srt
   thumbnail.png
-  OpenAirship-weekly-{{WEEK}}.mp4
+  OpenAirship-weekly-{{WEEK}}_{{YEAR}}.mp4
   README.md        # episode notes: date range, language, tools, known limitations
 ```
 
@@ -659,12 +659,11 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
       event it does not show.
 - [ ] **Voice-model introduction first:** the first spoken sentence is
       the single template sentence naming the actual voice/TTS model
-      ("Hello, I am {{VOICE_DISPLAY_NAME}} by {{TTS_COMPANY}}], welcome to
+      ("Hello, I am {{VOICE_DISPLAY_NAME}} by {{TTS_PROVIDER}}], welcome to
       OpenAirship Weekly, week {{WEEK_NUMBER}} {{YEAR}}." — Amy Medium /
       Thorsten High / Thorsten Emotional Medium as loaded), the first
       subtitle line is that exact sentence, and the title slide shows
-      the same narrator credit plus the "automatically generated"
-      disclosure.
+      the "automatically generated" disclosure.
 - [ ] **Own stock in the REPO segment:** ≥ 1 item from
       `examples/RummelsdorfRL01/` (`*.mp4` preferred, `renders/*.png`
       stills, all shown full screen) is used and truthfully captioned as
@@ -734,7 +733,7 @@ Check before use (`command -v <tool>`); versions may change.
   the full 1080p frame (own clips are shown full-screen; prefer a render
   still when sharpness matters).
 - **Voice-identity trap:** if the first (single) sentence is not exactly
-  "Hello, I am <actual Piper display name> by Piper TTS, welcome to
+  "Hello, I am <actual voice model name> by <TTS_PROVIDER>, welcome to
   OpenAirship Weekly, week <number> <year>." (including the
   Emotional-Medium fallback name), the intro fails the quality gate even
   if the episode otherwise sounds fine.

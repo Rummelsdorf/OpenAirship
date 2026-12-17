@@ -597,7 +597,7 @@ valid through this table; §1.1/§1.2/§9 contexts are preserved above.
   ConOps, mass budget, pressure/ballonet, aeroelasticity, ground support,
   thermal, coupon/leak testing, and risks R1–R12.
 - **2026-12-16:** Rewritten as a scale-agnostic agent QC hook: design-point
-  declaration (§1.1) generalises Scope A/B into size × altitude × crew
+  declaration (§1.1) generalises into size × altitude × crew
   classes from indoor micro to gigantic/stratospheric; gates G0–G6 with
   per-item applicability, evidence levels scaled by consequence, and
   `[game: …]` hooks into Open Airship Lab (`evaluateDesign`,
