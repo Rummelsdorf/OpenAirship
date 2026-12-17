@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, scoring, mission, and 3D-model tests (29)
+npm test         # physics, scoring, mission, and 3D-model tests (39)
 npm run build    # production build in game/dist
 ```
 
@@ -36,17 +36,19 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#missions`,
   pressure height (ballonet margin) and the buoyancy fuel budget
   (heaviness + lightness − superheat swing).
 - **Wind tunnel:** adjustable test speed with animated flow particles, plus
-  drag (hull/tail/gondola breakdown), shaft power, Reynolds number and its
+  drag recomputed at test speed (hull Reynolds factor varies with test
+  speed; hull/tail/gondola breakdown), shaft power, Reynolds number and its
   drag factor, disc loading with the Froude efficiency ceiling, apparent
   (added) mass, and expansion-ceiling readouts.
 - **Missions:** four contracts with payload, range, altitude, headwind, crew, and
-  budget requirements. Success also requires altitude margin, structural
-  margin, stability, energy, the buoyancy fuel budget, and winds at or below
-  the 12.9 m/s (25 kt) ground-handling limit. Results include pass/fail,
-  stars, flight time, energy, and delivered payload.
+  budget requirements. Success also requires the 20% lift-margin target,
+  altitude margin, structural margin, stability, volume limits, energy, the
+  buoyancy fuel budget, and winds at or below the 12.9 m/s (25 kt)
+  ground-handling limit — all evaluated at mission altitude. Results include
+  pass/fail, stars, flight time, energy, and delivered payload.
 - **Compare:** nine historical airships with a normalized comparison against the
   current design.
-- **Manual:** controls, scoring weights, and model limits.
+- **Flight manual:** controls, scoring weights, and model limits.
 - **Local saves:** the current design and up to 12 named saves are stored in
   `localStorage`. No backend, accounts, or network calls.
 
@@ -62,16 +64,17 @@ game/
     types.ts                shared types
     format.ts               display formatting
     components/             sliders, selects, toggles, telemetry primitives
-    screens/                hangar, wind tunnel, missions, compare, manual
+    screens/                hangar, wind tunnel, missions, compare, help (flight manual)
     three/                  procedural airship model and Three.js viewport
-  tests/physics.test.ts     reduced-order physics, scoring, and mission tests (27)
-  tests/model.test.ts       procedural 3D model dimensions/centring tests (2)
+  tests/physics.test.ts     reduced-order physics, scoring, and mission tests (36)
+  tests/model.test.ts       procedural 3D model dimensions/centring tests (3)
   GAME.md                   agent instructions + roadmap to an engineering dashboard
 ```
 
 ## Model summary
 
-- **Atmosphere:** ISA layers from sea level to 20 km.
+- **Atmosphere:** ISA layers from sea level through 20 km, with the third
+  (warming) layer above 20 km; the expansion-ceiling search runs to 40 km.
 - **Geometry:** prolate spheroid, `V = (π/6) L D²`, with `L = fineness × D`.
 - **Buoyancy:** displaced-air mass minus gas mass; gas expands with altitude until
   the envelope is full. Ballonets reserve volume for expansion, sized by the
@@ -79,7 +82,7 @@ game/
   (`1 − ρ(h)/ρ₀`, Khoury & Gillett Ch.2/8/13).
 - **Mass:** envelope area × areal density, frame factor × structure density,
   fins, engines and propellers (+5% if thrust-vectored), energy storage,
-  systems, ballast, and payload.
+  systems, crew (100 kg/person heuristic), ballast, and payload.
 - **Drag:** volume-based component budget — bare hull (flat optimum at
   fineness 4.6–5.5, plus hull-finish and Reynolds penalties) + tail
   (fin-area scaled) + gondola (frontal-area scaled) — following the
@@ -95,11 +98,15 @@ game/
 - **Stability:** separate static (fin restoring vs hull Munk moment), damping, and
   control-power scores from the fin index, with apparent (added) mass of the
   displaced air reported alongside physical mass. Hover control needs
-  vectored thrust; fins alone give none.
-- **Structure:** thin-wall hoop and bending stress against envelope tensile
-  strength, reported as a margin.
-- **Safety:** gas choice, safety systems, structural margin, stability
-  sub-scores, ballonet margin vs required, engine redundancy, altitude
+  vectored thrust; fins alone give none at hover. At cruise speed a
+  non-vectored design instead gets a small aerodynamic lightness allowance
+  (1% of net cruise lift at 30 m/s, scaling with speed squared) and a
+  ×0.55 control-power heuristic penalty — see coefficients below.
+- **Structure:** reported margin is the minimum of (a) thin-wall hoop and
+  bending stress against envelope tensile strength and (b) a frame margin
+  from structure-material yield strength (heuristic divisor, below).
+- **Safety:** gas choice, safety systems, structural margin, overall
+  stability score, ballonet margin vs required, engine redundancy, altitude
   margin, and UV resistance. Mission winds above 12.9 m/s (25 kt) fail
   ground handling.
 - **Cost:** envelope, frame, fins, propulsion, energy, systems, and gas.
@@ -125,7 +132,7 @@ Roadmap phases (GAME.md §5; `T…` = `../checklist.md` item):
 | P0 | Foundation hygiene (bundle splitting, save-schema versioning) | next |
 | P1 | Bottom-up mass budget, contingency (+30% growth case), CG/CB + counterweight (T1.6) | next |
 | P2 | Aerostatics completion: lift-vs-altitude chart, helium purity, off-ISA days, superheat timeline, permeation ageing (T1.5/T2.6) | planned |
-| P3 | Aero v2: Munk-vs-tail fin sizing, drag polar/power curves, at-speed Reynolds in tunnel (T1.3/T2.2) | planned |
+| P3 | Aero v2: Munk-vs-tail fin sizing, power-curve chart; at-speed Reynolds in tunnel done (T1.3/T2.2) | planned |
 | P4 | Stability/control v2: pendulum estimate, vector-angle lever, flap-stall test, free-ballooning event (T2.4) | planned |
 | P5 | Propulsion/energy v2: sourced propeller maps, part-power curves, modern solar sizing, water recovery (T3.1) | planned |
 | P6 | Structure/materials v2: kink-pressure & load-case checks, catalogue sync (T2.1/T4.5) | planned |
@@ -154,13 +161,42 @@ Axis scores are 0–100. Overall weights:
 
 Overall grade: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, otherwise F.
 
-Mission score uses delivered payload, achieved ground range, ground speed,
-safety, and budget. Stars: 5 ≥ 90, 4 ≥ 75, 3 ≥ 60, 2 ≥ 45, otherwise 1; failed
-missions earn 0.
+Mission score uses payload and ground-range **headroom** (payload saturates
+at 2× the requirement, range at 1.5×), ground speed, safety, and budget.
+Stars: 5 ≥ 90, 4 ≥ 75, 3 ≥ 60, 2 ≥ 45, otherwise 1; failed missions earn 0.
 
 Scores are heuristic game aids, not engineering pass/fail criteria: mission
 success and design warnings come from the physics gates above, regardless of
 grade.
+
+## Model coefficients and heuristics
+
+Labelled reduced-order coefficients used in `src/physics.ts` (book-anchored
+where noted in code comments; the rest are game heuristics with **no direct
+book rule**, per GAME.md provenance rules):
+
+- Mass: envelope ×1.15 (seams/fittings allowance); engines 2.2 kg/kW,
+  propellers 1.2·D² kg each; vectored thrust +5% propulsion mass (Ch.10);
+  ballast 2% of sea-level net lift; crew 100 kg/person.
+- Power/energy: available shaft power 95% of nameplate; usable energy 90%
+  of stored energy.
+- Drag: finish penalties +0.008 (rough) / +0.003 (standard) CdVol; tail
+  0.0051·(finIndex/0.14); gondola frontal Cd 0.18 on a 0.32·D-wide gondola.
+- Speed/stability: cruise capped at 95% of power-limited maximum;
+  non-vectored control power ×0.55; non-vectored aero lightness 1% of net
+  cruise lift at 30 m/s, ∝ (v/30)².
+- Structure: envelope thickness = areal density ÷ 1400 kg/m³; combined
+  stress ×1.5; envelope margin ÷2 safety; frame margin = yield strength ÷
+  stress ÷ 10 (load-concentration + safety heuristic); reported margin is
+  the minimum of the two.
+- Safety deductions: gas penalty, −20 no safety systems, −20 structural
+  margin <1.2, −15 stability <50, −10 ballonet shortfall, −10 single
+  engine, −15 altitude margin shortfall, −10 UV resistance <0.5.
+- Cost: propulsion $350/kW; energy $180/kg (battery) / $250/kg (fuel cell);
+  systems $200/kg; plus per-material envelope/structure/fin/gas rates.
+- Score normalisers: payload vs 15% of net cruise lift, range vs 4,000 km,
+  speed vs 40 m/s, efficiency payload·range vs 20M kg·km; cost score vs
+  1.25× the $12M reference budget.
 
 ## Historical data
 
@@ -189,7 +225,14 @@ the Compare bars and predicted range/speed as validation.
   sizing is Phase 3. Heaviness/lightness authority and added-mass factors
   are labelled reduced-order heuristics built from book anchors.
 - Mission wind doubles as the handling-wind proxy (separate surface/en-route
-  winds are Phase 7); handling-crew numbers are a sourced-data gap.
+  winds are Phase 7); handling-crew numbers are a sourced-data gap. Contract
+  crew is enforced as a minimum aboard crew; no handling-crew sizing model.
+- Envelope areal densities are bare-laminate values, not installed totals
+  (seams, coatings, fittings add mass — finished laminates in
+  `../materials_catalogue/README.md` run higher). Catalogue sync is Phase 6.
+- Historical volumes cannot all be reproduced from length×diameter spheroid
+  geometry (published L, D, V are mutually inconsistent under that model);
+  the 3D model uses volume+fineness only. Backtest is Phase 8.
 - No trade charts/sweeps, constrained optimisation, or design export yet
   (Phase 9); no CFD import or 6-DOF-lite sim (Phase 10, gated).
 - Historical values are approximate and mix useful lift with payload.

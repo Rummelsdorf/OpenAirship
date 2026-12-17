@@ -370,6 +370,7 @@ export const DEFAULT_DESIGN: AirshipDesign = {
   finArea: 260,
   hullFinish: 'smooth',
   payload: 5_000,
+  crew: 6,
   cruiseAltitude: 1_500,
   cruiseSpeed: 30,
   energyType: 'fuel-cell',

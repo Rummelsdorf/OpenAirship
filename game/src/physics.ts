@@ -17,6 +17,12 @@ import type {
 const G = 9.80665;
 const R_AIR = 287.05287;
 
+// Reduced-order game heuristics (NO direct book rule — labelled as such in
+// game/README.md "Model coefficients and heuristics"):
+const CREW_MASS_KG_PER_PERSON = 100;
+const FRAME_STRESS_DIVISOR = 10; // combined load-concentration + safety divisor on yield/stress
+const AERO_LIGHTNESS_FRACTION = 0.01; // of net cruise lift at 30 m/s, scales with (v/30)^2
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -154,6 +160,7 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
   const propulsionMass =
     (engineMass + propellerMass) * (design.vectoredThrust ? 1.05 : 1);
   const ballastMass = Math.max(0, netLiftSea * 0.02);
+  const crewMassKg = Math.max(0, design.crew ?? 6) * CREW_MASS_KG_PER_PERSON;
 
   const totalMass =
     envelopeMass +
@@ -162,6 +169,7 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
     propulsionMass +
     design.energyMass +
     design.systemsMass +
+    crewMassKg +
     ballastMass +
     design.payload;
 
@@ -242,9 +250,11 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
   const vectoredHeavinessKg = design.vectoredThrust
     ? (approxThrustN * Math.sin((70 * Math.PI) / 180)) / G
     : 0;
+  // Without vectoring there is no hover lightness authority; at cruise speed
+  // aerodynamic lift gives a small allowance instead, scaling with v^2.
   const vectoredLightnessKg = design.vectoredThrust
     ? (approxThrustN * Math.sin((45 * Math.PI) / 180)) / G
-    : 0.01 * netLiftCruise * clamp(cruiseSpeed / 30, 0, 1);
+    : AERO_LIGHTNESS_FRACTION * netLiftCruise * clamp(cruiseSpeed / 30, 0, 1) ** 2;
   const maxHeavinessKg = ballastMass + vectoredHeavinessKg;
   const maxLightnessKg = vectoredLightnessKg;
   // Superheat swing: ~+1% lift per 3 C; a typical 8 C day/night swing
@@ -314,7 +324,13 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
   const bendingStressMPa =
     (dynamicPressure * geometry.diameter * 0.08) / (2 * thickness) / 1e6;
   const stressMPa = (hoopStressMPa + bendingStressMPa) * 1.5;
-  const structuralMargin = envelopeMaterial.tensileStrength / Math.max(stressMPa, 0.001) / 2;
+  const envelopeStructuralMargin =
+    envelopeMaterial.tensileStrength / Math.max(stressMPa, 0.001) / 2;
+  // Frame members carry concentrated loads the membrane estimate does not
+  // see, so the yield margin uses a larger combined divisor (heuristic).
+  const frameStructuralMargin =
+    structureMaterial.yieldStrength / Math.max(stressMPa, 0.001) / FRAME_STRESS_DIVISOR;
+  const structuralMargin = Math.min(envelopeStructuralMargin, frameStructuralMargin);
   const structuralScore = clamp(structuralMargin / 2.5, 0, 1) * 100;
 
   let safetyScore = 100;
@@ -455,6 +471,8 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
     controlPowerScore,
     apparentMassTransverseKg,
     apparentMassAxialKg,
+    crewMassKg,
+    frameStructuralMargin,
     structuralMargin,
     structuralScore,
     safetyScore,
@@ -465,8 +483,44 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
     passesStructure: structuralMargin >= 1.1,
     passesStability: stabilityScore >= 45,
     passesAltitude: maxAltitude >= design.cruiseAltitude + 300,
+    passesVolume:
+      design.volume <= envelopeMaterial.maxVolume && design.volume <= frame.maxVolume,
     withinBudget: costUsd <= REFERENCE_BUDGET_USD,
   };
+}
+
+export interface WindTunnelResult {
+  dragCoefficient: number;
+  hullDragCoefficient: number;
+  reynoldsNumber: number;
+  reynoldsDragFactor: number;
+  dragN: number;
+  shaftPowerKw: number;
+}
+
+/**
+ * Wind-tunnel readouts at the tunnel test speed (GAME.md Phase 3): the hull
+ * Reynolds factor is recomputed at that speed instead of frozen at cruise.
+ * Tunnel altitude is the design cruise altitude, matching the screen.
+ */
+export function evaluateWindTunnel(
+  design: AirshipDesign,
+  metrics: DesignMetrics,
+  windSpeedMps: number,
+): WindTunnelResult {
+  const air = isaAtmosphere(design.cruiseAltitude);
+  const reynoldsNumber = (air.density * windSpeedMps * metrics.length) / 1.81e-5;
+  const factor = reynoldsDragFactor(reynoldsNumber);
+  const cruiseFactor = reynoldsDragFactor(metrics.reynoldsNumber);
+  const hullBase =
+    cruiseFactor > 0 ? metrics.hullDragCoefficient / cruiseFactor : metrics.hullDragCoefficient;
+  const hullDragCoefficient = hullBase * factor;
+  const dragCoefficient =
+    hullDragCoefficient + metrics.tailDragCoefficient + metrics.gondolaDragCoefficient;
+  const dragN = 0.5 * air.density * windSpeedMps ** 2 * dragCoefficient * metrics.refArea;
+  const shaftPowerKw =
+    design.propEfficiency > 0 ? (dragN * windSpeedMps) / design.propEfficiency / 1000 : 0;
+  return { dragCoefficient, hullDragCoefficient, reynoldsNumber, reynoldsDragFactor: factor, dragN, shaftPowerKw };
 }
 
 function gradeFor(overall: number): string {
@@ -522,6 +576,23 @@ export function simulateMission(
     warnings.push(
       `Payload ${design.payload.toLocaleString()} kg is below the ${mission.payload.toLocaleString()} kg requirement.`,
     );
+  }
+
+  if (!metrics.passesLift) {
+    success = false;
+    warnings.push('Lift margin is below the 20% design target at mission altitude.');
+  }
+
+  if ((design.crew ?? 0) < mission.crew) {
+    success = false;
+    warnings.push(
+      `Crew ${(design.crew ?? 0)} is below the ${mission.crew} crew requirement.`,
+    );
+  }
+
+  if (!metrics.passesVolume) {
+    success = false;
+    warnings.push('Volume exceeds the practical limit of the selected envelope material or frame concept.');
   }
 
   if (!metrics.passesAltitude) {
@@ -588,8 +659,10 @@ export function simulateMission(
     );
   }
 
-  const payloadScore = clamp(design.payload / mission.payload, 0, 1) * 100;
-  const rangeScore = clamp(groundRangeKm / mission.rangeKm, 0, 1) * 100;
+  // Headroom above the requirement scores higher: payload saturates at
+  // 2x the requirement and range at 1.5x, so margins discriminate.
+  const payloadScore = clamp(design.payload / (mission.payload * 2), 0, 1) * 100;
+  const rangeScore = clamp(groundRangeKm / (mission.rangeKm * 1.5), 0, 1) * 100;
   const speedScore = clamp(groundSpeed / 30, 0, 1) * 100;
   const safetyScore = metrics.safetyScore;
   const costScore = clamp(1 - metrics.costUsd / mission.budgetUsd, 0, 1) * 100;

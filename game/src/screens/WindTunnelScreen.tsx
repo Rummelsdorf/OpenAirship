@@ -1,4 +1,4 @@
-import { isaAtmosphere, reynoldsDragFactor } from '../physics';
+import { evaluateWindTunnel } from '../physics';
 import { formatNumber } from '../format';
 import type { AirshipDesign, DesignMetrics } from '../types';
 import { AirshipView } from '../three/AirshipView';
@@ -21,13 +21,11 @@ export function WindTunnelScreen({
   onWindSpeedChange,
   onRunningChange,
 }: Props) {
-  const air = isaAtmosphere(design.cruiseAltitude);
-  const dynamicPressure = 0.5 * air.density * windSpeed ** 2;
-  const drag = dynamicPressure * metrics.dragCoefficient * metrics.refArea;
-  const shaftPower =
-    design.propEfficiency > 0 ? (drag * windSpeed) / design.propEfficiency / 1000 : 0;
-  const reynolds =
-    (air.density * windSpeed * metrics.length) / 1.81e-5;
+  // Drag at the tunnel test speed: hull Reynolds factor recomputed there.
+  const tunnel = evaluateWindTunnel(design, metrics, windSpeed);
+  const drag = tunnel.dragN;
+  const shaftPower = tunnel.shaftPowerKw;
+  const reynolds = tunnel.reynoldsNumber;
 
   return (
     <div className="tunnel-layout">
@@ -84,15 +82,15 @@ export function WindTunnelScreen({
 
         <div className="stat-grid">
           <Stat
-            label="Drag coefficient"
-            value={metrics.dragCoefficient.toFixed(4)}
-            sub={`hull ${metrics.hullDragCoefficient.toFixed(4)} · tail ${metrics.tailDragCoefficient.toFixed(4)} · gondola ${metrics.gondolaDragCoefficient.toFixed(4)}`}
+            label="Drag coefficient at test speed"
+            value={tunnel.dragCoefficient.toFixed(4)}
+            sub={`hull ${tunnel.hullDragCoefficient.toFixed(4)} · tail ${metrics.tailDragCoefficient.toFixed(4)} · gondola ${metrics.gondolaDragCoefficient.toFixed(4)} · cruise ${metrics.dragCoefficient.toFixed(4)}`}
             tone="accent"
           />
           <Stat
             label="Drag force"
             value={`${formatNumber(drag, 0)} N`}
-            sub={`q = ${formatNumber(dynamicPressure, 0)} Pa`}
+            sub="at tunnel test speed and cruise altitude"
           />
           <Stat
             label="Shaft power"
@@ -103,7 +101,7 @@ export function WindTunnelScreen({
           <Stat
             label="Reynolds number"
             value={reynolds.toExponential(2)}
-            sub={`hull-length based · cruise Cd factor x${reynoldsDragFactor(metrics.reynoldsNumber).toFixed(2)}`}
+            sub={`hull-length based at test speed · Cd factor x${tunnel.reynoldsDragFactor.toFixed(2)}`}
           />
           <Stat
             label="Disc loading (cruise)"
@@ -134,6 +132,7 @@ export function WindTunnelScreen({
           <PassPill label="Structure" pass={metrics.passesStructure} />
           <PassPill label="Stability" pass={metrics.passesStability} />
           <PassPill label="Altitude" pass={metrics.passesAltitude} />
+          <PassPill label="Volume limits" pass={metrics.passesVolume} />
           <PassPill label="Budget" pass={metrics.withinBudget} />
         </div>
 

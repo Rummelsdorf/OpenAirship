@@ -25,11 +25,14 @@ export function HelpScreen({ onRestart }: Props) {
           </li>
           <li>
             <strong>Wind tunnel.</strong> Vary the test speed, watch the flow, and read
-            drag, shaft power, Reynolds number, and the expansion ceiling.
+            drag (recomputed at test speed), shaft power, Reynolds number,
+            disc loading/Froude efficiency, apparent mass, and the expansion ceiling.
           </li>
           <li>
             <strong>Missions.</strong> Pick a contract and run the simulation. Success
-            needs payload, range, altitude, structure, stability, and budget.
+            needs payload and crew, the 20% lift-margin target, range, altitude
+            margin, structure, stability, volume limits, budget, usable energy,
+            and the buoyancy fuel budget — evaluated at mission altitude.
           </li>
           <li>
             <strong>Compare.</strong> Put your design next to historical airships.
@@ -51,7 +54,7 @@ export function HelpScreen({ onRestart }: Props) {
             </tr>
             <tr>
               <td>Structure</td>
-              <td>Frame concept scales mass and cost; fin area sets stability and adds drag; hull finish changes drag.</td>
+              <td>Frame concept scales mass and cost; structure-material yield strength limits the frame structural margin; fin area sets stability and adds drag; hull finish changes drag.</td>
             </tr>
             <tr>
               <td>Propulsion</td>
@@ -68,8 +71,8 @@ export function HelpScreen({ onRestart }: Props) {
         <p>
           Each axis is scored 0–100 and weighted into an overall grade from A to F:
           payload 20%, range 20%, speed 15%, transport efficiency 15%, stability 10%,
-          safety 10%, and cost 10%. Missions add stars based on delivered payload,
-          achieved ground range, speed, safety, and budget.
+          safety 10%, and cost 10%. Missions add stars based on payload and range
+          headroom above the requirement, ground speed, safety, and budget.
         </p>
 
         <h3>Physics model</h3>
@@ -81,7 +84,8 @@ export function HelpScreen({ onRestart }: Props) {
           actuator-disc disc-loading/Froude checks, ballonet sizing for a pressure
           height 300 m above cruise, fin static/damping/control stability with
           apparent (added) mass, a heaviness+lightness buoyancy fuel budget with a
-          superheat-swing reserve, and a thin-wall envelope stress estimate.
+          superheat-swing reserve, and a thin-wall envelope stress estimate
+          combined (as the minimum) with a frame yield-strength margin.
           Built for believable trade-offs and fast iteration, following the
           relations in Khoury &amp; Gillett, <i>Airship Technology</i> (1999) as
           extracted in <i>library/Airship_Technology.md</i>.

@@ -192,8 +192,9 @@ export function CompareScreen({ design, metrics, scorecard }: Props) {
         <div className="compare-note">
           <h3>Reading the comparison</h3>
           <p>
-            Speed is cruise or maximum airspeed in km/h. Range is the published or
-            estimated operating radius. Payload is useful lift, which mixes cargo,
+            Speed is cruise or maximum airspeed in km/h. Range is total range —
+            published/estimated for historical ships, predicted still-air range
+            for your design; it is not operating radius. Payload is useful lift, which mixes cargo,
             passengers, crew, and stores across sources, so treat close values as
             equivalent.
           </p>

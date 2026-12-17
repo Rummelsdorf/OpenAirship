@@ -47,6 +47,10 @@ export function HangarScreen({
   onDelete,
   onReset,
 }: Props) {
+  const volumeMax = Math.min(
+    ENVELOPE_MATERIALS[design.envelopeMaterial].maxVolume,
+    FRAME_CONCEPTS[design.frame].maxVolume,
+  );
   return (
     <div className="hangar-layout">
       <aside className="panel controls-panel">
@@ -72,11 +76,11 @@ export function HangarScreen({
             label="Gas volume"
             value={design.volume}
             min={5_000}
-            max={250_000}
+            max={volumeMax}
             step={1_000}
             unit="m³"
             digits={0}
-            hint={`Length ${formatNumber(metrics.length, 1)} m · diameter ${formatNumber(metrics.diameter, 1)} m`}
+            hint={`Length ${formatNumber(metrics.length, 1)} m · diameter ${formatNumber(metrics.diameter, 1)} m · practical limit ${formatNumber(volumeMax, 0)} m³ for this envelope/frame`}
             onChange={(value) => onChange('volume', value)}
           />
           <Slider
@@ -139,7 +143,7 @@ export function HangarScreen({
               value: material.id,
               label: material.name,
             }))}
-            hint={STRUCTURE_MATERIALS[design.structureMaterial].note}
+            hint={`${STRUCTURE_MATERIALS[design.structureMaterial].note} Yield ${STRUCTURE_MATERIALS[design.structureMaterial].yieldStrength} MPa limits the frame margin.`}
             onChange={(value) => onChange('structureMaterial', value)}
           />
           <Slider
@@ -183,7 +187,7 @@ export function HangarScreen({
             step={10}
             unit="kW"
             digits={0}
-            hint={`Installed ${formatNumber(metrics.availablePower, 0)} kW`}
+            hint={`${formatNumber(metrics.availablePower, 0)} kW usable (95% of nameplate)`}
             onChange={(value) => onChange('enginePower', value)}
           />
           <Slider
@@ -258,6 +262,16 @@ export function HangarScreen({
             onChange={(value) => onChange('payload', value)}
           />
           <Slider
+            label="Crew aboard"
+            value={design.crew}
+            min={0}
+            max={12}
+            step={1}
+            digits={0}
+            hint="100 kg per person is included in the mass budget; contracts require at least their listed crew."
+            onChange={(value) => onChange('crew', value)}
+          />
+          <Slider
             label="Cruise altitude"
             value={design.cruiseAltitude}
             min={0}
@@ -280,7 +294,7 @@ export function HangarScreen({
             onChange={(value) => onChange('cruiseSpeed', value)}
           />
           <Slider
-            label="Systems and crew mass"
+            label="Systems mass"
             value={design.systemsMass}
             min={500}
             max={10_000}

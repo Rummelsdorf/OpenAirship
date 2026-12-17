@@ -21,7 +21,7 @@ const TABS: Array<{ id: TabId; label: string; kicker: string }> = [
   { id: 'tunnel', label: 'Wind tunnel', kicker: '02' },
   { id: 'missions', label: 'Missions', kicker: '03' },
   { id: 'compare', label: 'Compare', kicker: '04' },
-  { id: 'help', label: 'Manual', kicker: '05' },
+  { id: 'help', label: 'Flight manual', kicker: '05' },
 ];
 
 function readJson<T>(key: string, fallback: T): T {
@@ -82,6 +82,13 @@ export default function App() {
       window.history.replaceState(null, '', nextHash);
     }
   }, [tab]);
+
+  // Back/forward and manual hash edits should also switch screens.
+  useEffect(() => {
+    const onHashChange = () => setTab(initialTab());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const handleChange = useCallback(
     <K extends keyof AirshipDesign>(key: K, value: AirshipDesign[K]) => {

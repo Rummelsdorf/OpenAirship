@@ -33,4 +33,16 @@ describe('procedural airship model', () => {
     const center = box.getCenter(new THREE.Vector3());
     expect(Math.abs(center.x)).toBeLessThan(1);
   });
+
+  it('sizes the gondola to the physics width and tilts pods when thrust vectoring is on', () => {
+    const vectored = buildAirship(DEFAULT_DESIGN);
+    const fixed = buildAirship({ ...DEFAULT_DESIGN, vectoredThrust: false });
+    const { diameter } = hullGeometry(DEFAULT_DESIGN.volume, DEFAULT_DESIGN.fineness);
+    expect(vectored.userData.gondolaWidth).toBeCloseTo(diameter * 0.32, 1);
+    const tilted = vectored.userData.enginePods as THREE.Object3D[];
+    const untilted = fixed.userData.enginePods as THREE.Object3D[];
+    expect(tilted).toHaveLength(DEFAULT_DESIGN.engineCount);
+    expect(tilted.every((pod) => Math.abs(pod.rotation.z) > 0.1)).toBe(true);
+    expect(untilted.every((pod) => pod.rotation.z === 0)).toBe(true);
+  });
 });

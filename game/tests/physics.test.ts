@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_DESIGN, MISSIONS } from '../src/data';
 import {
   evaluateDesign,
+  evaluateWindTunnel,
   hullGeometry,
   isaAtmosphere,
   requiredBallonetFraction,
   scoreDesign,
   simulateMission,
 } from '../src/physics';
+import { formatHours } from '../src/format';
 import type { AirshipDesign } from '../src/types';
 
 describe('atmosphere', () => {
@@ -142,6 +144,54 @@ describe('design evaluation', () => {
     expect(loaded.enduranceHours).toBeLessThan(noLoad.enduranceHours);
   });
 
+  it('locks the default-design baseline anchors from GAME.md §3', () => {
+    const metrics = evaluateDesign(DEFAULT_DESIGN);
+    expect(metrics.dragCoefficient).toBeCloseTo(0.0302, 3);
+    expect(metrics.cruiseSpeed).toBeCloseTo(27.8, 0);
+    expect(metrics.enduranceHours).toBeCloseTo(11.6, 0);
+    expect(metrics.rangeKm).toBeCloseTo(1_160, -1);
+    expect(metrics.costUsd).toBeGreaterThan(0);
+    expect(metrics.passesLift).toBe(true);
+    expect(metrics.passesVolume).toBe(true);
+  });
+
+  it('lets structure-material yield strength limit a strong-envelope frame', () => {
+    const base = { ...DEFAULT_DESIGN, envelopeMaterial: 'vectran-tpu' as const };
+    const aluminium = evaluateDesign({ ...base, structureMaterial: 'aluminum' });
+    const titanium = evaluateDesign({ ...base, structureMaterial: 'titanium' });
+    expect(titanium.frameStructuralMargin).toBeGreaterThan(aluminium.frameStructuralMargin);
+    expect(titanium.structuralMargin).toBeGreaterThan(aluminium.structuralMargin);
+  });
+
+  it('flags volumes beyond the selected envelope/frame practical limits', () => {
+    const metrics = evaluateDesign({
+      ...DEFAULT_DESIGN,
+      volume: 400_000,
+      envelopeMaterial: 'cotton',
+      frame: 'nonrigid',
+    });
+    expect(metrics.passesVolume).toBe(false);
+    expect(metrics.warnings.join(' ')).toMatch(/volume/i);
+  });
+
+  it('gives a non-vectored design aerodynamic lightness only, scaling with speed squared', () => {
+    const fast = evaluateDesign({
+      ...DEFAULT_DESIGN,
+      vectoredThrust: false,
+      enginePower: 1_200,
+      cruiseSpeed: 30,
+    });
+    const slow = evaluateDesign({
+      ...DEFAULT_DESIGN,
+      vectoredThrust: false,
+      enginePower: 1_200,
+      cruiseSpeed: 10,
+    });
+    expect(fast.maxLightnessKg).toBeGreaterThan(0);
+    expect(slow.maxLightnessKg).toBeGreaterThan(0);
+    expect(fast.maxLightnessKg / slow.maxLightnessKg).toBeGreaterThan(8);
+  });
+
   it('splits stability into static, damping and control-power scores', () => {
     const vectored = evaluateDesign(DEFAULT_DESIGN);
     const fixed = evaluateDesign({ ...DEFAULT_DESIGN, vectoredThrust: false });
@@ -237,6 +287,26 @@ describe('scoring', () => {
   });
 });
 
+describe('wind tunnel', () => {
+  it('recomputes the hull Reynolds factor at tunnel speed, not cruise speed', () => {
+    const metrics = evaluateDesign(DEFAULT_DESIGN);
+    const slow = evaluateWindTunnel(DEFAULT_DESIGN, metrics, 10);
+    const fast = evaluateWindTunnel(DEFAULT_DESIGN, metrics, 50);
+    expect(slow.reynoldsNumber).toBeLessThan(fast.reynoldsNumber);
+    expect(slow.dragCoefficient).toBeGreaterThan(fast.dragCoefficient);
+    expect(fast.dragCoefficient).toBeCloseTo(metrics.dragCoefficient, 3);
+    expect(slow.dragN).toBeGreaterThan(0);
+  });
+});
+
+describe('formatHours', () => {
+  it('carries a rounded 60 minutes into the hours', () => {
+    expect(formatHours(1.999)).toBe('2h 00m');
+    expect(formatHours(1.5)).toBe('1h 30m');
+    expect(formatHours(0)).toBe('0h 00m');
+  });
+});
+
 describe('missions', () => {
   it('completes a short coastal cargo run with the default design', () => {
     const mission = MISSIONS.find((item) => item.id === 'coastal-cargo');
@@ -277,6 +347,29 @@ describe('missions', () => {
     const result = simulateMission(DEFAULT_DESIGN, mission);
     expect(result.success).toBe(false);
     expect(result.warnings.join(' ')).toMatch(/ground-handling|25 kt/i);
+  });
+
+  it('fails a mission when the lift margin is below the 20% design target', () => {
+    const mission = MISSIONS[0];
+    const result = simulateMission({ ...DEFAULT_DESIGN, payload: 30_000 }, mission);
+    expect(result.success).toBe(false);
+    expect(result.warnings.join(' ')).toMatch(/lift margin/i);
+  });
+
+  it('fails a mission when the design crew is below the contract crew', () => {
+    const mission = MISSIONS[0];
+    const result = simulateMission({ ...DEFAULT_DESIGN, crew: 1 }, mission);
+    expect(result.success).toBe(false);
+    expect(result.warnings.join(' ')).toMatch(/crew/i);
+  });
+
+  it('rewards payload headroom above the requirement in the mission score', () => {
+    const mission = MISSIONS[0];
+    const exact = simulateMission({ ...DEFAULT_DESIGN, payload: mission.payload }, mission);
+    const generous = simulateMission({ ...DEFAULT_DESIGN, payload: 5_000 }, mission);
+    expect(exact.success).toBe(true);
+    expect(generous.success).toBe(true);
+    expect(generous.score).toBeGreaterThan(exact.score);
   });
 
   it('fails a mission whose fuel burn exceeds the buoyancy fuel budget', () => {

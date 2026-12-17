@@ -76,23 +76,25 @@
 
 ## 3. Current baseline (post commit `8507e5b` — verify before trusting)
 
-Implemented, with tests (29 passing at time of writing):
+Implemented, with tests (39 passing at time of writing):
 
 | Area | State | Source |
 |---|---|---|
-| Atmosphere/geometry | ISA to 20 km; prolate spheroid `V=(π/6)LD²` | AT §3.3, §4.1 |
+| Atmosphere/geometry | ISA layers (third layer above 20 km; altitude search to 40 km); prolate spheroid `V=(π/6)LD²` | AT §3.3, §4.1 |
 | Buoyancy/ballonet | Gas expansion to envelope-full; required ballonet for PH = cruise+300 m; pressure height reported | Ch.2/8/13 |
 | Mass | Envelope×areal density×1.15, frame factor, fins, propulsion (+5% vectored), energy, systems, 2% ballast, payload | Ch.9 (partial) |
 | Drag | Component CdVol budget: hull (flat optimum 4.6–5.5 + finish + Reynolds) + tail + gondola (frontal area) | Ch.3 |
 | Propulsion | Shaft power ∝ drag·V/ηp; disc loading + Froude ceiling check; ηp warning >0.70 | Ch.5/13 |
 | Energy/endurance | (shaft + electrical load) draw; fuel-cell endurance capped by buoyancy budget (heaviness+lightness−superheat swing, static thrust at +70°/−45°) | Ch.10/12/13 |
 | Stability | Static/damping/control sub-scores + apparent (added) mass | Ch.3/4 |
-| Structure/cost/safety | Thin-wall hoop+bending margin; itemised cost; safety score incl. ballonet margin | Ch.7/9 |
-| Missions | 4 contracts; payload/altitude/stability/structure/budget/range/energy/buoyancy gates; wind >12.9 m/s fails handling | Ch.11–13 |
+| Structure/cost/safety | Structural margin = min(envelope thin-wall hoop+bending margin, frame yield-strength margin — labelled heuristic divisor); itemised cost; safety score incl. ballonet margin | Ch.7/9 |
+| Missions | 4 contracts; payload/crew/lift-margin/volume/altitude/stability/structure/budget/range/energy/buoyancy gates (at mission altitude); wind >12.9 m/s fails handling | Ch.11–13 |
 | Screens | Hangar, Wind Tunnel, Missions, Compare (9 historical ships), Help | — |
 
 Known gaps at baseline (the roadmap below closes them in order):
-permeability field in `data.ts` is **unused**; mass budget is not shown
+permeability field in `data.ts` is **unused**; envelope areal densities are
+bare-laminate values, not installed totals (catalogue sync is Phase 6 —
+see `materials_catalogue/README.md` finished-laminate ranges); mass budget is not shown
 bottom-up; no charts (curves/sweeps); fin sizing is still an `finIndex`
 heuristic; superheat is a swing reserve, not a scenario; mission wind
 doubles as handling-wind proxy; no part-power SFC or propeller charts;
@@ -131,7 +133,7 @@ Do the steps in order; each step names its checklist (T) mapping, source,
 files likely touched, and acceptance criteria. Mark steps done by updating
 this file's §3 baseline in the same commit.
 
-### Phase 0 — Foundation hygiene (do first, mostly done)
+### Phase 0 — Foundation hygiene (do first)
 
 - [ ] Bundle code-splitting (single ~720 kB chunk warning) — lazy-load the
   Three.js route/screens. *Acceptance:* build without chunk warning;
@@ -189,9 +191,9 @@ and contingency behaviour.
       `M=½ρU²V(k₂−k₁)sin2α` at arm `lt`, with the “slightly undersized fin +
       rudder correction” rule (AT §4.3) — replace/augment the `finIndex`
       heuristic and show both, labelled.
-- [ ] Drag polar: CdVol *at test speed* in the Wind Tunnel (Reynolds factor
-      varies with tunnel speed today it is frozen at cruise) + power-vs-speed
-      curve chart (P ∝ V³ legibility).
+- [x] CdVol *at test speed* in the Wind Tunnel (`evaluateWindTunnel`
+      recomputes the hull Reynolds factor at tunnel speed).
+- [ ] Drag polar chart: power-vs-speed curve (P ∝ V³ legibility).
 - [ ] CdVol-vs-fineness curve chart with the flat 4.6–5.5 optimum shaded
       (data from `hullBaseCdVol`, which already exists).
 - [ ] *Gated:* hull-shape options beyond the spheroid (lenticular etc.)

@@ -22,7 +22,8 @@ export function formatUsd(value: number): string {
 
 export function formatHours(value: number): string {
   if (!Number.isFinite(value)) return '—';
-  const hours = Math.floor(value);
-  const minutes = Math.round((value - hours) * 60);
+  const totalMinutes = Math.round(value * 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
   return `${hours}h ${minutes.toString().padStart(2, '0')}m`;
 }

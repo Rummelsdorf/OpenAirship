@@ -27,6 +27,8 @@ export interface AirshipDesign {
   finArea: number;
   hullFinish: HullFinish;
   payload: number;
+  /** Crew carried aboard; missions require at least their contract crew. */
+  crew: number;
   cruiseAltitude: number;
   cruiseSpeed: number;
   energyType: EnergyType;
@@ -156,7 +158,7 @@ export interface DesignMetrics {
   hullDragCoefficient: number;
   tailDragCoefficient: number;
   gondolaDragCoefficient: number;
-  /** Reynolds number at cruise speed, hull-length based. */
+  /** Reynolds number at the provisional (first-pass) cruise speed, hull-length based. */
   reynoldsNumber: number;
   /** Thrust per unit total propeller disc area at cruise. */
   discLoadingNPerM2: number;
@@ -171,6 +173,10 @@ export interface DesignMetrics {
   /** Physical mass + transverse added mass of displaced air (Ch.3/4). */
   apparentMassTransverseKg: number;
   apparentMassAxialKg: number;
+  /** Mass allowance for crew aboard (100 kg/person heuristic, see physics.ts). */
+  crewMassKg: number;
+  /** Frame margin from structure-material yield strength (heuristic divisor). */
+  frameStructuralMargin: number;
   structuralMargin: number;
   structuralScore: number;
   safetyScore: number;
@@ -182,6 +188,8 @@ export interface DesignMetrics {
   passesStructure: boolean;
   passesStability: boolean;
   passesAltitude: boolean;
+  /** Volume within both the envelope-material and frame-concept practical limits. */
+  passesVolume: boolean;
   withinBudget: boolean;
 }
 

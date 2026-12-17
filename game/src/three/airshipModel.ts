@@ -85,7 +85,8 @@ export function buildAirship(design: AirshipDesign): THREE.Group {
   const segments = 72;
   for (let i = 0; i <= segments; i += 1) {
     const t = i / segments;
-    const radius = (diameter / 2) * Math.pow(Math.sin(Math.PI * t), 0.62);
+    // Exact prolate-spheroid profile, matching hullGeometry() in physics.ts.
+    const radius = (diameter / 2) * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2));
     const axial = -length / 2 + length * t;
     points.push(new THREE.Vector2(Math.max(radius, 0.02), axial));
   }
@@ -118,7 +119,8 @@ export function buildAirship(design: AirshipDesign): THREE.Group {
   }
 
   const gondolaLength = Math.max(length * 0.12, 8);
-  const gondolaWidth = Math.max(diameter * 0.16, 2.5);
+  // Matches the gondola frontal-area width used in the drag budget (physics.ts).
+  const gondolaWidth = Math.max(diameter * 0.32, 2.5);
   const gondolaGeometry = new THREE.CapsuleGeometry(
     gondolaWidth * 0.5,
     gondolaLength,
@@ -141,8 +143,13 @@ export function buildAirship(design: AirshipDesign): THREE.Group {
   group.add(windows);
 
   const propellers: THREE.Object3D[] = [];
+  const enginePods: THREE.Object3D[] = [];
   for (const position of enginePositions(design.engineCount, length, diameter)) {
     const pod = new THREE.Group();
+    // Vectored-thrust designs visibly tilt their pods (~37 deg); fixed
+    // propulsors stay axial, matching the hover-authority model.
+    pod.rotation.z = design.vectoredThrust ? -0.65 : 0;
+    enginePods.push(pod);
     const podGeometry = new THREE.CylinderGeometry(
       diameter * 0.035,
       diameter * 0.04,
@@ -192,6 +199,8 @@ export function buildAirship(design: AirshipDesign): THREE.Group {
   group.add(shadow);
 
   group.userData.propellers = propellers;
+  group.userData.enginePods = enginePods;
+  group.userData.gondolaWidth = gondolaWidth;
   group.userData.dimensions = { length, diameter };
   return group;
 }

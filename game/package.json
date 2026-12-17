@@ -2,6 +2,9 @@
   "name": "open-airship-lab",
   "private": true,
   "version": "0.1.0",
+  "engines": {
+    "node": ">=20"
+  },
   "type": "module",
   "description": "Browser-based airship design sandbox with reduced-order physics and historical comparisons.",
   "scripts": {
