@@ -88,6 +88,32 @@ override any panel layout or wording template elsewhere in this file:
   animation shows our RL 01 concept"; on screen: the full disclaimer).
   Dropping spoken disclaimers also keeps scripts — and episodes —
   shorter; write tight narration that fits the target duration.
+- **No spoken bullet points (prose narration only):** the voice speaks
+  flowing prose sentences — never bullet lists, numbered lists, or
+  read-out slide bullets, and never list markers ("one, two, three",
+  bullet characters, dashes) at the start of a spoken line. On-screen
+  bullets stay (short keywords in the overlay/footer); the narration
+  paraphrases the same facts as complete sentences woven together, in
+  its own order. The TTS input text (`narration` in `episode.json`,
+  per-scene text files, `script.md`) contains prose paragraphs only —
+  no bullet characters, no list numbering, no markdown.
+- **Sources are shown, never spoken:** bibliographic sources (titles as
+  citations, publishers, URLs, DOIs, access dates, page/figure numbers,
+  licences) appear **on screen only** — per-scene credit/footer, the
+  `sources.json` file, and the dedicated silent Sources segment. The
+  narration never reads a source list and never names a publication as
+  a citation (event facts and event dates in the story flow remain
+  speakable; the *citation* of where they came from does not get
+  spoken). The Sources segment (structure row 9) is therefore **silent**:
+  full-screen source list + caveats held without narration.
+- **Farewell hook last (owner direction 2026-12-17):** after the silent
+  Sources segment, the voice speaks a short farewell as the final
+  segment, ending with the hook as the **last spoken words** of the
+  episode — English: "For Science!" · German: "Für die Wissenschaft!"
+  (ASCII fallback spelling "Fuer die Wissenschaft!" only if a TTS voice
+  demonstrably misreads the umlaut — check at QC-listen, record which
+  form was used). Templates in Script & TTS. The closing card shows
+  the hook on screen as well. Nothing is spoken after the hook.
 
 ### Mandatory reading before any research or scripting
 
@@ -294,7 +320,8 @@ terminology, and caveats:
 | 6 | Deep dive | ~50 s | One topic visualized (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
 | 7 | Risks & next week | ~25 s | Open questions from `checklist.md` §11 (formerly §9) touched this week; what to watch |
 | 8 | This week in airship history | ~40 s | Verified on-this-week anniversary (or labelled non-anniversary fallback): event, full date, why it matters today, full-screen archival image where rights permit, source footer |
-| 9 | Sources & caveats | ~15 s | Full source list (short form) + concept-phase/not-certified/estimates-not-allowables caveats |
+| 9 | Sources & caveats — **silent** | ~15 s held, **no narration** | Full source list (short form: title · publisher · date · URL/DOI) + concept-phase/not-certified/estimates-not-allowables caveats, **shown on screen only**; split over 2 silent slides if the list does not fit one legible slide. The voice says nothing here — no source is ever spoken |
+| 10 | Farewell | ~10 s | Spoken closing over the closing card (hook also shown on screen), ending with the **last spoken words** of the episode: "For Science!" / "Für die Wissenschaft!" (templates in Script & TTS). Nothing is spoken after the hook |
 
 There is **no agenda segment** (owner direction 2026-12-16): after the
 title sentence the first external item begins directly. Segment times
@@ -461,7 +488,16 @@ if time is short, shorten other segments first; never drop it.
   screen (bullets, credits, notes, caveats slide). Delete disclaimer
   sentences from the script outright — that is also what keeps the
   episode at its target length, so write tight from the start rather
-  than trimming later.
+  than trimming later. **Prose only, no bullet points in speech:**
+  narration is written as continuous prose paragraphs of short spoken
+  sentences; the on-screen bullets are condensed keywords and are
+  never read aloud (no "firstly/secondly" enumerations of slide
+  bullets either — weave the facts into sentences). **Sources are
+  never spoken:** keep URLs, DOIs, publisher names as citations,
+  access dates and licence names out of the narration text entirely;
+  they live in footers/credits, the silent Sources segment and
+  `sources.json`. (Facts and story dates inside the narration are
+  fine — the bibliographic citation is what stays silent.)
 - **500 ms pause after each item (mandatory):** every item/scene ends
   with a 500 ms pause in the narration before the next item starts.
   Generate it with `--sentence-silence 0.5` between sentences inside a
@@ -509,6 +545,25 @@ if time is short, shorten other segments first; never drop it.
   identity duty (`AGENTS.md` §1/§8). QC: the first subtitle line of the
   `.srt`/ASS must be this exact first sentence, including the voice
   model's display name and the spoken week/year (see Quality gate).
+- **Farewell last, ending with the hook (mandatory):** the final spoken
+  segment is a short farewell over the closing card, and its last
+  sentence is exactly the hook — English **"For Science!"**, German
+  **"Für die Wissenschaft!"** (ASCII "Fuer die Wissenschaft!" only if
+  QC-listen shows the voice mishandling the umlaut; record the form
+  used). Nothing is spoken after the hook. Templates (substitute
+  `{{WEEK_NUMBER}}`/`{{YEAR}}` as in the intro):
+  - en: *"Thank you for watching. That was OpenAirship Weekly, week
+    {{WEEK_NUMBER}} {{YEAR}}. We will be back next week with fresh
+    progress from the world of airships. For Science!"*
+  - de: *"Danke fürs Zuschauen. Das war OpenAirship Weekly, Woche
+    {{WEEK_NUMBER}} {{YEAR}}. Wir sind nächste Woche mit neuen
+    Fortschritten aus der Luftschiffwelt zurück. Für die
+    Wissenschaft!"*
+  The closing card shows the hook on screen (sentence case). The
+  silent Sources segment (structure row 9) plays **before** this
+  farewell with no narration at all; the farewell starts only on the
+  closing card. QC: the last subtitle line of the `.srt`/ASS is the
+  hook sentence, verbatim.
 - Verify the model file exists first; if missing, stop and report the exact
   missing path (installs: `AGENTS.md` §5/§6).
 - Per scene (0.5 s = the 500 ms inter-sentence pause):
@@ -626,6 +681,26 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
       negation words such as not/no/never/without/nothing in English
       episodes) — every qualification is visible on screen instead; the
       episode duration is within `TARGET_MINUTES` ±20 %.
+- [ ] **No spoken bullet points:** narration text (episode `narration`
+      fields, per-scene text files, `script.md`) is prose only — no
+      spoken-text line begins with a bullet/list marker (•, -, *,
+      or "1."-style numbering) and there is no markdown in any spoken
+      text; subtitle lines are prose sentences. (On-screen slide
+      bullets are exempt — they are display text, never spoken;
+      hyphens inside words are fine.)
+- [ ] **Silent sources:** the Sources & caveats segment has **no
+      narration audio** (verified: no narration wav/subtitle cues for
+      those scenes; full source list + caveats legible on screen
+      instead), and no narration anywhere reads citations (grep the
+      script for `http`, `doi.org`, `10.` DOI prefixes and publisher
+      names used as citations — story facts/dates are fine, citations
+      are not).
+- [ ] **Farewell hook last:** the final spoken segment is the farewell
+      template for the episode language, its last sentence is exactly
+      "For Science!" / "Für die Wissenschaft!" (record the ASCII
+      fallback form if used), the last subtitle line is that sentence,
+      the closing card shows the hook on screen, and nothing is spoken
+      after it.
 - [ ] Subtitle timings match narration (spot-check first, middle, last scene).
 - [ ] Integrated loudness ≈ −14 LUFS (report the measured value); no clipping.
 - [ ] Every external slide footer citation resolves to a `sources.json`
@@ -677,7 +752,11 @@ Follow `AGENTS.md` §8 (contents are not restated here). Video-specific
 additions to report: the QC numbers above, the media-per-item count, the
 own-stock count for the REPO segment, confirmation that the first spoken
 sentence is the single voice-introduction sentence naming the model,
-week and year, the measured 500 ms inter-item pauses, confirmation that
+week and year, confirmation that the narration is prose-only (no spoken
+bullet points), that every source was shown on screen only (silent
+Sources segment, no spoken citations), and that the episode ends with
+the spoken farewell whose last words are the hook ("For Science!" /
+"Für die Wissenschaft!"), the measured 500 ms inter-item pauses, confirmation that
 no video-facing output uses "AI"/"AI-generated" or all-caps lettering
 (disclosure wording: "automatically generated"; sentence case
 throughout), the number of full-screen images/videos placed and how
@@ -750,3 +829,10 @@ Check before use (`command -v <tool>`); versions may change.
   heading in a slide template fails QC even if the facts are right —
   video-facing text says "automatically generated" and uses sentence
   case throughout.
+- **Spoken-list trap:** copying the on-screen bullets (or the source
+  list) into the narration text makes the voice read keyword fragments
+  and citations aloud — bullet points and sources are display-only.
+  Write the narration as prose sentences from the start, keep every
+  citation in footers/credits/`sources.json` and the silent Sources
+  segment, and end with the spoken farewell + hook instead of a
+  read-out source list.
