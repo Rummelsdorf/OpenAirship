@@ -15,8 +15,8 @@ Last tested: 2026-12-13.
 | Hybrid Air Vehicles — News | https://www.hybridairvehicles.com/news | **Live-tested 2026-12-13.** Dated list; newest item 2026-11-19, none in 2026-11-28→12-13 window. |
 | Lockheed Martin (Pathfinder / LMH-1) | — | Listed. Confirm current newsroom URL on first use. |
 | Zeppelin Luftschifftechnik (NT) | — | Listed. Confirm current news URL on first use. |
-| Flying Whales (LCA60T) | — | Listed. Confirm current news URL on first use. |
-| Sceye (HAPS) | — | Listed. Confirm current news URL on first use. |
+| Flying Whales (LCA60T) | https://www.flying-whales.com/actualites/ | **Live-tested 2026-12-17** (year-review run): dated FR news index, paginated; 2026 items Jun–Dec enumerated (pp.1–4), Jan–early-Apr on p.5 not fetched. |
+| Sceye (HAPS) | https://www.prnewswire.com/news/sceye/ (press releases via PR Newswire) | **Live-tested 2026-12-17:** ST1 return release 2026-09-09 fetched in full; Ars Technica long-form 2026-10-19 also fetched. |
 | Kelluu | — | Listed. Confirm current news URL on first use. |
 | NASA | — | Listed. Use site search for airship/LTA items. |
 | AFRL / DARPA (HAPS programs) | — | Listed. Use site search. |
