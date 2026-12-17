@@ -148,6 +148,13 @@ direction 2026-12-16), **no "This repository in 2026" segment** and
 both override the base spec's mandatory REPO/history segments for the
 special only; see "Skipped segments" below).
 
+**Footer agenda strip (special labels):** the base footer-agenda rule
+applies with these one-word labels, in segment order — `Intro ·
+Pathfinder · Sceye · Industry · Design · Materials · Guidance ·
+Science · Numbers · Outlook · Sources` — current point highlighted in
+the footer for every scene of its segment (visual progress indicator
+only; still no spoken agenda segment).
+
 **Special intro/farewell templates** (single first sentence / final
 farewell; substitute the actual voice model name):
 
@@ -215,6 +222,11 @@ farewell; substitute the actual voice model name):
 ### Visual style (special deltas)
 
 - Base full-screen media/pan/clean-window rules apply to every item.
+- **Footer agenda strip:** centre footer carries the special's
+  one-word agenda labels (above) on one legible line, current point
+  highlighted per scene (each scene declares its agenda point);
+  left = special label, right = short citation/date (shorten the
+  citation before ever dropping/truncating the strip).
 - **Overlay bullets only for unspoken content:** default overlay is
   title + credit + footer; a bullet appears only when its content is
   not spoken (caveat/disclaimer/label). If the narration speaks a
@@ -240,8 +252,9 @@ farewell; substitute the actual voice model name):
 ```
 videos/weekly/2026-year-review/
   episode.json     # week: "2026-year-review", window_label: "25 Dec 2025 – 31 Dec 2026"
-                   # framing: "fullscreen"; final scene(s): Sources slide(s) with the
-                   # farewell narration spoken over them (no separate farewell slide)
+                   # framing: "fullscreen"; each scene declares its agenda point
+                   # (footer strip highlight); final scene(s): Sources slide(s) with
+                   # the farewell narration spoken over them (no separate farewell slide)
   sources.json     # every external claim (pool + top-up items used)
   script.md        # full narration prose, scene by scene (no bullet lists, no citations)
   scenes.json      # generator output
@@ -262,7 +275,9 @@ with tests if needed — never hand-render around the generator):
 Sources+farewell scene(s) — a scene whose visual is the sources
 slide(s) with farewell narration over it, held long enough for the
 full list to be legible (≥ ~15 s; paginate the list across scenes or
-slideshow halves if one slide is illegible); final-MP4 filename
+slideshow halves if one slide is illegible); footer agenda strip
+rendering (one-word labels, current point highlighted per scene);
+final-MP4 filename
 (expects `openairship-weekly-2026-year-review.mp4` — rename after
 assembly or patch); intro/farewell are ordinary narration scenes
 (no hard-coded weekly template may override the special templates).
@@ -311,6 +326,13 @@ All base-spec gate items apply unchanged. Additionally:
       special (special overrides of the base mandatory segments);
       any historical context appears only inside an item's own
       sourced narration.
+- [ ] **Footer agenda strip:** all 11 special labels present as
+      one-word tokens in order (`Intro · Pathfinder · Sceye ·
+      Industry · Design · Materials · Guidance · Science · Numbers ·
+      Outlook · Sources`), exactly the current segment's label
+      highlighted and legible on one footer line — verified on
+      extracted frames from the first, a middle, and the Sources
+      segment; farewell-over-sources scene highlights `Sources`.
 
 ### Final report
 
