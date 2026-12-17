@@ -470,7 +470,7 @@ Read this before copying any number between documents.
 | **Net lift** | Book Ch.2: net force `L=B−W`; unit lift `ρa−ρg` | Repo `airship-equation.md`: `(ρa−ρg)V` | State subtraction explicitly: "net of gas only" vs "net of structure" |
 | **Disposable lift** | Book: after `W₀` (envelope+attachments) | Repo payload capability is after fuel/crew/ballast/reserve too | Book disposable > repo payload capability; never equate directly |
 | **`W₀` vs MEW/BEW** | Ch.2 `W₀` = envelope+attachments only | Ch.9 MEW/BEW include powerplant/systems/standard items | Name which empty-weight definition a mass budget uses |
-| **`L/D`** | Book: fineness `l/d` in aero formulas; lift/drag only spelled out | Repo `README.md`: fineness ratio unless "lift-to-drag" written | Always write "fineness ratio" or "lift-to-drag" in full |
+| **`L/D`** | Book: fineness `l/d` in aero formulas; lift/drag only spelled out | Repo `checklist.md` §1.2: fineness ratio unless "lift-to-drag" written | Always write "fineness ratio" or "lift-to-drag" in full |
 | **`D`** | Drag (Ch.3/13) / diameter (`pD/2`, Ch.7) / solar flux (Ch.16) | — | Subscript or spell out in mixed documents |
 | **`f`** | Ballonet fraction (Ch.2) / membrane tension `f·t` (Ch.7) / projected ratio `f_min` (Ch.16) | — | Use `f_bal` / `f_θ·t` / `f_min` when ambiguous |
 | **`k`** | He purity (Ch.8) / added-mass factors `k₁,k₂` (Ch.3) | — | Subscript always |

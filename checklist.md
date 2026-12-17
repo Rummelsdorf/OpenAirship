@@ -43,7 +43,8 @@ Declare, in writing, with values:
    the declared primary only.
 5. **Structural type:** rigid / semi-rigid / non-rigid (`NOMENCLATURE.md`).
 6. **Lift gas & primary energy:** helium baseline; hydrogen only with a
-   safety case; hot air only for ALT-0/low-altitude cases. 
+   safety case; hot air only for ALT-0/low-altitude cases. “Hybrid” must
+   state which axis is hybrid: lift augmentation, fuel, or energy store.
 
 ### 1.2 Conventions (binding on all designs and the game)
 
