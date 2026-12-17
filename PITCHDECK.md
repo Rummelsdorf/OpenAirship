@@ -1,3 +1,4 @@
+# OpenAirship
 ### Building the Open Future of Lighter-Than-Air Technology
 
 **An International Ethical Source Available Research & Engineering Initiative**
@@ -10,7 +11,7 @@ _Open Knowledge. Open Engineering. Shared Innovation._
   <strong>What if the future of aerospace technology were developed openly, collaboratively, and across borders?</strong>
 </p>
 
-OpenAirShip is an international open-source research and engineering initiative dedicated to exploring, developing, and advancing the next generation of lighter-than-air technologies.
+OpenAirship is an international ethical source-available research and engineering initiative dedicated to exploring, developing, and advancing the next generation of lighter-than-air technologies.
 
 Our ambition is to create an open technological foundation that brings together engineers, researchers, universities, makers, developers, and organizations worldwide.
 
@@ -28,7 +29,7 @@ Aviation faces significant challenges, including environmental impact, energy co
 
 We believe that lighter-than-air technology deserves a new chapter.
 
-OpenAirShip aims to establish an international platform for researching, developing, and advancing technologies that could enable new possibilities in:
+OpenAirship aims to establish an international platform for researching, developing, and advancing technologies that could enable new possibilities in:
 
 - Sustainable transportation and mobility
 - Scientific research and atmospheric observation
@@ -65,15 +66,15 @@ We aim to:
 
 ---
 
-## 💡 Why Open Source?
+## 💡 Why ethical source-available?
 
 ### Innovation Through Collaboration
 
-Open-source development has transformed the way software and digital technologies are created.
+ethical source-available development has transformed the way software and digital technologies are created.
 
 We believe similar principles can create new opportunities in aerospace engineering and physical technology development.
 
-OpenAirShip embraces five fundamental principles:
+OpenAirship embraces five fundamental principles:
 
 | Principle | Our Approach |
 |---|---|
@@ -89,7 +90,7 @@ Where appropriate, technical documentation, CAD models, simulations, research re
 
 ## 🔬 Research & Technology Areas
 
-OpenAirShip is designed as a modular research initiative.
+OpenAirship is designed as a modular research initiative.
 
 Our research areas will evolve as the community grows and new scientific opportunities emerge.
 
@@ -123,7 +124,7 @@ Our research areas will evolve as the community grows and new scientific opportu
 - Sensor integration
 - Navigation systems
 - Simulation environments
-- Open-source engineering software
+- ethical source-available engineering software
 
 ### 5. Environmental & Sustainability Research
 
@@ -149,7 +150,7 @@ Our research areas will evolve as the community grows and new scientific opportu
 
 We believe large technological challenges should be approached through smaller, clearly defined research projects.
 
-OpenAirShip follows a modular development philosophy.
+OpenAirship follows a modular development philosophy.
 
 Each research area should be independently understandable, documented, and expandable.
 
@@ -172,7 +173,7 @@ The entire ecosystem grows through shared contributions.
 
 Aerospace engineering requires a strong commitment to safety, scientific rigor, and responsible development.
 
-These principles are fundamental to OpenAirShip.
+These principles are fundamental to OpenAirship.
 
 Our approach includes:
 
@@ -195,7 +196,7 @@ No technological ambition should come at the expense of responsible engineering.
 
 ### A Project Without Borders
 
-OpenAirShip is intended to become an international collaboration platform.
+OpenAirship is intended to become an international collaboration platform.
 
 We welcome participation from:
 
@@ -220,7 +221,7 @@ There are many ways to make a meaningful contribution.
 
 ### From an Open Idea to an International Research Ecosystem
 
-OpenAirShip will grow incrementally, building a solid scientific and organizational foundation.
+OpenAirship will grow incrementally, building a solid scientific and organizational foundation.
 
 ### Phase 1 — Foundation
 - [x] Licensing principles established with LICENSE.md
@@ -282,23 +283,23 @@ _The roadmap is an evolving framework, not a promise of specific technical achie
 
 Technological progress increasingly depends on interdisciplinary cooperation.
 
-Open-source software has transformed the development of digital technologies.
+ethical source-available software has transformed the development of digital technologies.
 
 Open hardware and collaborative research offer opportunities to extend similar principles into physical engineering.
 
 At the same time, sustainable mobility, energy efficiency, advanced materials, and autonomous systems are becoming increasingly important research areas.
 
-OpenAirShip wants to connect these developments.
+OpenAirship wants to connect these developments.
 
 **The opportunity is not just to participate in the future of aerospace. It is to help shape its foundations.**
 
 ---
 
-## 🤝 What Makes OpenAirShip Different?
+## 🤝 What Makes OpenAirship Different?
 
 ### A Shared Foundation Instead of a Closed Development Program
 
-OpenAirShip is not intended to be a conventional aerospace company.
+OpenAirship is not intended to be a conventional aerospace company.
 
 It is not limited to one aircraft design, one institution, or one commercial product.
 
@@ -323,7 +324,7 @@ We want to create an environment in which collaboration is more valuable than is
 
 ### Help Us Build the Foundation
 
-OpenAirShip is looking for its first contributors, collaborators, and founding partners.
+OpenAirship is looking for its first contributors, collaborators, and founding partners.
 
 We are particularly interested in connecting with:
 
@@ -335,7 +336,7 @@ We are particularly interested in connecting with:
 - University professors and researchers
 - PhD candidates and students
 - Makers and independent inventors
-- Open-source hardware enthusiasts
+- ethical source-available hardware enthusiasts
 - Research organizations
 - Industry partners
 - Foundations and potential supporters
@@ -384,7 +385,7 @@ Imagine new generations of scientists and engineers building upon work that othe
 
 Imagine sustainable lighter-than-air technologies emerging from years of collaborative research and scientific progress.
 
-This is the future OpenAirShip wants to help enable.
+This is the future OpenAirship wants to help enable.
 
 Not through one organization working alone, but through an international community building something together.
 
@@ -398,7 +399,7 @@ Every major technological initiative starts with an idea.
 
 But ideas become meaningful when people come together to explore them, challenge assumptions, share knowledge, and turn possibilities into reality.
 
-OpenAirShip is an invitation to participate in that process.
+OpenAirship is an invitation to participate in that process.
 
 We are looking for people who believe in:
 
@@ -422,21 +423,11 @@ Let's explore what becomes possible when we build together.
 
 ---
 
-# OpenAirShip
-
-### Building the Open Future of Lighter-Than-Air Technology.
-
-**An International Open-Source Research & Engineering Initiative**
-
-_Open Knowledge. Open Engineering. Shared Innovation._
-
----
-
 ## Project Status
 
 **Current Stage:** Initial Foundation & Community Building
 
-OpenAirShip is an emerging international research and engineering initiative.
+OpenAirship is an emerging international research and engineering initiative.
 
 Its technological ambitions are exploratory. Specific systems, designs, and concepts have not necessarily been developed, validated, or certified.
 

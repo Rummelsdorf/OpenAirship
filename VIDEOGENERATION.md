@@ -55,7 +55,7 @@ override any panel layout or wording template elsewhere in this file:
   it away.
 - **Voice introduces itself first, in one sentence:** the first spoken
   sentence is exactly the model introducing itself, e.g. "Hello, I am
-  Amy Medium by Piper TTS, welcome to OpenAirShip Weekly, week 50
+  Amy Medium by Piper TTS, welcome to OpenAirship Weekly, week 50
   2026." — with `VOICE_DISPLAY_NAME` and the derived week/year
   substituted (see Script & TTS). The title scene speaks **only** that
   sentence — no date-range sentence and **no agenda segment** follows;
@@ -71,14 +71,14 @@ override any panel layout or wording template elsewhere in this file:
 - **Clean full-screen window:** whenever an image is shown full screen,
   show it for at least 3 s and at most 7 s (default 5 s) with **no text
   overlay at all**, then fade the overlay in (per slideshow half where
-  applicable). Licences (e.g. CC BY) are always shown silently on screen
+  applicable). Licenses (e.g. CC BY) are always shown silently on screen
   in the credit overlay and are **never mentioned in the narration**.
   Exception: the title-background photo's credit strip is shown from
   the first frame (attribution outranks the clean window there).
 - **Disclaimers on screen only:** caveats, exclusions and evidence limits
   (concept/not-certified status, "not a real flight", "full text
   unavailable", "values not comparable", generated-content disclosure
-  beyond the title line, licence limits) are **shown on screen only**
+  beyond the title line, license limits) are **shown on screen only**
   (bullets, credits, notes, caveats slide) and are **never spoken**.
   The narration states facts; the screen carries the qualifications.
 - **Positive statements only in speech:** say only what something **is**,
@@ -98,7 +98,7 @@ terminology, and caveats:
 2. `README.md` — project status document
 3. `OpenAirship_TODO.md` — research TODO, key references, routine commands
 4. `materials_catalogue/README.md` — if materials are mentioned
-5. `airship-equation.md` — if buoyancy/scaling is visualised
+5. `airship-equation.md` — if buoyancy/scaling is visualiced
 6. `research/README.md` + `research/assets.jsonl` (filter `week` = `WEEK`) and
    that week's `research/YYYY-Www.md` digest — harvested visuals with
    per-asset `rights_status`, captions, credits, and page/figure numbers
@@ -143,7 +143,7 @@ terminology, and caveats:
   under the owner's download-all policy (`research/README.md`). This does
   **not** clear committing or publishing the media: binaries stay in
   gitignored `research/assets-local/<week>/` (or episode `media/`, also
-  uncommitted), and commit/publication still needs the licence check /
+  uncommitted), and commit/publication still needs the license check /
   human approval per the rights table — especially `link-only` press
   photos/video and CC BY-NC-ND figures (show those unmodified, local
   non-commercial use only).
@@ -221,7 +221,7 @@ terminology, and caveats:
   publisher CDN. Patterns verified on this workstation (2026-12-15):
   Elsevier OA figures at
   `https://ars.els-cdn.com/content/image/1-s2.0-<PII>-gr<N>_lrg.jpg`
-  (licence from the Crossref record — these papers proved CC BY /
+  (license from the Crossref record — these papers proved CC BY /
   CC BY-NC-ND, not paywalled, even when the ScienceDirect PDF itself
   bot-walls); MDPI figures at
   `https://mdpi-res.com/d_attachment/<journal>/…/html/images/<file>-g<NNN>.png`
@@ -271,9 +271,7 @@ terminology, and caveats:
 - `git log --since=<DATE_RANGE start> --oneline` and the diff stat for the
   same window; note which `checklist.md` tasks changed state and any
   `game/`, `physics/`, `materials_catalogue/`, or `examples/` changes.
-- Report only what the git history shows. Uncommitted working-tree changes
-  are not "progress" unless a human confirms them — label them as such or
-  omit them.
+- Report only what the git history shows.
 - **Visuals for this segment come from our own stock first** (see the
   own-stock rule in Factual rules): inventory
   `examples/RummelsdorfRL01/` (`*.mp4`, `renders/*.png`) before scripting,
@@ -283,17 +281,17 @@ terminology, and caveats:
   `09_sundeck_interior.png`/`10_staircase_gas_cells.png`, general week →
   `RummelsdorfRL01_flight.mp4` or `01_hero.png`). Use a muted trimmed
   full-screen video for motion plus ≥ 1 full-screen still; add `game/`
-  screenshots captured this run only as a supplement when the game
-  changed that week. Caption every own asset as unbuilt-concept imagery.
+  screenshots captured this run when the game changed that week.
+  Caption every own asset as artists rendition.
 
 ### Video structure (target `TARGET_MINUTES`, 1920×1080, 30 fps, 16:9)
 
 | # | Segment | Time | Content |
 |---|---|---|---|
-| 1 | Title | ~10 s | **First spoken sentence (one sentence only): the voice model introduces itself by name and week/year** (see Script & TTS — exactly "Hello, I am {{VOICE_DISPLAY_NAME}} by Piper TTS, welcome to OpenAirShip Weekly, week {{WEEK_NUMBER}} {{YEAR}}." for English), date range on screen only; **nothing else is spoken in this segment — no date-range sentence and no agenda segment; the first external item starts immediately after this sentence**; on-screen title shows narrator credit + "automatically generated research summary" disclosure |
+| 1 | Title | ~10 s | **First spoken sentence (one sentence only): the voice model introduces itself by name and week/year** (see Script & TTS — exactly "Hello, I am {{VOICE_DISPLAY_NAME}} by Piper TTS, welcome to OpenAirship Weekly, week {{WEEK_NUMBER}} {{YEAR}}." for English), date range on screen only; **nothing else is spoken in this segment — no date-range sentence and no agenda segment; the first external item starts immediately after this sentence**; on-screen title shows narrator credit + "automatically generated research summary" disclosure |
 | 2–4 | External items ×7 | <60 s each | Real photo/figure/video shown **full screen**, with credit + source URL in an overlay bar · what happened · why it matters for OpenAirship · source + date footer (text-only only when the on-screen reason required by the media-first rule applies) |
 | 5 | This repository this week | ~40 s | Commits, checklist movement, game/physics/materials changes — **visuals: own RL 01 stock footage first** (muted trimmed full-screen `flight`/`promo` clip and/or full-screen matching `renders/*.png`, truthfully captioned as unbuilt-concept imagery; text-only permitted only under the documented own-stock exception) |
-| 6 | Deep dive | ~50 s | One topic visualised (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
+| 6 | Deep dive | ~50 s | One topic visualiced (e.g. buoyancy/scaling chart from `airship-equation.md`, L³-vs-L² chart) with assumptions stated on screen |
 | 7 | Risks & next week | ~25 s | Open questions from `checklist.md` §11 (formerly §9) touched this week; what to watch |
 | 8 | This week in airship history | ~40 s | Verified on-this-week anniversary (or labelled non-anniversary fallback): event, full date, why it matters today, full-screen archival image where rights permit, source footer |
 | 9 | Sources & caveats | ~15 s | Full source list (short form) + concept-phase/not-certified/estimates-not-allowables caveats |
@@ -383,7 +381,7 @@ if time is short, shorten other segments first; never drop it.
   needed to discuss a specific claim — not a reproduction of the article.
   Footer must give short citation + page/figure/table number, matching the
   `sources.json` entry (`pages_used`, `figures_used`, `access_basis`).
-  If the licence/access basis is unclear, do not copy the figure:
+  If the license/access basis is unclear, do not copy the figure:
   recreate the chart/diagram from the underlying facts in
   Matplotlib/Pillow, or drop the visual. Keep downloaded PDFs and
   extracted stills as uncommitted intermediates unless a human approves
@@ -411,7 +409,7 @@ if time is short, shorten other segments first; never drop it.
   image (each slideshow half included) is shown for 3–7 s (default 5 s)
   with no overlay at all before the overlay fades in — fade the
   overlay's alpha channel, never the plain `fade` filter on the
-  composite (that darkens colours). Licence lines sit in the credit
+  composite (that darkens colours). License lines sit in the credit
   overlay only and are never spoken. The title-background photo is the
   one exception to the clean window: its credit strip sits at the top
   of the frame from the first frame on — attribution must never be
@@ -456,7 +454,7 @@ if time is short, shorten other segments first; never drop it.
   dates are spelled out as words for TTS** — never dotted ordinals
   ("7. Dezember 2026" sounds bad), e.g. "am siebten Dezember
   zweitausendsechsundzwanzig" (week/year in the intro sentence keep the
-  template digits). **Licence names are never spoken** — they appear
+  template digits). **License names are never spoken** — they appear
   only silently in the on-screen credit overlay. **No spoken
   disclaimers, positive statements only:** narration says what something
   is, never what it is not; every exclusion/limitation moves to the
@@ -484,11 +482,11 @@ if time is short, shorten other segments first; never drop it.
   `{{VOICE_DISPLAY_NAME}}`, `{{WEEK_NUMBER}}` and `{{YEAR}}` — derive
   week/year from `{{WEEK}}`, e.g. `2026-W50` → week 50, 2026):
   - `en_US-amy-medium` (display name "Amy Medium") →
-    *"Hello, I am Amy Medium by Piper TTS, welcome to OpenAirShip
+    *"Hello, I am Amy Medium by Piper TTS, welcome to OpenAirship
     Weekly, week {{WEEK_NUMBER}} {{YEAR}}."*
   - `de_DE-thorsten-high` (display name "Thorsten High") →
     *"Hallo, ich bin Thorsten High von Piper TTS, willkommen zu
-    OpenAirShip Weekly, Woche {{WEEK_NUMBER}} {{YEAR}}."*
+    OpenAirship Weekly, Woche {{WEEK_NUMBER}} {{YEAR}}."*
   - fallback `de_DE-thorsten_emotional-medium` (display name
     **"Thorsten Emotional Medium"**, never "Thorsten High") → the same
     German sentence with that display name substituted.
@@ -496,7 +494,7 @@ if time is short, shorten other segments first; never drop it.
   reference-voice cloning, per-sentence generation) the same single
   first sentence names that engine/voice instead, e.g. German:
   *"Hallo, ich bin die Stimme von Chatterbox TTS, willkommen zu
-  OpenAirShip Weekly, Woche {{WEEK_NUMBER}} {{YEAR}}."* — prefer
+  OpenAirship Weekly, Woche {{WEEK_NUMBER}} {{YEAR}}."* — prefer
   Chatterbox when Piper mangles the other language's words/names in a
   mixed-language episode (its multilingual model handles them better).
   This is one sentence — do not add a second intro sentence, and do not
@@ -589,7 +587,7 @@ videos/weekly/{{WEEK}}/
   audio/           # per-scene Piper wavs (intermediate)
   subtitles.srt
   thumbnail.png
-  openairship-weekly-{{WEEK}}.mp4
+  OpenAirship-weekly-{{WEEK}}.mp4
   README.md        # episode notes: date range, language, tools, known limitations
 ```
 
@@ -617,10 +615,10 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
       stretch); every non-16:9 still is cover-scaled with one dimension
       at 100 % and panned left-to-right (wide) or top-to-bottom (tall) —
       verified on first/middle/last frames extracted from the final MP4.
-- [ ] **Clean window + silent licences:** every full-screen image (each
+- [ ] **Clean window + silent licenses:** every full-screen image (each
       slideshow half) is shown overlay-free for 3–7 s before the overlay
       fades in (verified on frames at ~2 s and ~8 s into each media
-      scene); no licence is mentioned in the narration (licence text
+      scene); no license is mentioned in the narration (license text
       only in the on-screen credit), and German narration dates are
       spelled out as words with no dotted ordinals.
 - [ ] **No spoken disclaimers, positive speech only:** the narration
@@ -634,7 +632,7 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
       entry opened this run, dated within `DATE_RANGE` (or labelled older).
 - [ ] Any PDF still is a legible tight crop (not a shrunken full page) with
       page/figure/table number in the footer and access basis recorded;
-      no unclear-licence figure was copied instead of recreated.
+      no unclear-license figure was copied instead of recreated.
 - [ ] "This week in airship history" segment present towards the end
       (after Risks, before Sources) with a verified full historical date;
       any non-anniversary fallback is labelled as such — no date was
@@ -660,9 +658,9 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
       with its true date/credit; no B-roll is presented as footage of an
       event it does not show.
 - [ ] **Voice-model introduction first:** the first spoken sentence is
-      the single template sentence naming the actual Piper model
-      ("Hello, I am {{VOICE_DISPLAY_NAME}} by Piper TTS, welcome to
-      OpenAirShip Weekly, week {{WEEK_NUMBER}} {{YEAR}}." — Amy Medium /
+      the single template sentence naming the actual voice/TTS model
+      ("Hello, I am {{VOICE_DISPLAY_NAME}} by {{TTS_COMPANY}}], welcome to
+      OpenAirship Weekly, week {{WEEK_NUMBER}} {{YEAR}}." — Amy Medium /
       Thorsten High / Thorsten Emotional Medium as loaded), the first
       subtitle line is that exact sentence, and the title slide shows
       the same narrator credit plus the "automatically generated"
@@ -670,12 +668,7 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
 - [ ] **Own stock in the REPO segment:** ≥ 1 item from
       `examples/RummelsdorfRL01/` (`*.mp4` preferred, `renders/*.png`
       stills, all shown full screen) is used and truthfully captioned as
-      unbuilt-concept imagery, unless
-      the episode README documents that no inventoried own asset fit the
-      week's changes; no own footage is presented as an external event or
-      real flight. Count own-stock items in the final report.
-- [ ] Caveats slide present; scope A/B, helium/hydrogen, and
-      estimates-not-allowables stated correctly.
+      artists rendition.
 - [ ] Thumbnail/title/date/week all correct; "automatically generated"
       disclosure shown (never "AI generated").
 
@@ -742,7 +735,7 @@ Check before use (`command -v <tool>`); versions may change.
   still when sharpness matters).
 - **Voice-identity trap:** if the first (single) sentence is not exactly
   "Hello, I am <actual Piper display name> by Piper TTS, welcome to
-  OpenAirShip Weekly, week <number> <year>." (including the
+  OpenAirship Weekly, week <number> <year>." (including the
   Emotional-Medium fallback name), the intro fails the quality gate even
   if the episode otherwise sounds fine.
 - **Panel/stretch trap:** shrinking a photo/figure into a side panel, or
