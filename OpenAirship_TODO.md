@@ -2,7 +2,7 @@
 # Regular routine for airship design progress tracking
 
 ## Project: Rummelsdorf/OpenAirship
-## Last reviewed: 2026-12-14
+## Last reviewed: 2026-12-17
 
 ### Phase 1 — Immediate (within current project)
 - [ ] Update material specifications with modern composites (carbon fiber/titanium vs. aluminum)
