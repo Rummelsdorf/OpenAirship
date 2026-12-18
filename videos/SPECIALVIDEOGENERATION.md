@@ -88,14 +88,18 @@ dropped rather than narrated from title/abstract alone.
 
 - Select **36–42 items** from the 48-item featured pool (+ any top-up
   keeps) to fit `TARGET_MINUTES` at ~130–150 spoken words/minute.
-  Clustered flood topics (station-keeping/control variants, design
-  optimisation variants) are narrated as **one trend item each** with
-  the dossier's exemplar references on screen — never as item-per-paper
-  segments.
+  Items are arranged **chronologically** by event date across the full
+  cut; topic clustering is removed — each item appears in its temporal
+  order rather than grouped by theme (e.g. propulsion papers interspersed
+  with design papers according to their dates). Clustered flood topics
+  (station-keeping/control variants, design optimisation variants) are
+  narrated as **one trend item each** with the dossier's exemplar
+  references on screen, but placed at their chronological position — never
+  as item-per-paper segments contiguous in thematic blocks.
 - Record the selection in the episode `README.md`: items used (with
-  dates), pool items dropped and why (time, cluster representative kept
-  instead, or — under the enhanced rule below — no image/video/PDF
-  obtainable), and any top-up items added.
+  dates), pool items dropped and why (time, chronological position,
+  or — under the enhanced rule below — no image/video, PDF or abstract
+  screenshot obtainable), and any top-up items added.
 - **Enhanced media-first rule (special override — stricter than the
   base spec, owner direction 2026-12-17):** the special includes
   **only external items that provide at least one image or video** —
@@ -103,10 +107,12 @@ dropped rather than narrated from title/abstract alone.
   item, downloaded and opened/inspected this run, shown full screen
   with credit + source on screen (target 2 stills or a slideshow/video
   per item, as in the base spec). **No text-only external items:**
-  the base spec's text-only exception does not apply here. An item
+  the base spec's text-only exception does not apply here (an abstract
+  screenshot under the exception below counts as an image, not as a
+  text-only slide). An item
   for which no image/video can be obtained is **dropped**, however
   valuable the research — its drop is recorded in the episode
-  `README.md` selection record. **Sole exception — PDF research:**
+  `README.md` selection record. **Exception 1 — PDF research:**
   a valuable research item with no obtainable image/video may still
   appear if a **PDF of it was legitimately obtained and opened this
   run**; it is then shown as a rendered PDF still (title page and/or
@@ -116,13 +122,27 @@ dropped rather than narrated from title/abstract alone.
   gentle zoom across the crop over the scene duration, always
   full-frame covering (never shrink-to-fit, never stretch; figure
   labels legible at first/middle/last sampled frames). If neither
-  image/video nor PDF can be obtained, the item is dropped.
+  image/video nor PDF can be obtained, the abstract-screenshot
+  exception below may still apply; otherwise the item is dropped.
   Pre-harvested `2026-YEAR-001…006` and `2026-W50-*` assets are
   link-only: local embed with credit is the default;
   publication/commit still needs licence clearance (base rights
   table). The Sceye route map (`2026-YEAR-003`) is **recreated** from
   the PR Newswire facts (labelled recreation) rather than embedded;
   the Sceye item itself qualifies via its launch/mission photos.
+  **Exception 2 — published-abstract screenshots (owner direction
+  2026-12-18):** a valuable research item with neither image/video nor
+  an obtainable PDF may still appear if its **published abstract is
+  publicly readable** on the publisher's DOI landing page. Capture a
+  legible screenshot crop of the title + abstract this run (no
+  cookie/consent overlays, navigation chrome or paywall UI), show it
+  full screen with publisher + DOI (short form) on screen, and animate
+  it with the same **Ken Burns effect** as the PDF exception (slow pan
+  and/or gentle zoom, always full-frame covering, never shrink-to-fit
+  or stretched; text legible at first/middle/last sampled frames).
+  Record the capture URL and access basis in `sources.json`. This is
+  the last resort: if an image/video, a PDF, or a readable abstract
+  cannot be obtained, the item is still dropped.
 
 ### Special structure (1920×1080, 30 fps, 16:9; scale proportionally to `TARGET_MINUTES`)
 
@@ -131,14 +151,13 @@ dropped rather than narrated from title/abstract alone.
 | 1 | Title | ~10 s | **One spoken sentence only:** the voice introduces itself and the special (template below); window dates on screen only; no agenda follows; first item starts immediately after |
 | 2 | Pathfinder 1 — the returning rigid | ~6 min | Salinas first away-landing + Castle farthest-inland (already-seen) + 2026 flight-test expansion arc; LTA design/category posts as context |
 | 3 | Sceye ST1 — the stratospheric Pacific crossing | ~8 min | 30-day/≈30,000 km round trip, SoftBank direct-to-device + edge-computing demos, recreated route map, laser/FSO relay tests |
-| 4 | Programmes & industry | ~7 min | DRDO 21 km test; Flying Whales (funding, Canada/Mexico, LCA60T posts); HAV (Freighter vision, WepTac JV) — business/development progress, no flight-test claims beyond sources |
+| 4 | Programmes & industry | ~7 min | DRDO 21 km test; Flying Whales (funding, CARAC, LCA60T posts); HAV (Freighter vision, WepTac JV) — business/development progress, no flight-test claims beyond sources |
 | 5 | Design & aerodynamics | ~8 min | Tri-lobed hulls, Munk added-mass framework, sizing-for-flying-qualities, CFD semi-rigid full-envelope control, STRATOS tool (already-seen), shape generation |
 | 6 | Envelope & materials | ~7 min | Biaxial testing, volume deformation, fatigue, heat-sealing/permeation, radiative cooling, CFRP spokes (metadata-only items stay general) |
 | 7 | Guidance, control, propulsion & energy | ~10 min | Digital-twin RL, ionic-wind demo, servo-elastic control, slipstream rudder (already-seen), station-keeping trend cluster; energy: phase-change buoyancy, SOC-SOH (already-seen), reachable-set day/night; comms highlight: 103 Gbps FSO link |
 | 8 | Science missions & the exotic | ~5 min | In-situ HONO measurements, CERN robotic airship, tethered rescue cabin, Mars airship trade study |
-| 9 | Deep dive — the year in numbers | ~3 min | One recreated chart from dossier counts (e.g. featured items by theme, or flight-milestone timeline), assumptions/labels on screen; values are counts from the dossier, labelled as such |
-| 10 | Risks & outlook | ~2 min | Open questions (`checklist.md` §11) and source-stated next steps (e.g. Sceye multimonth 2027 plans) — positive statements only in speech (base rule) |
-| 11 | Sources & farewell | ~20 s held, farewell **spoken over the sources slide(s)** | Full source list for the special (short form) + caveats shown on screen; paginate across slides if needed. **No separate farewell/closing slide:** the spoken farewell plays while the sources slide(s) are on screen, ending with the hook as the **last spoken words** while the sources remain visible: "For Science!" / "Für die Wissenschaft!" (templates below). No source/citation is ever spoken — the only speech over this segment is the farewell prose |
+| 9 | Deep dive — the year in numbers | ~1 min (max 60 s) | One recreated chart from dossier counts (e.g. featured items by theme, or flight-milestone timeline), assumptions/labels on screen; values are counts from the dossier, labelled as such |
+| 10 | Sources & farewell | ~20 s held, farewell **spoken over the sources slide(s)** | Full source list for the special (short form) + caveats shown on screen; paginate across slides if needed. **No separate farewell/closing slide:** the spoken farewell plays while the sources slide(s) are on screen, ending with the hook as the **last spoken words** while the sources remain visible: "For Science!" / "Für die Wissenschaft!" (templates below). No source/citation is ever spoken — the only speech over this segment is the farewell prose |
 
 Segment times are indicative and scale to `TARGET_MINUTES`; the Sources
 segment (11) is held runtime (farewell spoken over it) and counts toward
@@ -153,9 +172,9 @@ applies — the footer centre shows **only the current agenda point**,
 compressed to one word, for every scene of its segment (no other
 labels visible, no strip). Special labels in segment order: `Intro`,
 `Pathfinder`, `Sceye`, `Industry`, `Design`, `Materials`, `Guidance`,
-`Science`, `Numbers`, `Outlook`, `Sources` (visual position indicator
+`Science`, `Numbers`, `Sources` (visual position indicator
 only; still no spoken agenda segment). The base bottom-edge
-**progress bar** also applies: 11 blocks (one per label above),
+**progress bar** also applies: 10 blocks (one per label above),
 widths proportional to final durations, words nowhere on the bar —
 during the Sources+farewell segment the final `Sources` block fills
 to full.
@@ -241,13 +260,14 @@ farewell; substitute the actual voice model name):
   title + credit + footer; a bullet appears only when its content is
   not spoken (caveat/disclaimer/label). If the narration speaks a
   point's gist, that point gets no on-screen bullet (base rule).
-- **PDF Ken Burns (exception items only):** rendered PDF stills move
-  with a slow Ken Burns pan/zoom across the tight crop for the scene
-  duration (cover-scaled, frame always fully covered — vertical pans
-  for tall crops, gentle zoom ≤ ~1.15×; check first/middle/last
-  frames for label legibility). This is the enhanced media-first
-  rule's PDF exception treatment, not a substitute for real
-  image/video where those exist.
+- **PDF/abstract Ken Burns (exception items only):** rendered PDF
+  stills and published-abstract screenshots move with a slow Ken Burns
+  pan/zoom across the tight crop for the scene duration (cover-scaled,
+  frame always fully covered — vertical pans for tall crops, gentle
+  zoom ≤ ~1.15×; check first/middle/last frames for label
+  legibility). This is the enhanced media-first rule's PDF and
+  abstract exception treatment, not a substitute for real image/video
+  where those exist.
 - Deep-dive chart (segment 9) is a **recreated** graphic labelled as
   such (sentence case), built from dossier counts stated in
   `../research/2026-year-review.md` — counts are of the research pool,
@@ -302,11 +322,14 @@ All base-spec gate items apply unchanged. Additionally:
 - [ ] **Enhanced media-first:** every external item in the cut has
       ≥1 real image/video **or** qualifies via the PDF exception
       (legitimately obtained PDF, tight rendered still with Ken Burns
-      pan/zoom, page/figure + access basis recorded) — verified per
-      item from the final MP4 frames; **zero text-only external
-      items** (the base text-only exception is overridden here), and
-      every pool item dropped for lack of media is named in the
-      episode `README.md` selection record.
+      pan/zoom, page/figure + access basis recorded) **or** via the
+      abstract-screenshot exception (legible published-abstract crop,
+      publisher + DOI on screen, Ken Burns pan/zoom, capture URL +
+      access basis recorded) — verified per item from the final MP4
+      frames; **zero un-excepted text-only external items** (the base
+      text-only exception is overridden here), and every pool item
+      dropped for lack of media is named in the episode `README.md`
+      selection record.
 - [ ] Selection record in episode `README.md` lists every pool item
       used/dropped/clustered and the top-up outcome (items found or
       explicit zero-yield statement with window).
@@ -340,11 +363,11 @@ All base-spec gate items apply unchanged. Additionally:
 - [ ] **Footer centre agenda word:** centre footer shows **only**
       the current segment's label as exactly one word (`Intro`,
       `Pathfinder`, `Sceye`, `Industry`, `Design`, `Materials`,
-      `Guidance`, `Science`, `Numbers`, `Outlook`, `Sources`), legible,
+      `Guidance`, `Science`, `Numbers`, `Sources`), legible,
       with no other agenda labels visible — verified on extracted
       frames from the first, a middle, and the Sources segment
       (farewell-over-sources scene centre = `Sources` only).
-- [ ] **Bottom-edge progress bar:** 11 blocks (one per special agenda
+- [ ] **Bottom-edge progress bar:** 10 blocks (one per special agenda
       label) ∝ final segment durations on every scene — completed
       solid, current bright and advancing per scene, upcoming faint,
       no text, present through clean windows, full at the final
@@ -355,8 +378,8 @@ All base-spec gate items apply unchanged. Additionally:
 
 Follow `AGENTS.md` §8 plus the base spec's video-specific additions,
 and add: item count selected vs pool (and cluster groupings), top-up
-yield, per-item media verification (image/video vs PDF-Ken-Burns
-exception vs dropped-for-media), sources-on-screen-during-farewell
+yield, per-item media verification (image/video vs PDF/abstract
+Ken-Burns exception vs dropped-for-media), sources-on-screen-during-farewell
 verification (no separate farewell slide, no citation spoken),
 farewell-hook verification (exact final spoken words + language form
 used, umlaut vs ASCII), and the final MP4 filename after rename.
