@@ -196,7 +196,8 @@ terminology, and caveats:
 - Every external claim must trace to a source you actually opened this run.
   Record it in `sources.json` (see layout below): title, publisher,
   publication date, URL, date accessed, one-line `why_it_matters`, and —
-  if a PDF still is used — page/figure/table numbers and access basis.
+  if a PDF still is used — page/figure/table numbers and access basis;
+  if an abstract screenshot is used, the capture URL and access basis.
 - Summarise sources in your own words (2–5 sentences per item on screen).
 - **Media-first (mandatory; owner direction 2026-12-14/15 after the text-only
   2026-W50 episode):** every external/history item must show real media of
@@ -216,6 +217,16 @@ terminology, and caveats:
   why (e.g. "publisher full text unavailable — schematic recreated") and
   the episode `README.md` must list the item as media-missing. Never emit
   a silent text-only episode because harvesting was skipped.
+  For a research item whose full text/PDF is unobtainable but whose
+  **published abstract is publicly readable** on the publisher's DOI
+  landing page, a legible screenshot crop of the title + abstract
+  captured this run (no cookie/consent overlays, navigation chrome or
+  paywall UI) counts as the item's image: show it full screen with
+  publisher + DOI (short form) on screen and animate it with a slow
+  **Ken Burns** pan/zoom (cover-scaled, never shrink-to-fit or
+  stretched; text legible at first/middle/last sampled frames). Record
+  the capture URL and access basis in `sources.json`. This is a last
+  resort before the text-only slide.
   *Local embed vs publication:* embedding locally downloaded media in the
   local (unpublished) episode MP4 with on-screen credit is the default
   under the owner's download-all policy (`research/README.md`). This does
@@ -473,6 +484,14 @@ if time is short, shorten other segments first; never drop it.
   Matplotlib/Pillow, or drop the visual. Keep downloaded PDFs and
   extracted stills as uncommitted intermediates unless a human approves
   committing them.
+- **Published-abstract screenshots:** when only the abstract is publicly
+  readable (publisher DOI page), capture a legible title + abstract crop
+  and treat it like a PDF text still: full screen, Ken Burns pan/zoom
+  across the crop for the scene duration (cover-scaled; vertical pans
+  for tall crops; gentle zoom ≤ ~1.15×), footer with short citation +
+  DOI, matching the `sources.json` entry (`capture_url`,
+  `access_basis`). Never include cookie/consent overlays, navigation
+  chrome or paywall UI.
 - **History segment styling:** typewriter/archival-card treatment in the
   same Courier bold face — e.g. a stamp-like header "This week in
   airship history — <day month year>" (sentence case — never all caps) —
@@ -809,6 +828,11 @@ approvals, and staging discipline: `AGENTS.md` §2/§3/§6).
 - [ ] Any PDF still is a legible tight crop (not a shrunken full page) with
       page/figure/table number in the footer and access basis recorded;
       no unclear-license figure was copied instead of recreated.
+- [ ] Any abstract screenshot is a legible crop of the title + published
+      abstract (no cookie/consent overlays, navigation chrome or paywall
+      UI) with publisher + DOI in the footer, Ken Burns pan/zoom applied,
+      and capture URL + access basis recorded; it was used only when no
+      image/video/PDF of the item was obtainable.
 - [ ] "This week in airship history" segment present towards the end
       (after Risks, before Sources) with a verified full historical date;
       any non-anniversary fallback is labelled as such — no date was
