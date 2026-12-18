@@ -9,7 +9,7 @@ people still alive.
 - **Francesco Lana de Terzi** (1631-12-10 - 1687-02-26): Jesuit physicist whose 1670 *Prodromo* proposed an "aerial ship" - a boat lifted by four evacuated copper spheres - the earliest known airship concept.
 - **Joseph-Michel Montgolfier** (1740-08-26 - 1810-06-26): co-inventor of the Montgolfière hot-air balloon, which made the first confirmed crewed ascent in 1783; also invented the hydraulic ram.
 - **Jacques-Étienne Montgolfier** (1745-01-06 - 1799-08-02): co-inventor of the hot-air balloon, who himself made the first confirmed crewed ascent on 21 November 1783.
-- **Jacques Charles** (1746 - 1823): physicist who launched the first hydrogen balloon on 1 December 1783 and equipped it with the gas valve, ballast and barometer that became standard lighter-than-air instruments, reaching about 3,000 m.
+- **Jacques Charles** (1746-11-12 - 1823-04-07): physicist who launched the first hydrogen balloon on 1 December 1783 and equipped it with the gas valve, ballast and barometer that became standard lighter-than-air instruments, reaching about 3,000 m.
 - **Jean-Pierre Blanchard** (1753-07-04 - 1809-03-07): pioneer who made the first balloon crossing of the English Channel with John Jeffries in 1785, experimented with hand-cranked propellers on balloons, and made the first balloon flight in the Americas (1793).
 - **Jean-Baptiste Meusnier** (1754-06-19 - 1793-06-13): military engineer whose 1783 dirigible design - streamlined envelope, air ballonets, propellers and rudder - anticipated the architecture of later airships.
 - **George Cayley** (1773-12-27 - 1857-12-15): English engineer who set out the principles of aerial navigation, designed an "aerial carriage" airship, and built the first successful crewed glider.
@@ -21,8 +21,8 @@ people still alive.
 - **Arthur Krebs** (1850-11-16 - 1935-03-21): engineer who co-designed the motor and control of *La France*, the first airship with a controlled closed-circuit flight.
 - **David Schwarz** (1850-12-07 - 1897-01-13): Austro-Hungarian inventor who built the first all-metal rigid airship; it flew at Tempelhof in November 1897, shortly after his death, and its aluminium structure influenced Count Zeppelin's designs.
 - **Walter Wellman** (1858-11-03 - 1934-01-31): American journalist and explorer who led airship attempts at the North Pole and the first Atlantic crossing (1907-1910) aboard the *America*.
-- **Marie Surcouf** (1863-05-19 - 1928): French balloonist and feminist who founded *La Stella*, the first women's aeronautics club, in 1909.
-- **Melvin Vaniman** (1866 - 1912): engineer who designed the propulsion of Wellman's *America* and died in 1912 when the airship *Akron* exploded over the Atlantic seaboard.
+- **Marie Surcouf** (1863-05-19 - 1928-03-11): French balloonist and feminist who founded *La Stella*, the first women's aeronautics club, in 1909.
+- **Melvin Vaniman** (1866-10-30 - 1912-07-02): American aviator and panoramic photographer who joined Walter Wellman's *America* airship attempts and died in 1912 when the airship *Akron* exploded off Atlantic City.
 - **Hugo Eckener** (1868-08-10 - 1954-08-14): Zeppelin commander and chairman who flew the Graf Zeppelin around the world in 1929, to the Arctic in 1931, and delivered the Los Angeles across the Atlantic in 1924 - the most successful airship operator of the era.
 - **Roald Amundsen** (1872-07-16 - 1928-06-18): polar explorer who made the 1926 Norge airship flight over the North Pole with Ellsworth and Nobile, and who died in 1928 while searching for Nobile's *Italia*.
 - **Alberto Santos-Dumont** (1873-07-20 - 1932-07-23): Brazilian aviator in Paris who designed a series of steerable hydrogen airships (Nos. 1-9) and won the 1901 Deutsch de la Meurthe prize by circling the Eiffel Tower with No. 6 in about 30 minutes.

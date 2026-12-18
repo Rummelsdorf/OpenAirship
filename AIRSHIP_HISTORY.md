@@ -41,12 +41,14 @@ segment in any given week of the year.
 | 63 | 4 Mar 1936 | LZ 129 Hindenburg makes her maiden test flight from Friedrichshafen with 87 people aboard. | First flight |
 | 66 | 7 Mar 1809 | Jean-Pierre Blanchard dies. | Death |
 | 67 | 8 Mar 1917 | Ferdinand von Zeppelin dies. | Death |
+| 70 | 11 Mar 1928 | Marie Surcouf dies. | Death |
 | 70 | 11 Mar 1933 | USS Macon (ZRS-5) is christened at Akron, Ohio, by Jeanette Whitton Moffett. | Milestone |
 | 73 | 14 Mar 1919 | British rigid airship R.34 makes her first flight. | First flight |
 | 76 | 17 Mar 2014 | Goodyear's first Zeppelin NT airship makes its first flight. | Modern revival |
 | 80 | 21 Mar 1935 | Arthur Krebs dies. | Death |
 | 84 | 25 Mar 1778 | Sophie Blanchard, professional balloonist, is born. | Birth |
 | 94 | 4 Apr 1933 | USS Akron (ZRS-4) crashes into the Atlantic off New Jersey in stormy weather, killing 73 of the 76 people aboard — the deadliest rigid-airship accident. | Disaster |
+| 97 | 7 Apr 1823 | Jacques Charles dies. | Death |
 | 103 | 13 Apr 1905 | Charles Renard dies. | Death |
 | 104 | 14 Apr 1882 | Henri Giffard dies. | Death |
 | 111 | 21 Apr 1933 | USS Macon (ZRS-5) makes her first flight. | First flight |
@@ -70,6 +72,7 @@ segment in any given week of the year.
 | 177 | 26 Jun 1810 | Joseph-Michel Montgolfier dies. | Death |
 | 179 | 28 Jun 1910 | LZ 7 Deutschland is lost, nine days after her first flight. | Loss |
 | 183 | 2 Jul 1900 | Zeppelin LZ 1, the first rigid airship, makes its first flight from a floating hangar on Lake Constance. | First flight |
+| 183 | 2 Jul 1912 | Melvin Vaniman dies in the Akron airship explosion off Atlantic City, New Jersey. | Death |
 | 183 | 2 Jul 1919 | R.34 departs East Fortune, Scotland, for America — beginning the first westbound transatlantic flight by airship. | Voyage |
 | 185 | 4 Jul 1753 | Jean-Pierre Blanchard, balloonist and first Channel crosser, is born. | Birth |
 | 187 | 6 Jul 1819 | Sophie Blanchard dies. | Death |
@@ -116,9 +119,11 @@ segment in any given week of the year.
 | 292 | 19 Oct 1901 | Alberto Santos-Dumont flies his No. 6 airship around the Eiffel Tower and back in about 30 minutes, winning the Deutsch de la Meurthe prize. | Milestone |
 | 297 | 24 Oct 2024 | LTA Research's Pathfinder 1 rigid airship makes its first flight. | Modern revival |
 | 299 | 26 Oct 1877 | Gaetano Arturo Crocco, Italian airship engineer, is born. | Birth |
+| 303 | 30 Oct 1866 | Melvin Vaniman, airship adventurer and panoramic photographer, is born. | Birth |
 | 303 | 30 Oct 1979 | Barnes Wallis dies. | Death |
 | 307 | 3 Nov 1858 | Walter Wellman, airship explorer, is born. | Birth |
 | 307 | 3 Nov 1897 | David Schwarz's all-metal rigid-envelope airship makes its test flight at Berlin-Tempelhof, piloted by Ernst Jägels. | First flight |
+| 316 | 12 Nov 1746 | Jacques Charles, hydrogen-balloon pioneer, is born. | Birth |
 | 320 | 16 Nov 1850 | Arthur Krebs, engineer of *La France*, is born. | Birth |
 | 320 | 16 Nov 1909 | DELAG (Deutsche Luftschiffahrts-Aktiengesellschaft) is founded — the world's first airline, created to operate passenger Zeppelins. | Milestone |
 | 325 | 21 Nov 1917 | Zeppelin LZ 104 (L 59), the 'Africa Ship', successfully departs on its long-distance resupply mission to the besieged German garrison in East Africa. | Voyage |
