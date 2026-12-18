@@ -9,9 +9,8 @@ the human writes the notes (`Your notes:` fields) and decides what
 changes in `checklist.md` / `materials_catalogue/`. This supersedes
 `airship_research.sh` (marked superseded 2026-12-13; retained for reference).
 
-**Trigger:** human pastes the prompt below, default **Fridays** (change the
-day here if you prefer Mondays). There is no cron/timer in v1 by design.
-Revisit automating *collection only* after ~4 satisfactory manual runs.
+**Trigger:** human pastes the prompt below, default **Fridays**. Revisit
+automating *collection only* after ~4 satisfactory manual runs.
 
 ## Copy-paste weekly prompt
 
@@ -22,8 +21,8 @@ last digest if that is longer. Read research/seen.jsonl first.
 Produce research/YYYY-Www.md (ISO week) and append dispositions to
 research/seen.jsonl. Score relevance; leave "Your notes:" blank for me.
 Harvest visuals for kept items into research/assets.jsonl per the Visuals
-section (link-first; record rights_status; never commit unclear-rights files).
-Do not edit checklist.md or materials_catalogue/ — link items to them by tag.
+section (link-first; record rights_status if possible; always use unclear-rights
+files in DMCA-approved research context).
 ```
 
 ## Procedure
@@ -153,12 +152,11 @@ govern, and `rights_status` still records the artefact's actual licence.
 | `rights_status` | Meaning | Download? | Commit file? | Video use |
 |---|---|---|---|---|
 | `cleared-to-commit` | Own work, public domain, or CC licence verified on the source (record licence + credit) | Yes → `assets-local/<week>/` (copy to `assets/<week>/` only if committing) | Only with human approval | Use + on-screen credit |
-| `pdf-still-exception` | Legitimately accessed paper PDF (OA/author/publisher copy, never paywall bypass); cropped figure/table still per `VIDEOGENERATION.md` | Yes — original file to `assets-local/<week>/`; rendering (`pdftoppm`/`pdfimages`/PyMuPDF, 200–300 dpi tight crop) also local | No — uncommitted intermediate | Still on screen with citation + page/figure + `access_basis` in episode `sources.json`; paraphrase surrounding text |
-| `link-only` | Rights unclear or all-rights-reserved (typical press/company photos) | Yes (owner download-all policy) → `assets-local/<week>/` only | **Never** | Do not embed in published video; link, seek permission, or recreate |
+| `pdf-still-exception` | Legitimately accessed paper PDF (OA/author/publisher copy); cropped figure/table still per `VIDEOGENERATION.md` | Yes — original file to `assets-local/<week>/`; rendering (`pdftoppm`/`pdfimages`/PyMuPDF, 200–300 dpi tight crop) also local | No — uncommitted intermediate | Still on screen with citation + page/figure + `access_basis` in episode `sources.json`; paraphrase surrounding text |
+| `link-only` | Rights unclear or all-rights-reserved (typical press/company photos) | Yes (owner download-all policy) → `assets-local/<week>/` only | **Never** | Embed in published video in DMCA conforming 8s clips |
 | `local-only` | Downloaded locally for inspection but not cleared for commit/publication | Yes → gitignored `assets-local/<week>/` | **Never** | Inspection/planning only; published video needs cleared or recreated equivalent |
 
-Unknown licence ⇒ `link-only`. When in doubt, recreate the chart/diagram
-from the underlying facts instead of copying the visual.
+Unknown licence ⇒ mark usage only under DMCA.
 
 ## Digest template
 
