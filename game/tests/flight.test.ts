@@ -1,0 +1,197 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_DESIGN } from '../src/data';
+import { evaluateDesign } from '../src/physics';
+import {
+  createFlightState,
+  finLiftCoefficient,
+  flightMassProperties,
+  neutralControls,
+  staticLiftKg,
+  stepFlight,
+  windVelocity,
+  type FlightControls,
+  type FlightEnvironment,
+  type FlightState,
+} from '../src/flight';
+
+const CALM: FlightEnvironment = {
+  windEastMps: 0,
+  windNorthMps: 0,
+  gust: 0,
+  timeSeconds: 0,
+};
+
+const METRICS = evaluateDesign(DEFAULT_DESIGN);
+const DT = 1 / 120;
+
+function run(
+  state: FlightState,
+  controls: FlightControls,
+  seconds: number,
+  env: FlightEnvironment = CALM,
+): FlightState {
+  let current = state;
+  const steps = Math.round(seconds / DT);
+  for (let i = 0; i < steps; i += 1) {
+    current = stepFlight(
+      current,
+      controls,
+      { ...env, timeSeconds: env.timeSeconds + i * DT },
+      DEFAULT_DESIGN,
+      METRICS,
+      DT,
+    );
+  }
+  return current;
+}
+
+function speed(length: number): FlightState {
+  const state = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 500 });
+  return { ...state, velocity: { x: length, y: 0, z: 0 } };
+}
+
+describe('static lift', () => {
+  it('matches the design model at sea level and cruise altitude', () => {
+    expect(staticLiftKg(DEFAULT_DESIGN, METRICS, 0)).toBeCloseTo(METRICS.netLiftSea, 2);
+    expect(staticLiftKg(DEFAULT_DESIGN, METRICS, DEFAULT_DESIGN.cruiseAltitude)).toBeCloseTo(
+      METRICS.netLiftCruise,
+      2,
+    );
+  });
+
+  it('stays constant below the pressure height and falls above it', () => {
+    const low = staticLiftKg(DEFAULT_DESIGN, METRICS, 200);
+    const mid = staticLiftKg(DEFAULT_DESIGN, METRICS, METRICS.pressureHeight * 0.5);
+    expect(mid).toBeCloseTo(low, 6);
+    const above = staticLiftKg(DEFAULT_DESIGN, METRICS, METRICS.pressureHeight + 2_000);
+    expect(above).toBeLessThan(low);
+  });
+});
+
+describe('mass properties', () => {
+  it('adds apparent mass of the displaced air to a buoyant hull', () => {
+    const props = flightMassProperties(DEFAULT_DESIGN, METRICS);
+    expect(props.transverseMassKg).toBeGreaterThan(METRICS.totalMass);
+    expect(props.axialMassKg).toBeGreaterThan(METRICS.totalMass);
+    expect(props.inertiaTransverseKgM2).toBeGreaterThan(props.inertiaAxialKgM2);
+    expect(props.addedInertiaTransverseKgM2).toBeGreaterThan(0);
+  });
+});
+
+describe('flight dynamics', () => {
+  it('holds a hover when trimmed to neutral buoyancy', () => {
+    const state = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 500 });
+    const after = run(state, neutralControls(), 10);
+    expect(Math.abs(after.velocity.y)).toBeLessThan(0.1);
+    expect(Math.abs(after.velocity.x)).toBeLessThan(0.1);
+    expect(Math.abs(after.velocity.z)).toBeLessThan(0.1);
+  });
+
+  it('sinks when heavy and rises when light', () => {
+    const base = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 500 });
+    const heavy = run({ ...base, massKg: base.massKg + 2_000 }, neutralControls(), 10);
+    const light = run({ ...base, massKg: base.massKg - 2_000 }, neutralControls(), 10);
+    expect(heavy.velocity.y).toBeLessThan(-1);
+    expect(light.velocity.y).toBeGreaterThan(1);
+  });
+
+  it('scales rudder authority with the square of airspeed', () => {
+    const controls = { ...neutralControls(), rudder: 1 };
+    const slow = run(speed(15), controls, 0.15);
+    const fast = run(speed(30), controls, 0.15);
+    const ratio = Math.abs(fast.angularVelocity.y) / Math.abs(slow.angularVelocity.y);
+    expect(ratio).toBeGreaterThan(3.3);
+    expect(ratio).toBeLessThan(4.7);
+  });
+
+  it('climbs on vectored thrust while heavy', () => {
+    const base = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 500 });
+    const heavy = { ...base, massKg: base.massKg + 800 };
+    const climbing = run(
+      heavy,
+      { ...neutralControls(), throttle: 1, vector: 1 },
+      15,
+    );
+    expect(climbing.velocity.y).toBeGreaterThan(0.5);
+  });
+
+  it('is deterministic for identical inputs', () => {
+    const controls = { ...neutralControls(), throttle: 0.5, rudder: 0.4, elevator: -0.3 };
+    const a = run(createFlightState(DEFAULT_DESIGN, METRICS), controls, 5);
+    const b = run(createFlightState(DEFAULT_DESIGN, METRICS), controls, 5);
+    expect(a).toEqual(b);
+  });
+
+  it('does not mutate the input state', () => {
+    const state = createFlightState(DEFAULT_DESIGN, METRICS);
+    const snapshot = JSON.parse(JSON.stringify(state));
+    stepFlight(state, neutralControls(), CALM, DEFAULT_DESIGN, METRICS, DT);
+    expect(state).toEqual(snapshot);
+  });
+
+  it('settles on the ground instead of sinking through it', () => {
+    const base = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 10 });
+    const falling = run({ ...base, massKg: base.massKg + 5_000 }, neutralControls(), 30);
+    expect(falling.position.y).toBeGreaterThanOrEqual(0);
+    expect(falling.velocity.y).toBeGreaterThanOrEqual(-0.01);
+  });
+});
+
+describe('fin lift', () => {
+  it('is linear at small incidence and saturates at the flap-stall cap', () => {
+    expect(finLiftCoefficient(0.1)).toBeCloseTo(2 * Math.PI * 0.1, 9);
+    expect(finLiftCoefficient(0.35)).toBe(finLiftCoefficient(0.3));
+    expect(finLiftCoefficient(-0.5)).toBe(finLiftCoefficient(-0.3));
+    expect(finLiftCoefficient(0.35)).toBeGreaterThan(0);
+  });
+});
+
+describe('wind', () => {
+  it('maps east to +x and north to -z in the three.js world frame', () => {
+    const wind = windVelocity({ ...CALM, windEastMps: 8, windNorthMps: 5 });
+    expect(wind.x).toBeCloseTo(8, 9);
+    expect(wind.y).toBe(0);
+    expect(wind.z).toBeCloseTo(-5, 9);
+  });
+
+  it('adds deterministic gust variation over time', () => {
+    const env = { ...CALM, windEastMps: 8, gust: 1 };
+    const a = windVelocity({ ...env, timeSeconds: 3.2 });
+    const b = windVelocity({ ...env, timeSeconds: 3.2 });
+    const c = windVelocity({ ...env, timeSeconds: 7.9 });
+    expect(a).toEqual(b);
+    expect(a.x).not.toBeCloseTo(c.x, 6);
+  });
+
+  it('carries an unpowered airship downwind', () => {
+    const state = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 500 });
+    const after = run(state, neutralControls(), 60, {
+      ...CALM,
+      windEastMps: 10,
+    });
+    expect(after.velocity.x).toBeGreaterThan(0.5);
+    expect(after.velocity.x).toBeLessThan(10);
+  });
+});
+
+describe('ballast and venting', () => {
+  it('drops ballast mass at a finite rate and never below zero', () => {
+    const state = createFlightState(DEFAULT_DESIGN, METRICS);
+    const controls = { ...neutralControls(), ballast: 1 };
+    const oneSecond = run(state, controls, 1);
+    expect(oneSecond.massKg).toBeLessThan(state.massKg);
+    expect(oneSecond.ballastKg).toBeLessThan(state.ballastKg);
+    const small = { ...state, ballastKg: 5, massKg: state.massKg - (state.ballastKg - 5) };
+    const empty = run(small, controls, 10);
+    expect(empty.ballastKg).toBe(0);
+  });
+
+  it('venting gas reduces lift at the same altitude', () => {
+    const state = createFlightState(DEFAULT_DESIGN, METRICS);
+    const vented = run(state, { ...neutralControls(), vent: 1 }, 10);
+    expect(vented.gasMassKg).toBeLessThan(state.gasMassKg);
+    expect(staticLiftKg(DEFAULT_DESIGN, METRICS, 500, vented.gasMassKg)).toBeLessThan(
+      staticLiftKg(DEFAULT_DESIGN, METRICS, 500),
+    );
+  });
+});

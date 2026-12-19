@@ -202,6 +202,8 @@ Definitions are compressed to one or two lines. "(AT §x)" gives the section of
 
 ### D
 
+- **Degrees of freedom (6-DOF / 6-DOF-lite)** — Full rigid-body motion is three translations plus three rotations. The game's "6-DOF-lite" (flight simulator) keeps all six modes with reduced-order force and moment terms: buoyancy and apparent mass, Munk moment, tail fins with a flap-stall cap, vectored thrust, and ballast/venting (AT Ch.3–5, §5; `game/GAME.md` Phase 10).
+
 - **Dart (hull form)** — Long-tail-boom unconventional shape (Onda HALROP) optimised for high-wind stratospheric station-keeping at the expense of manoeuvrability (AT §10.2, Ch.15).
 - **Deltoid / delta planform** — Triangular-planform unconventional hull (AT §10.2, Ch.15 taxonomy).
 - **Differential thrust** — Yaw/pitch moments from asymmetric propulsor thrust (paired with thrust vectoring for hover/low-speed control) (AT §5, Ch.4).

@@ -368,7 +368,7 @@ answer recorded here (edit this section and commit the decision).
 
 | # | Question | Recommended default | Gate |
 |---|---|---|---|
-| Q1 | Target user & fidelity ceiling: students/hobbyists, or engineers doing preliminary sizing? How far toward CFD/6-DOF? | Hobbyist-first UI, engineering-honest numbers underneath; P10 only on request | P10 |
+| Q1 | Target user & fidelity ceiling: students/hobbyists, or engineers doing preliminary sizing? How far toward CFD/6-DOF? | **Answered 2026-12-19 (human request):** proceed with the flight-simulator track — 6-DOF-lite with apparent mass, Munk moment, fins, vectoring, ballast/venting, deterministic gusts; procedural 3D world; mooring-tower docking training. Hobbyist-first UI, engineering-honest numbers underneath. | P10 |
 | Q2 | Vehicle scope / operating regime? | **Flexible — decided, no Scope-A/Scope-B split.** Each design declares its own point (`checklist.md` §1.1) and is scored against that declaration; do not introduce scope labels | — |
 | Q3 | May UI ever say “validated”? | Only quantified backtest language from P8, with residuals | P8 claims |
 | Q4 | Calibration tolerance: may heuristics be tuned to match historical ships? | Yes, in P8 only, residuals published, constants labelled | P8 |

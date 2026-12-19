@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, scoring, mission, and 3D-model tests (39)
+npm test         # physics, flight, scoring, mission, and 3D-model tests (55)
 npm run build    # production build in game/dist
 ```
 
@@ -61,12 +61,14 @@ game/
     App.tsx                 app shell, tabs, local saves
     data.ts                 materials, missions, historical ships, defaults
     physics.ts              atmosphere, geometry, mass, drag, stability, scoring
+    flight.ts               6-DOF-lite flight dynamics (buoyancy, added mass, fins, gusts)
     types.ts                shared types
     format.ts               display formatting
     components/             sliders, selects, toggles, telemetry primitives
     screens/                hangar, wind tunnel, missions, compare, help (flight manual)
     three/                  procedural airship model and Three.js viewport
   tests/physics.test.ts     reduced-order physics, scoring, and mission tests (36)
+  tests/flight.test.ts      6-DOF-lite flight dynamics tests (16)
   tests/model.test.ts       procedural 3D model dimensions/centring tests (3)
   GAME.md                   agent instructions + roadmap to an engineering dashboard
 ```
@@ -110,6 +112,12 @@ game/
   margin, and UV resistance. Mission winds above 12.9 m/s (25 kt) fail
   ground handling.
 - **Cost:** envelope, frame, fins, propulsion, energy, systems, and gas.
+- **Flight dynamics (6-DOF-lite, core only so far):** buoyancy vs weight with
+  gas expansion, apparent (added) mass and inertia, axial + distributed
+  transverse hull drag, Munk moment, tail fins with the ~0.3 rad flap-stall
+  cap, vectored thrust on the actuator-disc model, ballast release and gas
+  venting, and deterministic gust harmonics. State is plain data for
+  deterministic replay and photo-mode shot descriptors.
 
 These are deliberately simple, transparent relations intended to make trade-offs
 legible. They are not validated against flight data. Terms and symbols follow
@@ -211,8 +219,10 @@ the Compare bars and predicted range/speed as validation.
 
 ## Known limitations
 
-- No 6-DOF flight dynamics or gust model; superheat is a single swing
-  reserve, not a diurnal thermal simulation; no detailed propulsive
+- No 6-DOF flight *screen* yet: the flight-dynamics core (`src/flight.ts`) is
+  implemented and tested, but the 3D flight view, controls and docking
+  training are in progress; superheat is a single swing reserve, not a
+  diurnal thermal simulation; no detailed propulsive
   (part-power SFC curves, propeller charts) or aero coefficients beyond the
   reduced-order relations above.
 - No structural FEA; envelope stress is a thin-wall estimate, and the
