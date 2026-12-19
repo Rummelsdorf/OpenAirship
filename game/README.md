@@ -44,7 +44,8 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`
   (coast, mountains, valleys, lakes, streams, forests, layered clouds, fog)
   with a 6-DOF-lite model: buoyancy and added mass, Munk moment, tail fins,
   vectored thrust, reversible propellers (35% reverse for docking), ballast
-  and gas venting, and gusts. Chase, free-orbit, orbital, and cockpit cameras
+  and gas venting, and gusts, with visible wind streaks and a wind-direction
+  arrow. Chase, free-orbit, orbital, and cockpit cameras
   (buttons below the view, or C); the airport has a hangar scaled to the ship
   and a mooring tower for docking practice (capture when the nose is close
   and slow). A mooring demo hands control to the autopilot. Photo mode (P)
