@@ -9,8 +9,8 @@ import {
 const world = createWorld({ seed: 42, sizeM: 6_000 });
 const half = world.config.sizeM / 2;
 
-function sampleGrid(steps: number, fn: (x: number, z: number) => number): number[] {
-  const values: number[] = [];
+function sampleGrid<T>(steps: number, fn: (x: number, z: number) => T): T[] {
+  const values: T[] = [];
   const size = world.config.sizeM;
   for (let ix = 0; ix <= steps; ix += 1) {
     for (let iz = 0; iz <= steps; iz += 1) {
