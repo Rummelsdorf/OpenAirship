@@ -14,6 +14,91 @@ export interface FlightSceneRefs {
   clouds: THREE.Sprite[];
   sun: THREE.DirectionalLight;
   fog: THREE.FogExp2;
+  windStreaks: WindStreaks;
+}
+
+/** Drifting air streaks that make the wind and airspeed visible. */
+export interface WindStreaks {
+  object: THREE.LineSegments;
+  count: number;
+  halfExtent: THREE.Vector3;
+  particles: Float32Array;
+  positions: Float32Array;
+}
+
+export function buildWindStreaks(
+  count = 700,
+  halfExtent = new THREE.Vector3(520, 220, 520),
+): WindStreaks {
+  const particles = new Float32Array(count * 3);
+  // Deterministic scatter (no RNG): the streaks are reproducible per seed of
+  // the index alone, matching the no-RNG-surprises rule.
+  const scatter = (index: number) => {
+    const value = Math.sin(index * 12.9898 + 78.233) * 43758.5453;
+    return (value - Math.floor(value)) * 2 - 1;
+  };
+  for (let i = 0; i < particles.length; i += 1) {
+    particles[i] = scatter(i + 1) * halfExtent.getComponent(i % 3);
+  }
+  const positions = new Float32Array(count * 6);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const material = new THREE.LineBasicMaterial({
+    color: '#9fd8ff',
+    transparent: true,
+    opacity: 0.28,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const object = new THREE.LineSegments(geometry, material);
+  object.frustumCulled = false;
+  return { object, count, halfExtent, particles, positions };
+}
+
+/**
+ * Advances the streaks with the air velocity relative to the ship and wraps
+ * them in a box that follows the ship, so they read as airflow even when the
+ * airship itself is drifting with the wind.
+ */
+export function updateWindStreaks(
+  streaks: WindStreaks,
+  center: THREE.Vector3,
+  relativeAirVelocity: THREE.Vector3,
+  dt: number,
+): void {
+  const { particles, positions, count, halfExtent } = streaks;
+  const speed = relativeAirVelocity.length();
+  const direction =
+    speed > 1e-4
+      ? relativeAirVelocity.clone().normalize()
+      : new THREE.Vector3(1, 0, 0);
+  const streakLength = Math.min(16, Math.max(2, speed * 0.5));
+  const wrap = (value: number, origin: number, extent: number): number => {
+    const span = extent * 2;
+    let shifted = value - (origin - extent);
+    shifted = ((shifted % span) + span) % span;
+    return origin - extent + shifted;
+  };
+
+  for (let i = 0; i < count; i += 1) {
+    const base = i * 3;
+    const px = wrap(particles[base] + relativeAirVelocity.x * dt, center.x, halfExtent.x);
+    const py = wrap(particles[base + 1] + relativeAirVelocity.y * dt, center.y, halfExtent.y);
+    const pz = wrap(particles[base + 2] + relativeAirVelocity.z * dt, center.z, halfExtent.z);
+    particles[base] = px;
+    particles[base + 1] = py;
+    particles[base + 2] = pz;
+
+    const out = i * 6;
+    positions[out] = px;
+    positions[out + 1] = py;
+    positions[out + 2] = pz;
+    positions[out + 3] = px - direction.x * streakLength;
+    positions[out + 4] = py - direction.y * streakLength;
+    positions[out + 5] = pz - direction.z * streakLength;
+  }
+  (streaks.object.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate =
+    true;
 }
 
 const BIOME_COLORS: Record<string, string> = {
@@ -501,10 +586,13 @@ export function buildFlightScene(
   const clouds = buildClouds(world);
   for (const cloud of clouds) scene.add(cloud);
 
+  const windStreaks = buildWindStreaks();
+  scene.add(windStreaks.object);
+
   scene.add(buildAirport(world, shipLength, shipDiameter));
   scene.add(buildMooringTower(world));
 
-  return { airship: null, clouds, sun, fog };
+  return { airship: null, clouds, sun, fog, windStreaks };
 }
 
 export function disposeFlightScene(scene: THREE.Scene): void {

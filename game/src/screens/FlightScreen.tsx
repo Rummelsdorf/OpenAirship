@@ -30,6 +30,7 @@ const INITIAL_HUD: FlightHudSnapshot = {
   pressureHeightM: 0,
   abovePressureHeight: false,
   windMps: 0,
+  windDirectionDeg: 0,
   dockingDistanceM: 0,
   dockingSpeedMps: 0,
   dockingState: 'free',
@@ -115,6 +116,13 @@ export function FlightScreen({ design, metrics }: Props) {
               <span className="flight-strip-item">
                 <small>WIND</small>
                 {hud.windMps.toFixed(1)} m/s
+                <span
+                  className="flight-wind-arrow"
+                  style={{ transform: `rotate(${hud.windDirectionDeg - 90}deg)` }}
+                  aria-hidden="true"
+                >
+                  ➤
+                </span>
               </span>
               <span className="flight-strip-item">
                 <small>CAM</small>

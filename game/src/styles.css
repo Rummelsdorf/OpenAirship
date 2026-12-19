@@ -1620,3 +1620,10 @@ select:focus,
   font-family: var(--mono);
   font-size: 11px;
 }
+
+.flight-wind-arrow {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--accent-2);
+  transition: transform 160ms linear;
+}

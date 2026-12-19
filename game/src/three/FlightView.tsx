@@ -20,7 +20,7 @@ import { clamp } from '../physics';
 import { createWorld, fogDensityAt, type World } from '../world';
 import type { AirshipDesign, DesignMetrics } from '../types';
 import { buildAirship, disposeObject } from './airshipModel';
-import { buildFlightScene, disposeFlightScene, mooringMastPoint } from './flightScene';
+import { buildFlightScene, disposeFlightScene, mooringMastPoint, updateWindStreaks } from './flightScene';
 
 export type CameraMode = 'chase' | 'orbit' | 'orbital' | 'cockpit';
 
@@ -43,6 +43,8 @@ export interface FlightHudSnapshot {
   pressureHeightM: number;
   abovePressureHeight: boolean;
   windMps: number;
+  /** Compass direction the wind blows toward, degrees. */
+  windDirectionDeg: number;
   dockingDistanceM: number;
   dockingSpeedMps: number;
   dockingState: 'free' | 'docked';
@@ -345,6 +347,8 @@ export function FlightView({
         pressureHeightM: metricsRef.current.pressureHeight,
         abovePressureHeight: flightState.position.y > metricsRef.current.pressureHeight,
         windMps: Math.hypot(wind.x, wind.z),
+        windDirectionDeg:
+          ((Math.atan2(wind.x, -wind.z) * 180) / Math.PI + 360) % 360,
         dockingDistanceM: dockingAssessment.noseDistanceM,
         dockingSpeedMps: dockingAssessment.speedMps,
         dockingState: docked ? 'docked' : 'free',
@@ -469,6 +473,16 @@ export function FlightView({
       );
       ship.position.copy(shipPosition);
       ship.quaternion.copy(shipQuaternion);
+
+      const airWind = windVelocity(environment());
+      const relativeAir = new THREE.Vector3(
+        airWind.x - flightState.velocity.x,
+        airWind.y - flightState.velocity.y,
+        airWind.z - flightState.velocity.z,
+      );
+      updateWindStreaks(refs.windStreaks, shipPosition, relativeAir, frameDt);
+      (refs.windStreaks.object.material as THREE.LineBasicMaterial).opacity =
+        clamp(relativeAir.length() / 25, 0.06, 0.4);
 
       const forward = new THREE.Vector3(1, 0, 0).applyQuaternion(shipQuaternion);
       const up = new THREE.Vector3(0, 1, 0).applyQuaternion(shipQuaternion);
