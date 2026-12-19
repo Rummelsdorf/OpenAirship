@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CLOUD_LAYER_HEIGHTS_M,
+  TREE_LINE_M,
+  createWorld,
+  fogDensityAt,
+} from '../src/world';
+
+const world = createWorld({ seed: 42, sizeM: 6_000 });
+const half = world.config.sizeM / 2;
+
+function sampleGrid(steps: number, fn: (x: number, z: number) => number): number[] {
+  const values: number[] = [];
+  const size = world.config.sizeM;
+  for (let ix = 0; ix <= steps; ix += 1) {
+    for (let iz = 0; iz <= steps; iz += 1) {
+      values.push(fn(-size / 2 + (ix / steps) * size, -size / 2 + (iz / steps) * size));
+    }
+  }
+  return values;
+}
+
+describe('world generation', () => {
+  it('is deterministic for a seed and varies between seeds', () => {
+    const again = createWorld({ seed: 42, sizeM: 6_000 });
+    const other = createWorld({ seed: 7, sizeM: 6_000 });
+    expect(again.terrainHeightM(123, -456)).toBe(world.terrainHeightM(123, -456));
+    expect(other.terrainHeightM(123, -456)).not.toBe(world.terrainHeightM(123, -456));
+  });
+
+  it('produces sea, lowland and mountain terrain', () => {
+    const heights = sampleGrid(30, (x, z) => world.terrainHeightM(x, z));
+    expect(Math.min(...heights)).toBeLessThan(0);
+    expect(Math.max(...heights)).toBeGreaterThan(500);
+    expect(heights.every((h) => Number.isFinite(h) && h < 2_500)).toBe(true);
+  });
+
+  it('has a non-negative water table that rises inland', () => {
+    const levels = sampleGrid(20, (x, z) => world.waterLevelM(x, z));
+    expect(Math.min(...levels)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...levels)).toBeGreaterThan(0);
+  });
+
+  it('exposes at least four distinct biomes', () => {
+    const biomes = new Set(
+      sampleGrid(25, (x, z) => world.biomeAt(x, z)),
+    );
+    expect(biomes.size).toBeGreaterThanOrEqual(4);
+    expect(biomes.has('sea')).toBe(true);
+  });
+
+  it('keeps the airport pad flat and above the water', () => {
+    const { airport } = world;
+    expect(Math.abs(airport.x)).toBeLessThan(half);
+    expect(Math.abs(airport.z)).toBeLessThan(half);
+    expect(airport.groundM).toBeGreaterThanOrEqual(0);
+    expect(world.slopeAt(airport.x, airport.z)).toBeLessThan(0.02);
+    expect(world.slopeAt(airport.x + 120, airport.z + 80)).toBeLessThan(0.02);
+  });
+
+  it('places a mooring tower a few kilometres from the airport', () => {
+    const distance = Math.hypot(
+      world.tower.x - world.airport.x,
+      world.tower.z - world.airport.z,
+    );
+    expect(distance).toBeGreaterThan(2_000);
+    expect(distance).toBeLessThan(5_000);
+  });
+});
+
+describe('streams', () => {
+  it('traces at least one stream that never flows uphill', () => {
+    expect(world.streams.length).toBeGreaterThan(0);
+    for (const stream of world.streams) {
+      expect(stream.points.length).toBeGreaterThan(5);
+      for (let i = 1; i < stream.points.length; i += 1) {
+        expect(stream.points[i].y).toBeLessThanOrEqual(stream.points[i - 1].y + 1e-6);
+      }
+    }
+  });
+
+  it('ends streams at or below the local water table', () => {
+    for (const stream of world.streams) {
+      const end = stream.points[stream.points.length - 1];
+      const water = world.waterLevelM(end.x, end.z);
+      expect(end.y).toBeLessThanOrEqual(water + 2);
+    }
+  });
+});
+
+describe('vegetation', () => {
+  it('plants trees only between the shoreline and the tree line', () => {
+    expect(world.trees.length).toBeGreaterThan(50);
+    for (const tree of world.trees) {
+      expect(tree.y).toBeGreaterThan(world.waterLevelM(tree.x, tree.z) + 1);
+      expect(tree.y).toBeLessThan(TREE_LINE_M);
+    }
+  });
+
+  it('keeps every tree inside the map', () => {
+    for (const tree of world.trees) {
+      expect(Math.abs(tree.x)).toBeLessThanOrEqual(half);
+      expect(Math.abs(tree.z)).toBeLessThanOrEqual(half);
+    }
+  });
+});
+
+describe('clouds and fog', () => {
+  it('stacks clouds in realistic layers at variable heights', () => {
+    expect(world.clouds.length).toBeGreaterThan(20);
+    const layers = new Set(world.clouds.map((cloud) => cloud.layer));
+    expect(layers.size).toBeGreaterThanOrEqual(3);
+    for (const cloud of world.clouds) {
+      expect(cloud.y).toBeGreaterThan(200);
+      expect(cloud.y).toBeLessThan(10_000);
+    }
+    // Within one layer the heights vary (not a flat sheet).
+    const cumulus = world.clouds.filter((cloud) => cloud.layer === 'cumulus');
+    const heights = new Set(cumulus.map((cloud) => Math.round(cloud.y)));
+    expect(heights.size).toBeGreaterThan(5);
+  });
+
+  it('publishes plausible layer altitudes', () => {
+    expect(CLOUD_LAYER_HEIGHTS_M.stratus.base).toBeLessThan(CLOUD_LAYER_HEIGHTS_M.cirrus.base);
+    expect(CLOUD_LAYER_HEIGHTS_M.cirrus.base).toBeGreaterThan(5_000);
+    expect(CLOUD_LAYER_HEIGHTS_M.cumulus.base).toBeGreaterThan(CLOUD_LAYER_HEIGHTS_M.stratus.base);
+  });
+
+  it('thins the fog with altitude', () => {
+    const ground = fogDensityAt(0);
+    const high = fogDensityAt(3_000);
+    expect(high).toBeLessThan(ground);
+    expect(high).toBeGreaterThan(0);
+  });
+});

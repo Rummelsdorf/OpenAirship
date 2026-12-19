@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, flight, scoring, mission, and 3D-model tests (55)
+npm test         # physics, flight, world, scoring, mission, and 3D-model tests (68)
 npm run build    # production build in game/dist
 ```
 
@@ -62,6 +62,7 @@ game/
     data.ts                 materials, missions, historical ships, defaults
     physics.ts              atmosphere, geometry, mass, drag, stability, scoring
     flight.ts               6-DOF-lite flight dynamics (buoyancy, added mass, fins, gusts)
+    world.ts                deterministic procedural world (terrain, water, forests, cloud layers)
     types.ts                shared types
     format.ts               display formatting
     components/             sliders, selects, toggles, telemetry primitives
@@ -69,6 +70,7 @@ game/
     three/                  procedural airship model and Three.js viewport
   tests/physics.test.ts     reduced-order physics, scoring, and mission tests (36)
   tests/flight.test.ts      6-DOF-lite flight dynamics tests (16)
+  tests/world.test.ts       procedural world determinism/terrain/cloud tests (13)
   tests/model.test.ts       procedural 3D model dimensions/centring tests (3)
   GAME.md                   agent instructions + roadmap to an engineering dashboard
 ```
