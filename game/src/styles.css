@@ -1588,3 +1588,15 @@ select:focus,
   font-family: var(--mono);
   font-size: 11px;
 }
+
+.flight-photo-bar {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: rgba(7, 17, 31, 0.8);
+  color: var(--accent-2);
+  font-family: var(--mono);
+  font-size: 11px;
+}

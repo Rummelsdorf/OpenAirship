@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_DESIGN } from '../src/data';
 import { evaluateDesign } from '../src/physics';
 import {
+  assessDocking,
   createFlightState,
   finLiftCoefficient,
   flightAttitude,
   flightMassProperties,
   neutralControls,
+  nosePosition,
   quatFromAxisAngle,
   staticLiftKg,
   stepFlight,
@@ -159,6 +161,30 @@ describe('attitude', () => {
     expect(flightAttitude(pitched).pitchDeg).toBeCloseTo(30, 6);
     const banked = quatFromAxisAngle({ x: 1, y: 0, z: 0 }, Math.PI / 9);
     expect(flightAttitude(banked).rollDeg).toBeCloseTo(20, 6);
+  });
+});
+
+describe('docking', () => {
+  const base = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 500 });
+  const length = METRICS.length;
+
+  it('puts the nose half a hull length ahead of the centre', () => {
+    const nose = nosePosition(base, length);
+    expect(nose.x).toBeCloseTo(length / 2, 6);
+    expect(nose.y).toBeCloseTo(500, 6);
+    expect(nose.z).toBeCloseTo(0, 6);
+  });
+
+  it('allows docking only when close and slow', () => {
+    const point = nosePosition(base, length);
+    const limits = { captureRadiusM: 15, maxSpeedMps: 3 };
+    expect(assessDocking(base, length, point, limits).canDock).toBe(true);
+
+    const far = assessDocking(base, length, { ...point, x: point.x + 100 }, limits);
+    expect(far.canDock).toBe(false);
+
+    const fast: FlightState = { ...base, velocity: { x: 8, y: 0, z: 0 } };
+    expect(assessDocking(fast, length, point, limits).canDock).toBe(false);
   });
 });
 

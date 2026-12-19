@@ -401,8 +401,30 @@ function buildAirport(world: World, shipLength: number, shipDiameter: number): T
 }
 
 /** Empire-State-style stepped mooring tower with a mast at the top. */
+const TOWER_LEVELS = [
+  { width: 92, height: 56 },
+  { width: 70, height: 50 },
+  { width: 52, height: 48 },
+  { width: 36, height: 46 },
+  { width: 24, height: 42 },
+  { width: 15, height: 40 },
+  { width: 9, height: 38 },
+];
+const TOWER_MAST_HEIGHT_M = 34;
+
 export function mooringTowerHeightM(): number {
-  return 320;
+  return (
+    TOWER_LEVELS.reduce((sum, level) => sum + level.height, 0) + TOWER_MAST_HEIGHT_M
+  );
+}
+
+/** World position of the mooring cone at the top of the mast. */
+export function mooringMastPoint(world: World): { x: number; y: number; z: number } {
+  return {
+    x: world.tower.x,
+    y: world.tower.groundM + mooringTowerHeightM(),
+    z: world.tower.z,
+  };
 }
 
 function buildMooringTower(world: World): THREE.Group {
@@ -412,15 +434,7 @@ function buildMooringTower(world: World): THREE.Group {
 
   const stone = new THREE.MeshStandardMaterial({ color: '#b8b2a4', roughness: 0.8 });
   const trim = new THREE.MeshStandardMaterial({ color: '#8f8a7d', roughness: 0.7 });
-  const levels = [
-    { width: 92, height: 56 },
-    { width: 70, height: 50 },
-    { width: 52, height: 48 },
-    { width: 36, height: 46 },
-    { width: 24, height: 42 },
-    { width: 15, height: 40 },
-    { width: 9, height: 38 },
-  ];
+  const levels = TOWER_LEVELS;
   let y = groundM;
   levels.forEach((level, index) => {
     const box = new THREE.Mesh(new THREE.BoxGeometry(level.width, level.height, level.width), stone);
@@ -438,17 +452,17 @@ function buildMooringTower(world: World): THREE.Group {
   });
 
   const mast = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.4, 2.2, 34, 8),
+    new THREE.CylinderGeometry(1.4, 2.2, TOWER_MAST_HEIGHT_M, 8),
     new THREE.MeshStandardMaterial({ color: '#c9ced2', metalness: 0.5, roughness: 0.4 }),
   );
-  mast.position.set(x, y + 17, z);
+  mast.position.set(x, y + TOWER_MAST_HEIGHT_M / 2, z);
   group.add(mast);
 
   const mooringCone = new THREE.Mesh(
     new THREE.ConeGeometry(7, 12, 10),
     new THREE.MeshStandardMaterial({ color: '#4cc9f0', emissive: '#0b3b4a', emissiveIntensity: 0.6 }),
   );
-  mooringCone.position.set(x, y + 34, z);
+  mooringCone.position.set(x, y + TOWER_MAST_HEIGHT_M, z);
   group.add(mooringCone);
 
   const platform = new THREE.Mesh(

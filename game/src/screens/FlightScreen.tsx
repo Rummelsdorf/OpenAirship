@@ -26,6 +26,11 @@ const INITIAL_HUD: FlightHudSnapshot = {
   pressureHeightM: 0,
   abovePressureHeight: false,
   windMps: 0,
+  dockingDistanceM: 0,
+  dockingSpeedMps: 0,
+  dockingState: 'free',
+  dockingScore: 0,
+  photoMode: false,
 };
 
 const CAMERA_LABELS: Record<FlightHudSnapshot['cameraMode'], string> = {
@@ -70,7 +75,16 @@ export function FlightScreen({ design, metrics }: Props) {
       />
 
       <div className="flight-hud">
-        <div className="flight-strip">
+        {hud.photoMode ? (
+          <div className="flight-photo-bar">
+            <span>
+              Photo mode · drag to orbit · scroll to zoom · F capture PNG + shot
+              descriptor · P exit
+            </span>
+          </div>
+        ) : (
+          <>
+            <div className="flight-strip">
           <span className="flight-strip-item">
             <small>ALT</small>
             {hud.altitudeM.toFixed(0)} m
@@ -151,6 +165,31 @@ export function FlightScreen({ design, metrics }: Props) {
               <strong>{hud.pressureHeightM.toFixed(0)} m</strong>
             </div>
           </section>
+
+          <section className="flight-panel">
+            <h4>Mooring mast</h4>
+            {hud.dockingState === 'docked' ? (
+              <div className="flight-readout positive">
+                <span>Status</span>
+                <strong>Docked · {hud.dockingScore.toFixed(0)} pts</strong>
+              </div>
+            ) : (
+              <>
+                <div className="flight-readout">
+                  <span>Nose distance</span>
+                  <strong>{hud.dockingDistanceM.toFixed(0)} m</strong>
+                </div>
+                <div className="flight-readout">
+                  <span>Approach speed</span>
+                  <strong>{hud.dockingSpeedMps.toFixed(1)} m/s</strong>
+                </div>
+                <div className="flight-readout">
+                  <span>Capture</span>
+                  <strong>close &amp; &lt; 3 m/s</strong>
+                </div>
+              </>
+            )}
+          </section>
         </div>
 
         <div className="flight-actions">
@@ -161,9 +200,12 @@ export function FlightScreen({ design, metrics }: Props) {
             Reset flight
           </button>
           <span className="flight-keys">
-            W/S throttle · A/D rudder · ↑/↓ elevator · Q/E vector · B ballast · V vent · C camera
+            W/S throttle · A/D rudder · ↑/↓ elevator · Q/E vector · B ballast · V vent · C camera ·
+            P photo · U undock
           </span>
         </div>
+          </>
+        )}
       </div>
     </div>
   );

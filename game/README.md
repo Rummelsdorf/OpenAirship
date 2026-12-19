@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, flight, world, scoring, mission, and 3D-model tests (71)
+npm test         # physics, flight, world, scoring, mission, and 3D-model tests (73)
 npm run build    # production build in game/dist
 ```
 
@@ -45,7 +45,10 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`
   with a 6-DOF-lite model: buoyancy and added mass, Munk moment, tail fins,
   vectored thrust, ballast and gas venting, and gusts. Chase, free-orbit,
   orbital, and cockpit cameras; the airport has a hangar scaled to the ship
-  and a mooring tower for docking practice. Keyboard controls only for now.
+  and a mooring tower for docking practice (capture when the nose is close
+  and slow). Photo mode (P) captures a supersampled PNG plus a shot
+  descriptor JSON (world seed, flight state, camera pose) for later offline
+  rendering. Keyboard controls only for now.
 - **Missions:** four contracts with payload, range, altitude, headwind, crew, and
   budget requirements. Success also requires the 20% lift-margin target,
   altitude margin, structural margin, stability, volume limits, energy, the
@@ -228,9 +231,9 @@ the Compare bars and predicted range/speed as validation.
 ## Known limitations
 
 - The flight screen is a reduced-order 6-DOF-lite sandbox, not a validated
-  flight model: mooring/docking scoring, photo mode and the offline promo
-  render pipeline are in progress; superheat is a single swing reserve, not a
-  diurnal thermal simulation; no detailed propulsive
+  flight model: the offline photoreal promo render pipeline that consumes
+  shot descriptors is not built yet; superheat is a single swing reserve, not
+  a diurnal thermal simulation; no detailed propulsive
   (part-power SFC curves, propeller charts) or aero coefficients beyond the
   reduced-order relations above.
 - No structural FEA; envelope stress is a thin-wall estimate, and the

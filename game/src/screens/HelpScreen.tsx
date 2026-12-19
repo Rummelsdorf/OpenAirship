@@ -139,6 +139,14 @@ export function HelpScreen({ onRestart }: Props) {
               <td>C</td>
               <td>Cycle camera: chase, free orbit, orbital, cockpit</td>
             </tr>
+            <tr>
+              <td>P / F</td>
+              <td>Photo mode toggle / capture PNG + shot descriptor JSON</td>
+            </tr>
+            <tr>
+              <td>U</td>
+              <td>Release the mooring mast after docking</td>
+            </tr>
           </tbody>
         </table>
 

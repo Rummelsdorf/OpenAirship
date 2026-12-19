@@ -495,8 +495,59 @@ function integrateOnce(
   };
 }
 
-/** Integrates one control step; internally sub-steps at <= 1/120 s. */
-export function stepFlight(
+export interface DockingLimits {
+  captureRadiusM: number;
+  maxSpeedMps: number;
+}
+
+export interface DockingAssessment {
+  /** Distance from the nose to the mooring point. */
+  noseDistanceM: number;
+  speedMps: number;
+  canDock: boolean;
+}
+
+/** Position of the hull nose in world coordinates. */
+export function nosePosition(state: FlightState, hullLengthM: number): Vec3 {
+  const forward = quatRotate(quatNormalize(state.orientation), { x: 1, y: 0, z: 0 });
+  return vadd(state.position, vscale(forward, hullLengthM / 2));
+}
+
+/** Docking check for the mooring mast: close enough and slow enough. */
+export function assessDocking(
+  state: FlightState,
+  hullLengthM: number,
+  point: Vec3,
+  limits: DockingLimits,
+): DockingAssessment {
+  const nose = nosePosition(state, hullLengthM);
+  const noseDistanceM = Math.hypot(nose.x - point.x, nose.y - point.y, nose.z - point.z);
+  const speedMps = Math.hypot(state.velocity.x, state.velocity.y, state.velocity.z);
+  return {
+    noseDistanceM,
+    speedMps,
+    canDock: noseDistanceM <= limits.captureRadiusM && speedMps <= limits.maxSpeedMps,
+  };
+}
+
+/**
+ * Serializable description of a photo-mode shot. The world is regenerated
+ * from the seed, and the flight state is plain data, so an offline renderer
+ * can reproduce the exact frame later.
+ */
+export interface ShotDescriptor {
+  version: 1;
+  app: 'open-airship-lab';
+  capturedAt: string;
+  world: { seed: number; sizeM: number; lakeLevelM: number };
+  design: AirshipDesign;
+  flight: FlightState;
+  environment: FlightEnvironment;
+  camera: { position: Vec3; quaternion: Quat; fovDeg: number };
+  elapsedSeconds: number;
+}
+
+/** Integrates one control step; internally sub-steps at <= 1/120 s. */export function stepFlight(
   state: FlightState,
   controls: FlightControls,
   environment: FlightEnvironment,

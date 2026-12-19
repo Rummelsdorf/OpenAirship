@@ -2,20 +2,23 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
+  assessDocking,
   createFlightState,
   flightAttitude,
+  nosePosition,
   staticLiftKg,
   stepFlight,
   windVelocity,
   type FlightControls,
   type FlightEnvironment,
   type FlightState,
+  type ShotDescriptor,
 } from '../flight';
 import { clamp } from '../physics';
 import { createWorld, fogDensityAt, type World } from '../world';
 import type { AirshipDesign, DesignMetrics } from '../types';
 import { buildAirship, disposeObject } from './airshipModel';
-import { buildFlightScene, disposeFlightScene } from './flightScene';
+import { buildFlightScene, disposeFlightScene, mooringMastPoint } from './flightScene';
 
 export type CameraMode = 'chase' | 'orbit' | 'orbital' | 'cockpit';
 
@@ -38,6 +41,11 @@ export interface FlightHudSnapshot {
   pressureHeightM: number;
   abovePressureHeight: boolean;
   windMps: number;
+  dockingDistanceM: number;
+  dockingSpeedMps: number;
+  dockingState: 'free' | 'docked';
+  dockingScore: number;
+  photoMode: boolean;
 }
 
 interface Props {
@@ -128,6 +136,22 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
     let cameraMode: CameraMode = 'chase';
     let elapsed = 0;
 
+    const mooringPoint = mooringMastPoint(world);
+    const dockingLimits = {
+      captureRadiusM: Math.max(15, metricsRef.current.diameter * 0.8),
+      maxSpeedMps: 3,
+    };
+    let docked = false;
+    let dockingScore = 0;
+    let dockingAssessment = assessDocking(
+      flightState,
+      metricsRef.current.length,
+      mooringPoint,
+      dockingLimits,
+    );
+    let photoMode = false;
+    let cameraBeforePhoto: CameraMode = 'chase';
+
     const environment = (): FlightEnvironment => ({
       windEastMps: 5,
       windNorthMps: 2,
@@ -140,7 +164,10 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) {
         event.preventDefault();
       }
-      if (event.code === 'KeyC' && !event.repeat) {
+      if (event.code === 'KeyP' && !event.repeat) togglePhotoMode();
+      if (event.code === 'KeyF' && !event.repeat && photoMode) captureShot();
+      if (event.code === 'KeyU' && !event.repeat) docked = false;
+      if (event.code === 'KeyC' && !event.repeat && !photoMode) {
         const index = CAMERA_MODES.indexOf(cameraMode);
         cameraMode = CAMERA_MODES[(index + 1) % CAMERA_MODES.length];
         controls.enabled = cameraMode === 'orbit';
@@ -166,6 +193,76 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onBlur);
+
+    function togglePhotoMode() {
+      photoMode = !photoMode;
+      if (photoMode) {
+        cameraBeforePhoto = cameraMode;
+        cameraMode = 'orbit';
+        controls.enabled = true;
+        controls.target.set(
+          flightState.position.x,
+          flightState.position.y,
+          flightState.position.z,
+        );
+      } else {
+        cameraMode = cameraBeforePhoto;
+        controls.enabled = cameraMode === 'orbit';
+      }
+    }
+
+    const downloadUrl = (url: string, filename: string) => {
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.click();
+    };
+
+    function captureShot() {
+      const width = Math.max(host?.clientWidth ?? 1, 1);
+      const height = Math.max(host?.clientHeight ?? 1, 1);
+      // Supersampled capture: render 2x, restore before the next frame.
+      renderer.setPixelRatio(1);
+      renderer.setSize(width * 2, height * 2, false);
+      renderer.render(scene, camera);
+      const dataUrl = renderer.domElement.toDataURL('image/png');
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(width, height, false);
+
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      downloadUrl(dataUrl, `open-airship-${stamp}.png`);
+
+      const descriptor: ShotDescriptor = {
+        version: 1,
+        app: 'open-airship-lab',
+        capturedAt: new Date().toISOString(),
+        world: {
+          seed: world.config.seed,
+          sizeM: world.config.sizeM,
+          lakeLevelM: world.config.lakeLevelM,
+        },
+        design: designRef.current,
+        flight: flightState,
+        environment: environment(),
+        camera: {
+          position: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+          quaternion: {
+            x: camera.quaternion.x,
+            y: camera.quaternion.y,
+            z: camera.quaternion.z,
+            w: camera.quaternion.w,
+          },
+          fovDeg: camera.fov,
+        },
+        elapsedSeconds: elapsed,
+      };
+      const blob = new Blob([JSON.stringify(descriptor, null, 2)], {
+        type: 'application/json',
+      });
+      const url = URL.createObjectURL(blob);
+      downloadUrl(url, `open-airship-${stamp}.json`);
+      setTimeout(() => URL.revokeObjectURL(url), 1_000);
+    }
 
     const resize = () => {
       const width = Math.max(host.clientWidth, 1);
@@ -249,6 +346,11 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
         pressureHeightM: metricsRef.current.pressureHeight,
         abovePressureHeight: flightState.position.y > metricsRef.current.pressureHeight,
         windMps: Math.hypot(wind.x, wind.z),
+        dockingDistanceM: dockingAssessment.noseDistanceM,
+        dockingSpeedMps: dockingAssessment.speedMps,
+        dockingState: docked ? 'docked' : 'free',
+        dockingScore: docked ? dockingScore : 0,
+        photoMode,
       });
     };
 
@@ -275,7 +377,7 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
         ballast: 0,
         vent: 0,
       };
-      if (!pausedRef.current) {
+      if (!pausedRef.current && !docked) {
         elapsed += frameDt;
         flightControls = controlsFromKeys(frameDt);
         accumulator += frameDt;
@@ -290,6 +392,39 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
           );
           accumulator -= PHYSICS_DT;
         }
+      }
+
+      dockingAssessment = assessDocking(
+        flightState,
+        currentMetrics.length,
+        mooringPoint,
+        dockingLimits,
+      );
+      if (!docked && !pausedRef.current && dockingAssessment.canDock) {
+        docked = true;
+        dockingScore = clamp(
+          100 * (1 - dockingAssessment.speedMps / dockingLimits.maxSpeedMps),
+          0,
+          100,
+        );
+        const nose = nosePosition(flightState, currentMetrics.length);
+        flightState = {
+          ...flightState,
+          position: {
+            x: flightState.position.x - (nose.x - mooringPoint.x),
+            y: flightState.position.y - (nose.y - mooringPoint.y),
+            z: flightState.position.z - (nose.z - mooringPoint.z),
+          },
+          velocity: { x: 0, y: 0, z: 0 },
+          angularVelocity: { x: 0, y: 0, z: 0 },
+        };
+      }
+      if (docked) {
+        flightState = {
+          ...flightState,
+          velocity: { x: 0, y: 0, z: 0 },
+          angularVelocity: { x: 0, y: 0, z: 0 },
+        };
       }
 
       shipPosition.set(
