@@ -9,6 +9,7 @@ import type {
 } from './types';
 import { HangarScreen } from './screens/HangarScreen';
 import { WindTunnelScreen } from './screens/WindTunnelScreen';
+import { FlightScreen } from './screens/FlightScreen';
 import { MissionsScreen } from './screens/MissionsScreen';
 import { CompareScreen } from './screens/CompareScreen';
 import { HelpScreen } from './screens/HelpScreen';
@@ -19,9 +20,10 @@ const SAVES_KEY = 'open-airship-lab.saves.v1';
 const TABS: Array<{ id: TabId; label: string; kicker: string }> = [
   { id: 'hangar', label: 'Hangar', kicker: '01' },
   { id: 'tunnel', label: 'Wind tunnel', kicker: '02' },
-  { id: 'missions', label: 'Missions', kicker: '03' },
-  { id: 'compare', label: 'Compare', kicker: '04' },
-  { id: 'help', label: 'Flight manual', kicker: '05' },
+  { id: 'flight', label: 'Flight', kicker: '03' },
+  { id: 'missions', label: 'Missions', kicker: '04' },
+  { id: 'compare', label: 'Compare', kicker: '05' },
+  { id: 'help', label: 'Flight manual', kicker: '06' },
 ];
 
 function readJson<T>(key: string, fallback: T): T {
@@ -196,6 +198,8 @@ export default function App() {
             onRunningChange={setRunning}
           />
         ) : null}
+
+        {tab === 'flight' ? <FlightScreen design={design} metrics={metrics} /> : null}
 
         {tab === 'missions' ? (
           <MissionsScreen

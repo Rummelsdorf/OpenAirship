@@ -29,6 +29,13 @@ export function HelpScreen({ onRestart }: Props) {
             disc loading/Froude efficiency, apparent mass, and the expansion ceiling.
           </li>
           <li>
+            <strong>Flight.</strong> Fly the current design over the procedural
+            coast: throttles, thrust vector, rudder, elevator, ballast and gas
+            valve, with chase, free-orbit, orbital and cockpit cameras. The
+            airport hangar, mooring tower, terrain, forests and cloud layers
+            come from the design&apos;s world seed.
+          </li>
+          <li>
             <strong>Missions.</strong> Pick a contract and run the simulation. Success
             needs payload and crew, the 20% lift-margin target, range, altitude
             margin, structure, stability, volume limits, budget, usable energy,
@@ -91,17 +98,55 @@ export function HelpScreen({ onRestart }: Props) {
           extracted in <i>library/Airship_Technology.md</i>.
         </p>
         <p className="help-caveat">
-          Known simplifications: no full 6-DOF flight dynamics and no gust model;
+          Known simplifications: the flight view uses a reduced-order 6-DOF-lite
+          model (buoyancy, apparent mass, Munk moment, fins, vectoring,
+          ballast/venting, deterministic gusts), not a validated flight model;
           superheat is a single swing reserve, not a diurnal thermal simulation;
           no detailed structural FEA and no validated propulsive or aero
           coefficients. Historical values are public approximations.
         </p>
 
+        <h3>Flight controls</h3>
+        <table className="help-table">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>W / S</td>
+              <td>Engine telegraph (throttle up / down)</td>
+            </tr>
+            <tr>
+              <td>A / D</td>
+              <td>Rudder left / right</td>
+            </tr>
+            <tr>
+              <td>↑ / ↓</td>
+              <td>Elevator nose up / nose down</td>
+            </tr>
+            <tr>
+              <td>Q / E</td>
+              <td>Thrust vector down / up (vectored designs)</td>
+            </tr>
+            <tr>
+              <td>B / V</td>
+              <td>Release ballast / vent lifting gas</td>
+            </tr>
+            <tr>
+              <td>C</td>
+              <td>Cycle camera: chase, free orbit, orbital, cockpit</td>
+            </tr>
+          </tbody>
+        </table>
+
         <h3>Controls</h3>
         <p>
           Drag to orbit the 3D view, scroll or pinch to zoom. Use the tabs at the top
-          to move between hangar, wind tunnel, missions, comparison, and this manual.
-          Saved designs stay in this browser&apos;s local storage.
+          to move between hangar, wind tunnel, flight, missions, comparison, and this
+          manual. Saved designs stay in this browser&apos;s local storage.
         </p>
 
         <div className="button-row">

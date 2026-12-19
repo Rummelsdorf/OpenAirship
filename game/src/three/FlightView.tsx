@@ -1,0 +1,395 @@
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import {
+  createFlightState,
+  flightAttitude,
+  staticLiftKg,
+  stepFlight,
+  windVelocity,
+  type FlightControls,
+  type FlightEnvironment,
+  type FlightState,
+} from '../flight';
+import { clamp } from '../physics';
+import { createWorld, fogDensityAt, type World } from '../world';
+import type { AirshipDesign, DesignMetrics } from '../types';
+import { buildAirship, disposeObject } from './airshipModel';
+import { buildFlightScene, disposeFlightScene } from './flightScene';
+
+export type CameraMode = 'chase' | 'orbit' | 'orbital' | 'cockpit';
+
+export interface FlightHudSnapshot {
+  altitudeM: number;
+  airspeedMps: number;
+  groundSpeedMps: number;
+  verticalSpeedMps: number;
+  headingDeg: number;
+  pitchDeg: number;
+  rollDeg: number;
+  heavinessKg: number;
+  ballastKg: number;
+  gasMassKg: number;
+  throttle: number;
+  vectorDeg: number;
+  elevator: number;
+  rudder: number;
+  cameraMode: CameraMode;
+  pressureHeightM: number;
+  abovePressureHeight: boolean;
+  windMps: number;
+}
+
+interface Props {
+  design: AirshipDesign;
+  metrics: DesignMetrics;
+  onHud: (snapshot: FlightHudSnapshot) => void;
+  paused?: boolean;
+}
+
+const PHYSICS_DT = 1 / 120;
+const CAMERA_MODES: CameraMode[] = ['chase', 'orbit', 'orbital', 'cockpit'];
+
+// The world is immutable and deterministic; cache it so React StrictMode's
+// double mount does not regenerate it.
+let cachedWorld: World | null = null;
+function getWorld(): World {
+  if (!cachedWorld) cachedWorld = createWorld({ sizeM: 12_000 });
+  return cachedWorld;
+}
+
+export function FlightView({ design, metrics, onHud, paused = false }: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const hudRef = useRef(onHud);
+  hudRef.current = onHud;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  const metricsRef = useRef(metrics);
+  metricsRef.current = metrics;
+  const designRef = useRef(design);
+  designRef.current = design;
+  const [ready, setReady] = useState(false);
+  const [viewError, setViewError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return undefined;
+
+    const world = getWorld();
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(
+      55,
+      Math.max(host.clientWidth, 1) / Math.max(host.clientHeight, 1),
+      1,
+      40_000,
+    );
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch (error) {
+      setViewError(error instanceof Error ? error.message : 'WebGL is unavailable.');
+      return undefined;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    host.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enabled = false;
+    controls.maxDistance = 12_000;
+
+    const refs = buildFlightScene(
+      scene,
+      world,
+      metricsRef.current.length,
+      metricsRef.current.diameter,
+    );
+
+    // Spawn above the airport apron, trimmed to neutral buoyancy there.
+    const spawnAltitude = world.airport.groundM + 150;
+    let flightState: FlightState = {
+      ...createFlightState(designRef.current, metricsRef.current, {
+        altitudeM: spawnAltitude,
+      }),
+      position: { x: world.airport.x + 120, y: spawnAltitude, z: world.airport.z + 60 },
+    };
+
+    const ship = buildAirship(designRef.current);
+    refs.airship = ship;
+    scene.add(ship);
+
+    const controlState = { throttle: 0.2, vector: 0, rudder: 0, elevator: 0 };
+    const pressed = new Set<string>();
+    let cameraMode: CameraMode = 'chase';
+    let elapsed = 0;
+
+    const environment = (): FlightEnvironment => ({
+      windEastMps: 5,
+      windNorthMps: 2,
+      gust: 0.45,
+      timeSeconds: elapsed,
+      groundHeightM: world.terrainHeightM(flightState.position.x, flightState.position.z),
+    });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) {
+        event.preventDefault();
+      }
+      if (event.code === 'KeyC' && !event.repeat) {
+        const index = CAMERA_MODES.indexOf(cameraMode);
+        cameraMode = CAMERA_MODES[(index + 1) % CAMERA_MODES.length];
+        controls.enabled = cameraMode === 'orbit';
+        if (cameraMode === 'orbit') {
+          const shipPosition = new THREE.Vector3(
+            flightState.position.x,
+            flightState.position.y,
+            flightState.position.z,
+          );
+          camera.position.copy(
+            shipPosition
+              .clone()
+              .add(new THREE.Vector3(metricsRef.current.length * 1.2, metricsRef.current.length * 0.5, metricsRef.current.length * 1.2)),
+          );
+          controls.target.copy(shipPosition);
+          controls.update();
+        }
+      }
+      pressed.add(event.code);
+    };
+    const onKeyUp = (event: KeyboardEvent) => pressed.delete(event.code);
+    const onBlur = () => pressed.clear();
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+
+    const resize = () => {
+      const width = Math.max(host.clientWidth, 1);
+      const height = Math.max(host.clientHeight, 1);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(host);
+    resize();
+
+    const controlsFromKeys = (dt: number): FlightControls => {
+      const rate = (value: number, target: number, speed: number) =>
+        value + clamp(target - value, -speed * dt, speed * dt);
+      controlState.throttle = clamp(
+        controlState.throttle +
+          (pressed.has('KeyW') ? 1 : 0) * 0.4 * dt -
+          (pressed.has('KeyS') ? 1 : 0) * 0.4 * dt,
+        0,
+        1,
+      );
+      controlState.vector = clamp(
+        controlState.vector +
+          (pressed.has('KeyE') ? 1 : 0) * 0.9 * dt -
+          (pressed.has('KeyQ') ? 1 : 0) * 0.9 * dt,
+        -1,
+        1,
+      );
+      const rudderTarget = pressed.has('KeyD') ? 1 : pressed.has('KeyA') ? -1 : 0;
+      const elevatorTarget = pressed.has('ArrowUp')
+        ? 1
+        : pressed.has('ArrowDown')
+          ? -1
+          : 0;
+      controlState.rudder = rate(controlState.rudder, rudderTarget, 2.5);
+      controlState.elevator = rate(controlState.elevator, elevatorTarget, 2.5);
+      return {
+        throttle: controlState.throttle,
+        vector: controlState.vector,
+        rudder: controlState.rudder,
+        elevator: controlState.elevator,
+        ballast: pressed.has('KeyB') ? 1 : 0,
+        vent: pressed.has('KeyV') ? 1 : 0,
+      };
+    };
+
+    let lastHudAt = 0;
+    const emitHud = (now: number, controls: FlightControls) => {
+      if (now - lastHudAt < 100) return;
+      lastHudAt = now;
+      const attitude = flightAttitude(flightState.orientation);
+      const wind = windVelocity(environment());
+      const airspeed = Math.hypot(
+        flightState.velocity.x - wind.x,
+        flightState.velocity.y - wind.y,
+        flightState.velocity.z - wind.z,
+      );
+      const lift = staticLiftKg(
+        designRef.current,
+        metricsRef.current,
+        flightState.position.y,
+        flightState.gasMassKg,
+      );
+      hudRef.current({
+        altitudeM: flightState.position.y,
+        airspeedMps: airspeed,
+        groundSpeedMps: Math.hypot(flightState.velocity.x, flightState.velocity.z),
+        verticalSpeedMps: flightState.velocity.y,
+        headingDeg: attitude.headingDeg,
+        pitchDeg: attitude.pitchDeg,
+        rollDeg: attitude.rollDeg,
+        heavinessKg: flightState.massKg - lift,
+        ballastKg: flightState.ballastKg,
+        gasMassKg: flightState.gasMassKg,
+        throttle: controls.throttle,
+        vectorDeg: controls.vector >= 0 ? controls.vector * 70 : controls.vector * 45,
+        elevator: controls.elevator,
+        rudder: controls.rudder,
+        cameraMode,
+        pressureHeightM: metricsRef.current.pressureHeight,
+        abovePressureHeight: flightState.position.y > metricsRef.current.pressureHeight,
+        windMps: Math.hypot(wind.x, wind.z),
+      });
+    };
+
+    let lastTime = performance.now();
+    let accumulator = 0;
+    let frameId = 0;
+    let hasRendered = false;
+    const chaseTarget = new THREE.Vector3();
+    const desired = new THREE.Vector3();
+    const shipPosition = new THREE.Vector3();
+    const shipQuaternion = new THREE.Quaternion();
+
+    const animate = (now: number) => {
+      frameId = requestAnimationFrame(animate);
+      const frameDt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+      const currentMetrics = metricsRef.current;
+
+      let flightControls: FlightControls = {
+        throttle: controlState.throttle,
+        vector: controlState.vector,
+        rudder: controlState.rudder,
+        elevator: controlState.elevator,
+        ballast: 0,
+        vent: 0,
+      };
+      if (!pausedRef.current) {
+        elapsed += frameDt;
+        flightControls = controlsFromKeys(frameDt);
+        accumulator += frameDt;
+        while (accumulator >= PHYSICS_DT) {
+          flightState = stepFlight(
+            flightState,
+            flightControls,
+            environment(),
+            designRef.current,
+            currentMetrics,
+            PHYSICS_DT,
+          );
+          accumulator -= PHYSICS_DT;
+        }
+      }
+
+      shipPosition.set(
+        flightState.position.x,
+        flightState.position.y,
+        flightState.position.z,
+      );
+      shipQuaternion.set(
+        flightState.orientation.x,
+        flightState.orientation.y,
+        flightState.orientation.z,
+        flightState.orientation.w,
+      );
+      ship.position.copy(shipPosition);
+      ship.quaternion.copy(shipQuaternion);
+
+      const forward = new THREE.Vector3(1, 0, 0).applyQuaternion(shipQuaternion);
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(shipQuaternion);
+      const length = currentMetrics.length;
+      camera.up.set(0, 1, 0);
+
+      if (cameraMode === 'chase') {
+        desired
+          .copy(shipPosition)
+          .addScaledVector(forward, -length * 1.8)
+          .add(new THREE.Vector3(0, length * 0.5, 0));
+        if (camera.position.distanceTo(desired) > length * 8) camera.position.copy(desired);
+        else camera.position.lerp(desired, 1 - Math.exp(-frameDt * 3));
+        chaseTarget.copy(shipPosition).addScaledVector(forward, length * 0.2);
+        camera.lookAt(chaseTarget);
+        camera.near = 1;
+      } else if (cameraMode === 'orbit') {
+        controls.target.copy(shipPosition);
+        controls.update();
+      } else if (cameraMode === 'orbital') {
+        desired.copy(shipPosition).add(new THREE.Vector3(0, 2_600, 1_800));
+        if (camera.position.distanceTo(desired) > 20_000) camera.position.copy(desired);
+        else camera.position.lerp(desired, 1 - Math.exp(-frameDt * 2));
+        camera.up.set(0, 1, 0);
+        camera.lookAt(shipPosition);
+      } else {
+        const cockpitOffset = new THREE.Vector3(
+          length * 0.18,
+          -currentMetrics.diameter * 0.42 + 3,
+          0,
+        ).applyQuaternion(shipQuaternion);
+        camera.position.copy(shipPosition).add(cockpitOffset);
+        camera.up.copy(up);
+        camera.lookAt(
+          shipPosition
+            .clone()
+            .add(cockpitOffset)
+            .addScaledVector(forward, 400)
+            .addScaledVector(up, 15),
+        );
+        camera.near = 0.5;
+      }
+      camera.updateProjectionMatrix();
+
+      refs.fog.density = fogDensityAt(camera.position.y) * 0.8;
+      const propellerSpin = 6 + controlState.throttle * 30;
+      const propellers = ship.userData.propellers as THREE.Object3D[] | undefined;
+      propellers?.forEach((propeller) => {
+        propeller.rotation.x += frameDt * propellerSpin;
+      });
+
+      emitHud(now, flightControls);
+      renderer.render(scene, camera);
+      if (!hasRendered) {
+        hasRendered = true;
+        setReady(true);
+      }
+    };
+
+    frameId = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      observer.disconnect();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      controls.dispose();
+      disposeObject(ship);
+      disposeFlightScene(scene);
+      renderer.dispose();
+      if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement);
+    };
+  }, []);
+
+  return (
+    <>
+      <div className="airship-view flight-view" ref={hostRef} aria-label="3D flight viewport" />
+      {!ready && !viewError ? <div className="view-state">Initialising flight world…</div> : null}
+      {viewError ? (
+        <div className="view-state view-error">
+          <strong>3D view unavailable</strong>
+          <span>{viewError}</span>
+        </div>
+      ) : null}
+    </>
+  );
+}

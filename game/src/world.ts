@@ -191,8 +191,8 @@ function makePaddedTerrain(
   config: WorldConfig,
   airport: SiteMarker,
 ): PaddedTerrain {
-  const padRadiusM = 320;
-  const flatRadiusM = 200;
+  const padRadiusM = 560;
+  const flatRadiusM = 380;
   return {
     heightM(x, z) {
       const base = baseTerrainHeightM(x, z, config);

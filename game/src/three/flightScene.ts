@@ -1,0 +1,512 @@
+import * as THREE from 'three';
+import type { World } from '../world';
+
+/**
+ * Builds the flight-simulator world into a three.js scene: terrain with
+ * vertex colours, water at the local water table, instanced forests, cloud
+ * sprite layers, the airport (hangar, apron, tower, windsock) and the
+ * Empire-State-style mooring tower. Everything derives from the deterministic
+ * World so a seed reproduces the scene.
+ */
+
+export interface FlightSceneRefs {
+  airship: THREE.Group | null;
+  clouds: THREE.Sprite[];
+  sun: THREE.DirectionalLight;
+  fog: THREE.FogExp2;
+}
+
+const BIOME_COLORS: Record<string, string> = {
+  shore: '#c9b98d',
+  meadow: '#6f9e5a',
+  forest: '#3f6b3d',
+  rock: '#8a8578',
+  snow: '#eef2f4',
+};
+
+function colorForVertex(
+  world: World,
+  x: number,
+  z: number,
+  height: number,
+  slope: number,
+): THREE.Color {
+  const water = world.waterLevelM(x, z);
+  if (height < water - 0.5) {
+    const depth = Math.min(1, (water - height) / 120);
+    return new THREE.Color('#2e6b84').lerp(new THREE.Color('#16323f'), depth);
+  }
+  const biome = world.biomeAt(x, z);
+  const color = new THREE.Color(BIOME_COLORS[biome] ?? '#6f9e5a');
+  // Slope shading and a little deterministic variation keeps the facets
+  // legible without textures.
+  const variation = 0.9 + 0.2 * Math.sin(x * 0.013) * Math.cos(z * 0.017);
+  color.multiplyScalar(variation * (1 - Math.min(0.35, slope * 0.3)));
+  return color;
+}
+
+function buildTerrain(world: World, resolution: number): THREE.Mesh {
+  const size = world.config.sizeM;
+  const half = size / 2;
+  const step = size / (resolution - 1);
+  const field = world.heightField(resolution);
+
+  const positions = new Float32Array(resolution * resolution * 3);
+  const colors = new Float32Array(resolution * resolution * 3);
+  const indices: number[] = [];
+
+  for (let iz = 0; iz < resolution; iz += 1) {
+    for (let ix = 0; ix < resolution; ix += 1) {
+      const i = iz * resolution + ix;
+      const x = -half + ix * step;
+      const z = -half + iz * step;
+      const h = field[i];
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = h;
+      positions[i * 3 + 2] = z;
+
+      const left = field[iz * resolution + Math.max(0, ix - 1)];
+      const right = field[iz * resolution + Math.min(resolution - 1, ix + 1)];
+      const back = field[Math.max(0, iz - 1) * resolution + ix];
+      const front = field[Math.min(resolution - 1, iz + 1) * resolution + ix];
+      const slope = Math.hypot((right - left) / (2 * step), (front - back) / (2 * step));
+
+      const color = colorForVertex(world, x, z, h, slope);
+      colors[i * 3] = color.r;
+      colors[i * 3 + 1] = color.g;
+      colors[i * 3 + 2] = color.b;
+    }
+  }
+
+  for (let iz = 0; iz < resolution - 1; iz += 1) {
+    for (let ix = 0; ix < resolution - 1; ix += 1) {
+      const a = iz * resolution + ix;
+      const b = a + 1;
+      const c = a + resolution;
+      const d = c + 1;
+      // Upward winding (see coordinate notes in world.ts).
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.95,
+    metalness: 0,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'terrain';
+  return mesh;
+}
+
+function buildWater(world: World, resolution: number): THREE.Mesh | null {
+  const size = world.config.sizeM;
+  const half = size / 2;
+  const step = size / (resolution - 1);
+  const field = world.heightField(resolution);
+
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const vertexIndex = new Map<number, number>();
+
+  const vertexAt = (ix: number, iz: number): number => {
+    const key = iz * resolution + ix;
+    const existing = vertexIndex.get(key);
+    if (existing !== undefined) return existing;
+    const x = -half + ix * step;
+    const z = -half + iz * step;
+    const index = positions.length / 3;
+    positions.push(x, world.waterLevelM(x, z), z);
+    vertexIndex.set(key, index);
+    return index;
+  };
+
+  for (let iz = 0; iz < resolution - 1; iz += 1) {
+    for (let ix = 0; ix < resolution - 1; ix += 1) {
+      const corners = [
+        field[iz * resolution + ix],
+        field[iz * resolution + ix + 1],
+        field[(iz + 1) * resolution + ix],
+        field[(iz + 1) * resolution + ix + 1],
+      ];
+      const x = -half + (ix + 0.5) * step;
+      const z = -half + (iz + 0.5) * step;
+      const water = world.waterLevelM(x, z);
+      if (!corners.some((corner) => corner < water)) continue;
+      const a = vertexAt(ix, iz);
+      const b = vertexAt(ix + 1, iz);
+      const c = vertexAt(ix, iz + 1);
+      const d = vertexAt(ix + 1, iz + 1);
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  if (indices.length === 0) return null;
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const material = new THREE.MeshStandardMaterial({
+    color: '#2f7fa8',
+    transparent: true,
+    opacity: 0.78,
+    roughness: 0.12,
+    metalness: 0.25,
+    side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'water';
+  return mesh;
+}
+
+function buildStreams(world: World): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'streams';
+  const material = new THREE.MeshStandardMaterial({
+    color: '#3f93b5',
+    roughness: 0.15,
+    metalness: 0.2,
+    transparent: true,
+    opacity: 0.85,
+    side: THREE.DoubleSide,
+  });
+  for (const stream of world.streams) {
+    const points = stream.points;
+    if (points.length < 2) continue;
+    const positions: number[] = [];
+    const indices: number[] = [];
+    const width = 5;
+    for (let i = 0; i < points.length; i += 1) {
+      const previous = points[Math.max(0, i - 1)];
+      const next = points[Math.min(points.length - 1, i + 1)];
+      const dx = next.x - previous.x;
+      const dz = next.z - previous.z;
+      const length = Math.hypot(dx, dz) || 1;
+      const nx = -dz / length;
+      const nz = dx / length;
+      const point = points[i];
+      positions.push(point.x + nx * width, point.y + 0.4, point.z + nz * width);
+      positions.push(point.x - nx * width, point.y + 0.4, point.z - nz * width);
+      if (i > 0) {
+        const base = (i - 1) * 2;
+        indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    group.add(new THREE.Mesh(geometry, material));
+  }
+  return group;
+}
+
+function buildForests(world: World): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'forests';
+
+  const coniferGeometry = new THREE.ConeGeometry(4, 16, 6);
+  coniferGeometry.translate(0, 8, 0);
+  const broadleafGeometry = new THREE.IcosahedronGeometry(5, 0);
+  broadleafGeometry.scale(1, 1.25, 1);
+  broadleafGeometry.translate(0, 6, 0);
+
+  const conifers = world.trees.filter((tree) => tree.kind === 'conifer');
+  const broadleaves = world.trees.filter((tree) => tree.kind === 'broadleaf');
+
+  const makeInstanced = (
+    geometry: THREE.BufferGeometry,
+    color: string,
+    trees: typeof world.trees,
+  ) => {
+    if (trees.length === 0) return;
+    const material = new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
+    const mesh = new THREE.InstancedMesh(geometry, material, trees.length);
+    const matrix = new THREE.Matrix4();
+    const quaternion = new THREE.Quaternion();
+    const position = new THREE.Vector3();
+    const scale = new THREE.Vector3();
+    trees.forEach((tree, index) => {
+      position.set(tree.x, tree.y, tree.z);
+      quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), tree.scale * 7.3);
+      scale.setScalar(tree.scale);
+      matrix.compose(position, quaternion, scale);
+      mesh.setMatrixAt(index, matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    group.add(mesh);
+  };
+
+  makeInstanced(coniferGeometry, '#2f5233', conifers);
+  makeInstanced(broadleafGeometry, '#4a7a3a', broadleaves);
+  return group;
+}
+
+function cloudTexture(): THREE.Texture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const context = canvas.getContext('2d');
+  if (context) {
+    const gradient = context.createRadialGradient(64, 64, 4, 64, 64, 62);
+    gradient.addColorStop(0, 'rgba(255,255,255,0.95)');
+    gradient.addColorStop(0.45, 'rgba(255,255,255,0.55)');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 128, 128);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function buildClouds(world: World): THREE.Sprite[] {
+  const texture = cloudTexture();
+  const materials = new Map<string, THREE.SpriteMaterial>();
+  const sprites: THREE.Sprite[] = [];
+  for (const cloud of world.clouds) {
+    let material = materials.get(cloud.layer);
+    if (!material) {
+      material = new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true,
+        opacity: cloud.layer === 'cirrus' ? 0.35 : 0.6,
+        depthWrite: false,
+        fog: true,
+      });
+      materials.set(cloud.layer, material);
+    }
+    const sprite = new THREE.Sprite(material);
+    sprite.position.set(cloud.x, cloud.y, cloud.z);
+    sprite.scale.set(cloud.scale * 2.6, cloud.scale * 1.1, 1);
+    sprites.push(sprite);
+  }
+  return sprites;
+}
+
+function buildAirport(world: World, shipLength: number, shipDiameter: number): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'airport';
+  const { x, z, groundM } = world.airport;
+
+  const hangarLength = Math.max(shipLength * 1.4, 120);
+  const hangarWidth = Math.max(shipDiameter * 2.8, 70);
+  const hangarHeight = Math.max(shipDiameter * 2.3, 50);
+  const hangarCenterX = x - hangarLength / 2 - 60;
+
+  const apron = new THREE.Mesh(
+    new THREE.PlaneGeometry(760, 520),
+    new THREE.MeshStandardMaterial({ color: '#4b4f52', roughness: 0.95 }),
+  );
+  apron.rotation.x = -Math.PI / 2;
+  apron.position.set(x + 130, groundM + 0.4, z);
+  group.add(apron);
+
+  const concrete = new THREE.MeshStandardMaterial({ color: '#6b7075', roughness: 0.85 });
+  const darkConcrete = new THREE.MeshStandardMaterial({ color: '#3d4247', roughness: 0.9 });
+
+  const floor = new THREE.Mesh(
+    new THREE.BoxGeometry(hangarLength + 20, 2, hangarWidth + 20),
+    darkConcrete,
+  );
+  floor.position.set(hangarCenterX, groundM + 1, z);
+  group.add(floor);
+
+  // Arched shell: half cylinder, axis along x (see CylinderGeometry notes).
+  const shellGeometry = new THREE.CylinderGeometry(
+    hangarWidth / 2,
+    hangarWidth / 2,
+    hangarLength,
+    28,
+    1,
+    true,
+    0,
+    Math.PI,
+  );
+  shellGeometry.rotateZ(Math.PI / 2);
+  const shell = new THREE.Mesh(
+    shellGeometry,
+    new THREE.MeshStandardMaterial({
+      color: '#9aa3a8',
+      roughness: 0.7,
+      metalness: 0.2,
+      side: THREE.DoubleSide,
+    }),
+  );
+  shell.position.set(hangarCenterX, groundM, z);
+  group.add(shell);
+
+  // Back wall.
+  const backWall = new THREE.Mesh(
+    new THREE.BoxGeometry(2, hangarHeight, hangarWidth),
+    concrete,
+  );
+  backWall.position.set(hangarCenterX - hangarLength / 2, groundM + hangarHeight / 2, z);
+  group.add(backWall);
+
+  // Ribs and door frame at the open end.
+  const ribMaterial = new THREE.MeshStandardMaterial({ color: '#7d868c', roughness: 0.6 });
+  for (let i = 0; i <= 5; i += 1) {
+    const rib = new THREE.Mesh(
+      new THREE.TorusGeometry(hangarWidth / 2, 1.2, 6, 24, Math.PI),
+      ribMaterial,
+    );
+    rib.rotation.y = Math.PI / 2;
+    rib.position.set(
+      hangarCenterX - hangarLength / 2 + (i / 5) * hangarLength,
+      groundM,
+      z,
+    );
+    group.add(rib);
+  }
+
+  // Control tower and windsock on the apron.
+  const towerBase = new THREE.Mesh(new THREE.BoxGeometry(18, 26, 18), concrete);
+  towerBase.position.set(x + 90, groundM + 13, z - 170);
+  group.add(towerBase);
+  const towerCab = new THREE.Mesh(
+    new THREE.BoxGeometry(22, 8, 22),
+    new THREE.MeshStandardMaterial({
+      color: '#12304a',
+      metalness: 0.6,
+      roughness: 0.2,
+      emissive: '#0a2a3a',
+      emissiveIntensity: 0.5,
+    }),
+  );
+  towerCab.position.set(x + 90, groundM + 30, z - 170);
+  group.add(towerCab);
+
+  const pole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.4, 0.4, 24, 6),
+    new THREE.MeshStandardMaterial({ color: '#c9ced2' }),
+  );
+  pole.position.set(x + 190, groundM + 12, z - 120);
+  group.add(pole);
+  const sock = new THREE.Mesh(
+    new THREE.ConeGeometry(2.2, 9, 8, 1, true),
+    new THREE.MeshStandardMaterial({ color: '#e8734a', side: THREE.DoubleSide }),
+  );
+  sock.rotation.z = Math.PI / 2;
+  sock.position.set(x + 196, groundM + 22, z - 120);
+  group.add(sock);
+
+  return group;
+}
+
+/** Empire-State-style stepped mooring tower with a mast at the top. */
+export function mooringTowerHeightM(): number {
+  return 320;
+}
+
+function buildMooringTower(world: World): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'mooring-tower';
+  const { x, z, groundM } = world.tower;
+
+  const stone = new THREE.MeshStandardMaterial({ color: '#b8b2a4', roughness: 0.8 });
+  const trim = new THREE.MeshStandardMaterial({ color: '#8f8a7d', roughness: 0.7 });
+  const levels = [
+    { width: 92, height: 56 },
+    { width: 70, height: 50 },
+    { width: 52, height: 48 },
+    { width: 36, height: 46 },
+    { width: 24, height: 42 },
+    { width: 15, height: 40 },
+    { width: 9, height: 38 },
+  ];
+  let y = groundM;
+  levels.forEach((level, index) => {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(level.width, level.height, level.width), stone);
+    box.position.set(x, y + level.height / 2, z);
+    group.add(box);
+    y += level.height;
+    if (index < levels.length - 1) {
+      const ledge = new THREE.Mesh(
+        new THREE.BoxGeometry(level.width * 0.86, 2, level.width * 0.86),
+        trim,
+      );
+      ledge.position.set(x, y, z);
+      group.add(ledge);
+    }
+  });
+
+  const mast = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.4, 2.2, 34, 8),
+    new THREE.MeshStandardMaterial({ color: '#c9ced2', metalness: 0.5, roughness: 0.4 }),
+  );
+  mast.position.set(x, y + 17, z);
+  group.add(mast);
+
+  const mooringCone = new THREE.Mesh(
+    new THREE.ConeGeometry(7, 12, 10),
+    new THREE.MeshStandardMaterial({ color: '#4cc9f0', emissive: '#0b3b4a', emissiveIntensity: 0.6 }),
+  );
+  mooringCone.position.set(x, y + 34, z);
+  group.add(mooringCone);
+
+  const platform = new THREE.Mesh(
+    new THREE.CylinderGeometry(22, 22, 2, 24),
+    trim,
+  );
+  platform.position.set(x, y - 4, z);
+  group.add(platform);
+
+  return group;
+}
+
+export function buildFlightScene(
+  scene: THREE.Scene,
+  world: World,
+  shipLength: number,
+  shipDiameter: number,
+  terrainResolution = 193,
+): FlightSceneRefs {
+  const fog = new THREE.FogExp2('#a8c4d8', 0.00016);
+  scene.fog = fog;
+  scene.background = new THREE.Color('#8fc3e8');
+
+  const hemisphere = new THREE.HemisphereLight('#bfe7ff', '#4c5a45', 1.15);
+  scene.add(hemisphere);
+  const sun = new THREE.DirectionalLight('#fff2dd', 2.1);
+  sun.position.set(4_000, 6_000, 2_000);
+  scene.add(sun);
+
+  scene.add(buildTerrain(world, terrainResolution));
+  const water = buildWater(world, terrainResolution);
+  if (water) scene.add(water);
+  scene.add(buildStreams(world));
+  scene.add(buildForests(world));
+
+  const clouds = buildClouds(world);
+  for (const cloud of clouds) scene.add(cloud);
+
+  scene.add(buildAirport(world, shipLength, shipDiameter));
+  scene.add(buildMooringTower(world));
+
+  return { airship: null, clouds, sun, fog };
+}
+
+export function disposeFlightScene(scene: THREE.Scene): void {
+  scene.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (mesh.geometry) mesh.geometry.dispose();
+    const materials = Array.isArray(mesh.material)
+      ? mesh.material
+      : mesh.material
+        ? [mesh.material]
+        : [];
+    materials.forEach((material) => {
+      const map = (material as THREE.MeshStandardMaterial).map;
+      if (map) map.dispose();
+      material.dispose();
+    });
+  });
+  scene.clear();
+}

@@ -9,7 +9,7 @@ export type EnvelopeMaterialId =
 export type StructureMaterialId = 'aluminum' | 'cfrp' | 'titanium';
 export type HullFinish = 'rough' | 'standard' | 'smooth';
 export type EnergyType = 'battery' | 'fuel-cell';
-export type TabId = 'hangar' | 'tunnel' | 'missions' | 'compare' | 'help';
+export type TabId = 'hangar' | 'tunnel' | 'flight' | 'missions' | 'compare' | 'help';
 
 export interface AirshipDesign {
   name: string;

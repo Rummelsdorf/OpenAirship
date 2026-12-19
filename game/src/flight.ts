@@ -146,6 +146,34 @@ export function quatRotate(q: Quat, v: Vec3): Vec3 {
   return vadd(vadd(v, vscale(t, q.w)), vcross(u, t));
 }
 
+export function quatFromAxisAngle(axis: Vec3, angleRad: number): Quat {
+  const half = angleRad / 2;
+  const s = Math.sin(half);
+  return { x: axis.x * s, y: axis.y * s, z: axis.z * s, w: Math.cos(half) };
+}
+
+export interface FlightAttitude {
+  /** Compass heading, 0 = north (-z), 90 = east (+x). */
+  headingDeg: number;
+  /** Nose up positive. */
+  pitchDeg: number;
+  /** Right wing down positive. */
+  rollDeg: number;
+}
+
+/** Extracts compass-style attitude angles from the body-to-world quaternion. */
+export function flightAttitude(orientation: Quat): FlightAttitude {
+  const q = quatNormalize(orientation);
+  const forward = quatRotate(q, { x: 1, y: 0, z: 0 });
+  const up = quatRotate(q, { x: 0, y: 1, z: 0 });
+  const right = quatRotate(q, { x: 0, y: 0, z: 1 });
+  return {
+    headingDeg: ((Math.atan2(forward.x, -forward.z) * 180) / Math.PI + 360) % 360,
+    pitchDeg: (Math.asin(clamp(forward.y, -1, 1)) * 180) / Math.PI,
+    rollDeg: (-Math.atan2(right.y, up.y) * 180) / Math.PI,
+  };
+}
+
 /** Steady wind plus deterministic gust harmonics in world coordinates. */
 export function windVelocity(environment: FlightEnvironment): Vec3 {
   const t = environment.timeSeconds;

@@ -19,13 +19,13 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, flight, world, scoring, mission, and 3D-model tests (68)
+npm test         # physics, flight, world, scoring, mission, and 3D-model tests (71)
 npm run build    # production build in game/dist
 ```
 
 Requires Node 20+ (developed on Node 24).
 
-Screens can be linked directly with `#hangar`, `#tunnel`, `#missions`,
+Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`,
 `#compare`, and `#help`.
 
 ## What is in the MVP
@@ -40,6 +40,12 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#missions`,
   speed; hull/tail/gondola breakdown), shaft power, Reynolds number and its
   drag factor, disc loading with the Froude efficiency ceiling, apparent
   (added) mass, and expansion-ceiling readouts.
+- **Flight:** fly the current design over a deterministic procedural world
+  (coast, mountains, valleys, lakes, streams, forests, layered clouds, fog)
+  with a 6-DOF-lite model: buoyancy and added mass, Munk moment, tail fins,
+  vectored thrust, ballast and gas venting, and gusts. Chase, free-orbit,
+  orbital, and cockpit cameras; the airport has a hangar scaled to the ship
+  and a mooring tower for docking practice. Keyboard controls only for now.
 - **Missions:** four contracts with payload, range, altitude, headwind, crew, and
   budget requirements. Success also requires the 20% lift-margin target,
   altitude margin, structural margin, stability, volume limits, energy, the
@@ -221,9 +227,9 @@ the Compare bars and predicted range/speed as validation.
 
 ## Known limitations
 
-- No 6-DOF flight *screen* yet: the flight-dynamics core (`src/flight.ts`) is
-  implemented and tested, but the 3D flight view, controls and docking
-  training are in progress; superheat is a single swing reserve, not a
+- The flight screen is a reduced-order 6-DOF-lite sandbox, not a validated
+  flight model: mooring/docking scoring, photo mode and the offline promo
+  render pipeline are in progress; superheat is a single swing reserve, not a
   diurnal thermal simulation; no detailed propulsive
   (part-power SFC curves, propeller charts) or aero coefficients beyond the
   reduced-order relations above.

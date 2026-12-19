@@ -1442,3 +1442,149 @@ select:focus,
     flex-direction: column;
   }
 }
+
+/* ---------------------------------------------------------------- flight sim */
+
+.flight-screen {
+  min-height: 560px;
+  height: calc(100vh - 250px);
+}
+
+.flight-hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  pointer-events: none;
+}
+
+.flight-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.flight-strip-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(7, 17, 31, 0.78);
+  font-family: var(--mono);
+  font-size: 13px;
+  backdrop-filter: blur(6px);
+}
+
+.flight-strip-item small {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.flight-strip-item.warning {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.flight-panels {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.flight-panel {
+  min-width: 210px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(7, 17, 31, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.flight-panel h4 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.flight-readout {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.flight-readout span {
+  color: var(--muted);
+}
+
+.flight-readout.positive strong {
+  color: var(--good);
+}
+
+.flight-readout.negative strong {
+  color: var(--bad);
+}
+
+.flight-bar {
+  display: grid;
+  grid-template-columns: 64px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.flight-bar-label {
+  color: var(--muted);
+}
+
+.flight-bar-track {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-soft);
+  overflow: hidden;
+}
+
+.flight-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--accent);
+}
+
+.flight-bar-fill.negative {
+  background: var(--ok);
+}
+
+.flight-bar-value {
+  text-align: right;
+}
+
+.flight-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.flight-keys {
+  padding: 6px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: rgba(7, 17, 31, 0.75);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}

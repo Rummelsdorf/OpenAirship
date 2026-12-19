@@ -4,8 +4,10 @@ import { evaluateDesign } from '../src/physics';
 import {
   createFlightState,
   finLiftCoefficient,
+  flightAttitude,
   flightMassProperties,
   neutralControls,
+  quatFromAxisAngle,
   staticLiftKg,
   stepFlight,
   windVelocity,
@@ -137,8 +139,30 @@ describe('flight dynamics', () => {
   });
 });
 
-describe('fin lift', () => {
-  it('is linear at small incidence and saturates at the flap-stall cap', () => {
+describe('attitude', () => {
+  const identity = { x: 0, y: 0, z: 0, w: 1 };
+
+  it('reads east as heading 90 when level', () => {
+    const attitude = flightAttitude(identity);
+    expect(attitude.headingDeg).toBeCloseTo(90, 6);
+    expect(attitude.pitchDeg).toBeCloseTo(0, 6);
+    expect(attitude.rollDeg).toBeCloseTo(0, 6);
+  });
+
+  it('turns the heading right when yawed right', () => {
+    const yawed = quatFromAxisAngle({ x: 0, y: 1, z: 0 }, -Math.PI / 2);
+    expect(flightAttitude(yawed).headingDeg).toBeCloseTo(180, 6);
+  });
+
+  it('reports nose-up pitch and right-wing-down roll positively', () => {
+    const pitched = quatFromAxisAngle({ x: 0, y: 0, z: 1 }, Math.PI / 6);
+    expect(flightAttitude(pitched).pitchDeg).toBeCloseTo(30, 6);
+    const banked = quatFromAxisAngle({ x: 1, y: 0, z: 0 }, Math.PI / 9);
+    expect(flightAttitude(banked).rollDeg).toBeCloseTo(20, 6);
+  });
+});
+
+describe('fin lift', () => {  it('is linear at small incidence and saturates at the flap-stall cap', () => {
     expect(finLiftCoefficient(0.1)).toBeCloseTo(2 * Math.PI * 0.1, 9);
     expect(finLiftCoefficient(0.35)).toBe(finLiftCoefficient(0.3));
     expect(finLiftCoefficient(-0.5)).toBe(finLiftCoefficient(-0.3));

@@ -1,0 +1,170 @@
+import { useState } from 'react';
+import { FlightView, type FlightHudSnapshot } from '../three/FlightView';
+import type { AirshipDesign, DesignMetrics } from '../types';
+
+interface Props {
+  design: AirshipDesign;
+  metrics: DesignMetrics;
+}
+
+const INITIAL_HUD: FlightHudSnapshot = {
+  altitudeM: 0,
+  airspeedMps: 0,
+  groundSpeedMps: 0,
+  verticalSpeedMps: 0,
+  headingDeg: 0,
+  pitchDeg: 0,
+  rollDeg: 0,
+  heavinessKg: 0,
+  ballastKg: 0,
+  gasMassKg: 0,
+  throttle: 0,
+  vectorDeg: 0,
+  elevator: 0,
+  rudder: 0,
+  cameraMode: 'chase',
+  pressureHeightM: 0,
+  abovePressureHeight: false,
+  windMps: 0,
+};
+
+const CAMERA_LABELS: Record<FlightHudSnapshot['cameraMode'], string> = {
+  chase: 'Chase',
+  orbit: 'Free orbit',
+  orbital: 'Orbital',
+  cockpit: 'Cockpit',
+};
+
+function Bar({ label, value, detail }: { label: string; value: number; detail?: string }) {
+  const clamped = Math.min(1, Math.max(-1, value));
+  const width = `${Math.abs(clamped) * 50}%`;
+  return (
+    <div className="flight-bar">
+      <span className="flight-bar-label">{label}</span>
+      <span className="flight-bar-track">
+        <span
+          className={`flight-bar-fill ${clamped < 0 ? 'negative' : ''}`}
+          style={{ width, left: clamped < 0 ? `${50 - Math.abs(clamped) * 50}%` : '50%' }}
+        />
+      </span>
+      <span className="flight-bar-value">{detail ?? `${(clamped * 100).toFixed(0)}%`}</span>
+    </div>
+  );
+}
+
+export function FlightScreen({ design, metrics }: Props) {
+  const [hud, setHud] = useState<FlightHudSnapshot>(INITIAL_HUD);
+  const [paused, setPaused] = useState(false);
+  const [sortie, setSortie] = useState(0);
+
+  const heavy = hud.heavinessKg > 0;
+
+  return (
+    <div className="viewport-panel flight-screen">
+      <FlightView
+        key={sortie}
+        design={design}
+        metrics={metrics}
+        onHud={setHud}
+        paused={paused}
+      />
+
+      <div className="flight-hud">
+        <div className="flight-strip">
+          <span className="flight-strip-item">
+            <small>ALT</small>
+            {hud.altitudeM.toFixed(0)} m
+          </span>
+          <span className="flight-strip-item">
+            <small>IAS</small>
+            {hud.airspeedMps.toFixed(1)} m/s
+          </span>
+          <span className="flight-strip-item">
+            <small>V/S</small>
+            {hud.verticalSpeedMps >= 0 ? '+' : ''}
+            {hud.verticalSpeedMps.toFixed(1)} m/s
+          </span>
+          <span className="flight-strip-item">
+            <small>HDG</small>
+            {hud.headingDeg.toFixed(0)}°
+          </span>
+          <span className="flight-strip-item">
+            <small>WIND</small>
+            {hud.windMps.toFixed(1)} m/s
+          </span>
+          <span className="flight-strip-item">
+            <small>CAM</small>
+            {CAMERA_LABELS[hud.cameraMode]}
+          </span>
+          {hud.abovePressureHeight ? (
+            <span className="flight-strip-item warning">
+              <small>GAS</small>
+              above pressure height
+            </span>
+          ) : null}
+        </div>
+
+        <div className="flight-panels">
+          <section className="flight-panel">
+            <h4>Propulsion</h4>
+            <Bar label="Throttle" value={hud.throttle} />
+            <Bar
+              label="Vector"
+              value={hud.vectorDeg / 70}
+              detail={`${hud.vectorDeg.toFixed(0)}°`}
+            />
+            <Bar label="Elevator" value={hud.elevator} />
+            <Bar label="Rudder" value={hud.rudder} />
+          </section>
+
+          <section className="flight-panel">
+            <h4>Attitude</h4>
+            <div className="flight-readout">
+              <span>Pitch</span>
+              <strong>{hud.pitchDeg.toFixed(1)}°</strong>
+            </div>
+            <div className="flight-readout">
+              <span>Roll</span>
+              <strong>{hud.rollDeg.toFixed(1)}°</strong>
+            </div>
+            <div className="flight-readout">
+              <span>Ground speed</span>
+              <strong>{hud.groundSpeedMps.toFixed(1)} m/s</strong>
+            </div>
+          </section>
+
+          <section className="flight-panel">
+            <h4>Buoyancy</h4>
+            <div className={`flight-readout ${heavy ? 'negative' : 'positive'}`}>
+              <span>Heaviness</span>
+              <strong>
+                {heavy ? '+' : ''}
+                {hud.heavinessKg.toFixed(0)} kg
+              </strong>
+            </div>
+            <div className="flight-readout">
+              <span>Ballast</span>
+              <strong>{hud.ballastKg.toFixed(0)} kg</strong>
+            </div>
+            <div className="flight-readout">
+              <span>Pressure height</span>
+              <strong>{hud.pressureHeightM.toFixed(0)} m</strong>
+            </div>
+          </section>
+        </div>
+
+        <div className="flight-actions">
+          <button type="button" className="button" onClick={() => setPaused((value) => !value)}>
+            {paused ? 'Resume' : 'Pause'}
+          </button>
+          <button type="button" className="button" onClick={() => setSortie((value) => value + 1)}>
+            Reset flight
+          </button>
+          <span className="flight-keys">
+            W/S throttle · A/D rudder · ↑/↓ elevator · Q/E vector · B ballast · V vent · C camera
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
