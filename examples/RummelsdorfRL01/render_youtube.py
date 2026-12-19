@@ -124,19 +124,31 @@ materials = [
 # placed inside the camera's view frustum (around the hero view direction)
 rng = random.Random(7)
 base_yaw = math.atan2(view_dir.y, view_dir.x)
-for i in range(24):
+for i in range(30):
     mesh = bpy.data.meshes.new(f"Cloud_{i:02d}")
     mesh.from_pydata([(-0.5, -0.5, 0), (0.5, -0.5, 0), (0.5, 0.5, 0), (-0.5, 0.5, 0)], [], [(0, 1, 2, 3)])
     obj = bpy.data.objects.new(f"Cloud_{i:02d}", mesh)
     scene.collection.objects.link(obj)
     yaw = base_yaw + math.pi + rng.uniform(-0.75, 0.75)   # beyond the ship
-    dist = rng.uniform(400, 2800)
-    z = rng.uniform(40, 620)
+    dist = rng.uniform(700, 3800)
+    z = rng.uniform(-1800, -650)
     obj.location = (math.cos(yaw) * dist, math.sin(yaw) * dist, z)
-    obj.scale = (rng.uniform(900, 1900), rng.uniform(420, 820), 1)
+    obj.scale = (rng.uniform(1500, 3000), rng.uniform(500, 1000), 1)
     cam_ref = centre + view_dir * 250
     obj.rotation_euler = (cam_ref - obj.location).normalized().to_track_quat("Z", "Y").to_euler()
     obj.data.materials.append(rng.choice(materials))
+
+# ---------------------------------------------------------------- sunlight
+for name, energy, rot in (
+    ("Sun_Key", 4.5, (math.radians(22), 0.0, math.radians(35))),
+    ("Sun_Fill", 1.2, (math.radians(48), 0.0, math.radians(-70))),
+    ("Sun_Rim", 1.8, (math.radians(15), 0.0, math.radians(150))),
+):
+    lamp = bpy.data.objects.get(name)
+    if lamp:
+        lamp.data.energy = energy
+        lamp.rotation_euler = rot
+        lamp.data.color = (1.0, 0.97, 0.92) if name == "Sun_Key" else lamp.data.color
 
 # ---------------------------------------------------------------- cameras
 scene.camera = hero
@@ -160,10 +172,10 @@ def make_camera(name: str, res: tuple[int, int], margin: float, lens: float = 50
     return cam
 
 FORMATS = {
-    "youtube-profile":    {"res": (1024, 1024), "margin": 0.95, "lens": 60, "lift": 3.0},
+    "youtube-profile":    {"res": (1024, 1024), "margin": 0.95, "lens": 60, "lift": 8.0},
     "youtube-banner":     {"res": (2560, 1440), "margin": 1.35, "lens": 60, "lift": 0.0},
-    "youtube-background": {"res": (1920, 1080), "margin": 0.95, "lens": 50, "lift": 2.0},
-    "youtube-thumbnail":  {"res": (1280, 720),  "margin": 0.80, "lens": 50, "lift": 2.0},
+    "youtube-background": {"res": (1920, 1080), "margin": 0.95, "lens": 50, "lift": 8.0},
+    "youtube-thumbnail":  {"res": (1280, 720),  "margin": 0.80, "lens": 50, "lift": 8.0},
 }
 
 for name, spec in FORMATS.items():
