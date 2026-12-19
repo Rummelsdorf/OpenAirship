@@ -152,11 +152,12 @@ export function HelpScreen({ onRestart }: Props) {
 
         <p>
           Below the view, the console offers camera buttons (chase, free orbit,
-          orbital, cockpit), pause, reset, and a mooring demo that hands the
-          controls to the autopilot for a mast approach. Reversible propellers
-          are modelled: pressing S below idle gives up to 35% reverse thrust,
-          the normal way to arrest an approach. The mast captures the ship when
-          the nose is close and the speed is below 3 m/s; press U to undock.
+          orbital, cockpit), pause, reset, a model picker to fly any saved
+          design, and a mooring demo that hands the controls to the autopilot
+          for a mast approach. Reversible propellers are modelled: pressing S
+          below idle gives up to 35% reverse thrust, the normal way to arrest
+          an approach. The mast captures the ship when the nose is close and
+          the speed is below 3 m/s; press U to undock.
         </p>
 
         <h3>Controls</h3>

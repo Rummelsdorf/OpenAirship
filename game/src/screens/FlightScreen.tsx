@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   FlightView,
   type CameraMode,
   type FlightHudSnapshot,
 } from '../three/FlightView';
-import type { AirshipDesign, DesignMetrics } from '../types';
+import type { AirshipDesign, DesignMetrics, SavedDesign } from '../types';
 
 interface Props {
   design: AirshipDesign;
   metrics: DesignMetrics;
+  savedDesigns: SavedDesign[];
+  onLoadDesign: (saved: SavedDesign) => void;
 }
 
 const INITIAL_HUD: FlightHudSnapshot = {
@@ -67,12 +69,16 @@ function Bar({ label, value, detail }: { label: string; value: number; detail?: 
   );
 }
 
-export function FlightScreen({ design, metrics }: Props) {
+export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Props) {
   const [hud, setHud] = useState<FlightHudSnapshot>(INITIAL_HUD);
   const [paused, setPaused] = useState(false);
   const [sortie, setSortie] = useState(0);
   const [cameraMode, setCameraMode] = useState<CameraMode>('chase');
   const [demo, setDemo] = useState(false);
+
+  // Any design change (including loading a save) restarts the flight with
+  // the new model instead of flying stale mass properties.
+  const designKey = useMemo(() => JSON.stringify(design), [design]);
 
   const heavy = hud.heavinessKg > 0;
 
@@ -80,7 +86,7 @@ export function FlightScreen({ design, metrics }: Props) {
     <div className="flight-layout">
       <div className="viewport-panel flight-screen">
         <FlightView
-          key={sortie}
+          key={`${sortie}:${designKey}`}
           design={design}
           metrics={metrics}
           onHud={setHud}
@@ -259,6 +265,26 @@ export function FlightScreen({ design, metrics }: Props) {
               >
                 {demo ? 'Stop demo' : 'Demo: mooring'}
               </button>
+              <label className="flight-model-picker">
+                <span>Model</span>
+                <select
+                  value=""
+                  onChange={(event) => {
+                    const saved = savedDesigns.find(
+                      (entry) => entry.id === event.target.value,
+                    );
+                    if (saved) onLoadDesign(saved);
+                  }}
+                >
+                  <option value="">{design.name || 'Current design'}</option>
+                  {savedDesigns.map((entry) => (
+                    <option key={entry.id} value={entry.id}>
+                      {entry.design.name || 'Untitled'} ·{' '}
+                      {new Date(entry.savedAt).toLocaleDateString()}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <div className="flight-cameras" role="group" aria-label="Camera">
                 {CAMERA_MODES.map((mode) => (
                   <button

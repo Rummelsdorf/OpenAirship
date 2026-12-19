@@ -48,7 +48,8 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`
   arrow. Chase, free-orbit, orbital, and cockpit cameras
   (buttons below the view, or C); the airport has a hangar scaled to the ship
   and a mooring tower for docking practice (capture when the nose is close
-  and slow). A mooring demo hands control to the autopilot. Photo mode (P)
+  and slow). A mooring demo hands control to the autopilot, and a model
+  picker flies any saved design. Photo mode (P)
   captures a supersampled PNG plus a shot descriptor JSON (world seed,
   flight state, camera pose) for later offline rendering. Keyboard controls
   only for now.

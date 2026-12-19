@@ -118,6 +118,12 @@ export default function App() {
     setTab('hangar');
   }, []);
 
+  // Load without leaving the current screen (the flight sim's model picker).
+  const handleLoadInPlace = useCallback((saved: SavedDesign) => {
+    setDesign(mergeDesign(saved.design));
+    setResult(null);
+  }, []);
+
   const handleDelete = useCallback((id: string) => {
     setSavedDesigns((current) => current.filter((entry) => entry.id !== id));
   }, []);
@@ -199,7 +205,14 @@ export default function App() {
           />
         ) : null}
 
-        {tab === 'flight' ? <FlightScreen design={design} metrics={metrics} /> : null}
+        {tab === 'flight' ? (
+          <FlightScreen
+            design={design}
+            metrics={metrics}
+            savedDesigns={savedDesigns}
+            onLoadDesign={handleLoadInPlace}
+          />
+        ) : null}
 
         {tab === 'missions' ? (
           <MissionsScreen
