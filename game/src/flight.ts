@@ -25,6 +25,9 @@ const VECTOR_DOWN_RAD = (45 * Math.PI) / 180;
 
 // Control-surface travel is capped at the ~0.3 rad flap-stall limit (AT §5).
 export const FIN_STALL_RAD = 0.3;
+// Reverse thrust for docking/ground handling, as a fraction of static thrust.
+// Reversible propellers are standard airship practice (AT Ch.9-11 docking).
+export const REVERSE_THRUST_LIMIT = 0.35;
 // Tail arm as a fraction of hull length (matches the 3D model's fin station).
 const FIN_ARM_FRACTION = 0.43;
 // heuristic: fin lift slope, thin-airfoil 2*pi per radian.
@@ -307,7 +310,7 @@ function integrateOnce(
   h: number,
 ): FlightState {
   const control: FlightControls = {
-    throttle: clamp(controls.throttle, 0, 1),
+    throttle: clamp(controls.throttle, -REVERSE_THRUST_LIMIT, 1),
     vector: clamp(controls.vector, -1, 1),
     rudder: clamp(controls.rudder, -1, 1),
     elevator: clamp(controls.elevator, -1, 1),
@@ -545,6 +548,87 @@ export interface ShotDescriptor {
   environment: FlightEnvironment;
   camera: { position: Vec3; quaternion: Quat; fovDeg: number };
   elapsedSeconds: number;
+}
+
+export interface AutopilotOptions {
+  /** Cruise cap on the approach speed, m/s. */
+  maxSpeedMps?: number;
+  /** Speed shed per metre of remaining distance, 1/s. */
+  slowdownPerM?: number;
+  /** Distance at which the target speed reaches its floor, m. */
+  arrivalRadiusM?: number;
+}
+
+/**
+ * Mooring-approach autopilot used by the demo mode. Proportional guidance:
+ * steer the nose at the target, trade altitude with the thrust vector, and
+ * throttle on the forward velocity error, slowing as the mast nears.
+ * Reduced-order and deterministic; not a certified control law.
+ */
+export function autopilotControls(
+  state: FlightState,
+  target: Vec3,
+  design: AirshipDesign,
+  metrics: DesignMetrics,
+  options: AutopilotOptions = {},
+): FlightControls {
+  const maxSpeed = options.maxSpeedMps ?? 3;
+  const slowdown = options.slowdownPerM ?? 0.12;
+  const arrivalRadius = options.arrivalRadiusM ?? 5;
+
+  const nose = nosePosition(state, metrics.length);
+  const delta = { x: target.x - nose.x, y: target.y - nose.y, z: target.z - nose.z };
+  const distance = Math.hypot(delta.x, delta.y, delta.z);
+  const direction =
+    distance > 1e-6 ? vscale(delta, 1 / distance) : { x: 0, y: 0, z: 0 };
+  // Stopping-distance speed profile: v = sqrt(2 a s), capped at maxSpeed.
+  const desiredSpeed = clamp(
+    Math.sqrt(2 * slowdown * Math.max(0, distance - arrivalRadius)),
+    0.2,
+    maxSpeed,
+  );
+  const desiredVelocity = vscale(direction, desiredSpeed);
+
+  const orientation = quatNormalize(state.orientation);
+  const velocityErrorBody = quatRotate(quatConjugate(orientation), {
+    x: desiredVelocity.x - state.velocity.x,
+    y: desiredVelocity.y - state.velocity.y,
+    z: desiredVelocity.z - state.velocity.z,
+  });
+
+  const attitude = flightAttitude(orientation);
+  const headingRad = (attitude.headingDeg * Math.PI) / 180;
+  const desiredHeadingRad = Math.atan2(direction.x, -direction.z);
+  let headingError = desiredHeadingRad - headingRad;
+  headingError = Math.atan2(Math.sin(headingError), Math.cos(headingError));
+
+  const horizontalDistance = Math.hypot(delta.x, delta.z);
+  const desiredPitch = clamp(
+    Math.atan2(delta.y, Math.max(horizontalDistance, 1)),
+    -0.35,
+    0.35,
+  );
+  const pitchRad = (attitude.pitchDeg * Math.PI) / 180;
+
+  const vector = design.vectoredThrust
+    ? clamp(velocityErrorBody.y * 0.25, -1, 1)
+    : 0;
+  // Vectoring only works with the engines turning: keep a thrust floor while
+  // climbing or descending, but never while braking.
+  const vectorFloor = velocityErrorBody.x > 0 ? Math.abs(vector) * 0.45 : 0;
+
+  return {
+    throttle: clamp(
+      Math.max(velocityErrorBody.x * 0.08, vectorFloor),
+      -REVERSE_THRUST_LIMIT,
+      1,
+    ),
+    vector,
+    rudder: clamp(headingError * 2 + velocityErrorBody.z * 0.05, -1, 1),
+    elevator: clamp((desiredPitch - pitchRad) * 1, -1, 1),
+    ballast: 0,
+    vent: 0,
+  };
 }
 
 /** Integrates one control step; internally sub-steps at <= 1/120 s. */export function stepFlight(

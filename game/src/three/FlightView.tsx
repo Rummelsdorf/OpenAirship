@@ -3,9 +3,11 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
   assessDocking,
+  autopilotControls,
   createFlightState,
   flightAttitude,
   nosePosition,
+  REVERSE_THRUST_LIMIT,
   staticLiftKg,
   stepFlight,
   windVelocity,
@@ -46,6 +48,7 @@ export interface FlightHudSnapshot {
   dockingState: 'free' | 'docked';
   dockingScore: number;
   photoMode: boolean;
+  demoMode: boolean;
 }
 
 interface Props {
@@ -53,6 +56,9 @@ interface Props {
   metrics: DesignMetrics;
   onHud: (snapshot: FlightHudSnapshot) => void;
   paused?: boolean;
+  cameraMode: CameraMode;
+  onCameraModeChange: (mode: CameraMode) => void;
+  demo?: boolean;
 }
 
 const PHYSICS_DT = 1 / 120;
@@ -66,7 +72,15 @@ function getWorld(): World {
   return cachedWorld;
 }
 
-export function FlightView({ design, metrics, onHud, paused = false }: Props) {
+export function FlightView({
+  design,
+  metrics,
+  onHud,
+  paused = false,
+  cameraMode,
+  onCameraModeChange,
+  demo = false,
+}: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const hudRef = useRef(onHud);
   hudRef.current = onHud;
@@ -76,6 +90,12 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
   metricsRef.current = metrics;
   const designRef = useRef(design);
   designRef.current = design;
+  const cameraModeRef = useRef(cameraMode);
+  cameraModeRef.current = cameraMode;
+  const cameraCallbackRef = useRef(onCameraModeChange);
+  cameraCallbackRef.current = onCameraModeChange;
+  const demoRef = useRef(demo);
+  demoRef.current = demo;
   const [ready, setReady] = useState(false);
   const [viewError, setViewError] = useState<string | null>(null);
 
@@ -133,7 +153,7 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
 
     const controlState = { throttle: 0.2, vector: 0, rudder: 0, elevator: 0 };
     const pressed = new Set<string>();
-    let cameraMode: CameraMode = 'chase';
+    let demoActive = false;
     let elapsed = 0;
 
     const mooringPoint = mooringMastPoint(world);
@@ -150,7 +170,6 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
       dockingLimits,
     );
     let photoMode = false;
-    let cameraBeforePhoto: CameraMode = 'chase';
 
     const environment = (): FlightEnvironment => ({
       windEastMps: 5,
@@ -168,23 +187,8 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
       if (event.code === 'KeyF' && !event.repeat && photoMode) captureShot();
       if (event.code === 'KeyU' && !event.repeat) docked = false;
       if (event.code === 'KeyC' && !event.repeat && !photoMode) {
-        const index = CAMERA_MODES.indexOf(cameraMode);
-        cameraMode = CAMERA_MODES[(index + 1) % CAMERA_MODES.length];
-        controls.enabled = cameraMode === 'orbit';
-        if (cameraMode === 'orbit') {
-          const shipPosition = new THREE.Vector3(
-            flightState.position.x,
-            flightState.position.y,
-            flightState.position.z,
-          );
-          camera.position.copy(
-            shipPosition
-              .clone()
-              .add(new THREE.Vector3(metricsRef.current.length * 1.2, metricsRef.current.length * 0.5, metricsRef.current.length * 1.2)),
-          );
-          controls.target.copy(shipPosition);
-          controls.update();
-        }
+        const index = CAMERA_MODES.indexOf(cameraModeRef.current);
+        cameraCallbackRef.current(CAMERA_MODES[(index + 1) % CAMERA_MODES.length]);
       }
       pressed.add(event.code);
     };
@@ -197,17 +201,12 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
     function togglePhotoMode() {
       photoMode = !photoMode;
       if (photoMode) {
-        cameraBeforePhoto = cameraMode;
-        cameraMode = 'orbit';
         controls.enabled = true;
         controls.target.set(
           flightState.position.x,
           flightState.position.y,
           flightState.position.z,
         );
-      } else {
-        cameraMode = cameraBeforePhoto;
-        controls.enabled = cameraMode === 'orbit';
       }
     }
 
@@ -282,7 +281,7 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
         controlState.throttle +
           (pressed.has('KeyW') ? 1 : 0) * 0.4 * dt -
           (pressed.has('KeyS') ? 1 : 0) * 0.4 * dt,
-        0,
+        -REVERSE_THRUST_LIMIT,
         1,
       );
       controlState.vector = clamp(
@@ -311,7 +310,7 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
     };
 
     let lastHudAt = 0;
-    const emitHud = (now: number, controls: FlightControls) => {
+    const emitHud = (now: number, controls: FlightControls, mode: CameraMode) => {
       if (now - lastHudAt < 100) return;
       lastHudAt = now;
       const attitude = flightAttitude(flightState.orientation);
@@ -342,7 +341,7 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
         vectorDeg: controls.vector >= 0 ? controls.vector * 70 : controls.vector * 45,
         elevator: controls.elevator,
         rudder: controls.rudder,
-        cameraMode,
+        cameraMode: mode,
         pressureHeightM: metricsRef.current.pressureHeight,
         abovePressureHeight: flightState.position.y > metricsRef.current.pressureHeight,
         windMps: Math.hypot(wind.x, wind.z),
@@ -351,6 +350,7 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
         dockingState: docked ? 'docked' : 'free',
         dockingScore: docked ? dockingScore : 0,
         photoMode,
+        demoMode: demoActive,
       });
     };
 
@@ -358,6 +358,7 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
     let accumulator = 0;
     let frameId = 0;
     let hasRendered = false;
+    let lastEffectiveMode: CameraMode | null = null;
     const chaseTarget = new THREE.Vector3();
     const desired = new THREE.Vector3();
     const shipPosition = new THREE.Vector3();
@@ -369,6 +370,27 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
       lastTime = now;
       const currentMetrics = metricsRef.current;
 
+      if (demoRef.current !== demoActive) {
+        demoActive = demoRef.current;
+        if (demoActive) {
+          // Start the demonstration a few hundred metres short of the mast,
+          // slightly below it, nose pointing at the tower.
+          const startAltitude = mooringPoint.y - 40;
+          flightState = {
+            ...createFlightState(designRef.current, currentMetrics, {
+              altitudeM: startAltitude,
+            }),
+            position: {
+              x: mooringPoint.x - 180 - currentMetrics.length / 2,
+              y: startAltitude,
+              z: mooringPoint.z,
+            },
+          };
+          docked = false;
+          accumulator = 0;
+        }
+      }
+
       let flightControls: FlightControls = {
         throttle: controlState.throttle,
         vector: controlState.vector,
@@ -379,7 +401,14 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
       };
       if (!pausedRef.current && !docked) {
         elapsed += frameDt;
-        flightControls = controlsFromKeys(frameDt);
+        flightControls = demoActive
+          ? autopilotControls(
+              flightState,
+              mooringPoint,
+              designRef.current,
+              currentMetrics,
+            )
+          : controlsFromKeys(frameDt);
         accumulator += frameDt;
         while (accumulator >= PHYSICS_DT) {
           flightState = stepFlight(
@@ -445,8 +474,20 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
       const up = new THREE.Vector3(0, 1, 0).applyQuaternion(shipQuaternion);
       const length = currentMetrics.length;
       camera.up.set(0, 1, 0);
+      const effectiveMode: CameraMode = photoMode ? 'orbit' : cameraModeRef.current;
+      controls.enabled = effectiveMode === 'orbit';
+      if (effectiveMode !== lastEffectiveMode) {
+        lastEffectiveMode = effectiveMode;
+        if (effectiveMode === 'orbit') {
+          camera.position
+            .copy(shipPosition)
+            .add(new THREE.Vector3(length * 1.2, length * 0.5, length * 1.2));
+          controls.target.copy(shipPosition);
+          controls.update();
+        }
+      }
 
-      if (cameraMode === 'chase') {
+      if (effectiveMode === 'chase') {
         desired
           .copy(shipPosition)
           .addScaledVector(forward, -length * 1.8)
@@ -456,10 +497,10 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
         chaseTarget.copy(shipPosition).addScaledVector(forward, length * 0.2);
         camera.lookAt(chaseTarget);
         camera.near = 1;
-      } else if (cameraMode === 'orbit') {
+      } else if (effectiveMode === 'orbit') {
         controls.target.copy(shipPosition);
         controls.update();
-      } else if (cameraMode === 'orbital') {
+      } else if (effectiveMode === 'orbital') {
         desired.copy(shipPosition).add(new THREE.Vector3(0, 2_600, 1_800));
         if (camera.position.distanceTo(desired) > 20_000) camera.position.copy(desired);
         else camera.position.lerp(desired, 1 - Math.exp(-frameDt * 2));
@@ -491,7 +532,7 @@ export function FlightView({ design, metrics, onHud, paused = false }: Props) {
         propeller.rotation.x += frameDt * propellerSpin;
       });
 
-      emitHud(now, flightControls);
+      emitHud(now, flightControls, effectiveMode);
       renderer.render(scene, camera);
       if (!hasRendered) {
         hasRendered = true;

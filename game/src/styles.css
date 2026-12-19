@@ -1445,19 +1445,29 @@ select:focus,
 
 /* ---------------------------------------------------------------- flight sim */
 
-.flight-screen {
-  min-height: 560px;
-  height: calc(100vh - 250px);
-}
-
-.flight-hud {
-  position: absolute;
-  inset: 0;
+.flight-layout {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 14px;
+  gap: 12px;
+}
+
+.flight-screen {
+  min-height: 420px;
+  height: calc(100vh - 430px);
+}
+
+.flight-overlay {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
   pointer-events: none;
+}
+
+.flight-console {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .flight-strip {
@@ -1488,6 +1498,11 @@ select:focus,
 .flight-strip-item.warning {
   border-color: var(--ok);
   color: var(--ok);
+}
+
+.flight-strip-item.demo {
+  border-color: var(--accent);
+  color: var(--accent-2);
 }
 
 .flight-panels {
@@ -1576,7 +1591,13 @@ select:focus,
   display: flex;
   align-items: center;
   gap: 10px;
-  pointer-events: auto;
+  flex-wrap: wrap;
+}
+
+.flight-cameras {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .flight-keys {
@@ -1590,8 +1611,7 @@ select:focus,
 }
 
 .flight-photo-bar {
-  align-self: flex-start;
-  margin-top: auto;
+  display: inline-block;
   padding: 8px 12px;
   border: 1px solid var(--accent);
   border-radius: 4px;

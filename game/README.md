@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, flight, world, scoring, mission, and 3D-model tests (73)
+npm test         # physics, flight, world, scoring, mission, and 3D-model tests (75)
 npm run build    # production build in game/dist
 ```
 
@@ -43,12 +43,14 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`
 - **Flight:** fly the current design over a deterministic procedural world
   (coast, mountains, valleys, lakes, streams, forests, layered clouds, fog)
   with a 6-DOF-lite model: buoyancy and added mass, Munk moment, tail fins,
-  vectored thrust, ballast and gas venting, and gusts. Chase, free-orbit,
-  orbital, and cockpit cameras; the airport has a hangar scaled to the ship
+  vectored thrust, reversible propellers (35% reverse for docking), ballast
+  and gas venting, and gusts. Chase, free-orbit, orbital, and cockpit cameras
+  (buttons below the view, or C); the airport has a hangar scaled to the ship
   and a mooring tower for docking practice (capture when the nose is close
-  and slow). Photo mode (P) captures a supersampled PNG plus a shot
-  descriptor JSON (world seed, flight state, camera pose) for later offline
-  rendering. Keyboard controls only for now.
+  and slow). A mooring demo hands control to the autopilot. Photo mode (P)
+  captures a supersampled PNG plus a shot descriptor JSON (world seed,
+  flight state, camera pose) for later offline rendering. Keyboard controls
+  only for now.
 - **Missions:** four contracts with payload, range, altitude, headwind, crew, and
   budget requirements. Success also requires the 20% lift-margin target,
   altitude margin, structural margin, stability, volume limits, energy, the

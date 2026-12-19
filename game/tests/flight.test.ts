@@ -3,6 +3,7 @@ import { DEFAULT_DESIGN } from '../src/data';
 import { evaluateDesign } from '../src/physics';
 import {
   assessDocking,
+  autopilotControls,
   createFlightState,
   finLiftCoefficient,
   flightAttitude,
@@ -108,8 +109,7 @@ describe('flight dynamics', () => {
     expect(ratio).toBeLessThan(4.7);
   });
 
-  it('climbs on vectored thrust while heavy', () => {
-    const base = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 500 });
+  it('climbs on vectored thrust while heavy', () => {    const base = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 500 });
     const heavy = { ...base, massKg: base.massKg + 800 };
     const climbing = run(
       heavy,
@@ -117,6 +117,16 @@ describe('flight dynamics', () => {
       15,
     );
     expect(climbing.velocity.y).toBeGreaterThan(0.5);
+  });
+
+  it('brakes with reverse thrust', () => {
+    const moving: FlightState = {
+      ...createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 500 }),
+      velocity: { x: 5, y: 0, z: 0 },
+    };
+    const coasted = run(moving, neutralControls(), 0.5);
+    const braked = run(moving, { ...neutralControls(), throttle: -0.35 }, 0.5);
+    expect(braked.velocity.x).toBeLessThan(coasted.velocity.x - 0.05);
   });
 
   it('is deterministic for identical inputs', () => {
@@ -185,6 +195,24 @@ describe('docking', () => {
 
     const fast: FlightState = { ...base, velocity: { x: 8, y: 0, z: 0 } };
     expect(assessDocking(fast, length, point, limits).canDock).toBe(false);
+  });
+});
+
+describe('autopilot', () => {
+  it('flies a mooring approach until docking conditions are met', () => {
+    const target = { x: 0, y: 600, z: 0 };
+    let state: FlightState = {
+      ...createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 560 }),
+      position: { x: -180 - METRICS.length / 2, y: 560, z: 0 },
+    };
+    const limits = { captureRadiusM: 25, maxSpeedMps: 3 };
+    let docked = false;
+    for (let i = 0; i < 120 * 300 && !docked; i += 1) {
+      const controls = autopilotControls(state, target, DEFAULT_DESIGN, METRICS);
+      state = stepFlight(state, controls, CALM, DEFAULT_DESIGN, METRICS, 1 / 120);
+      if (assessDocking(state, METRICS.length, target, limits).canDock) docked = true;
+    }
+    expect(docked).toBe(true);
   });
 });
 

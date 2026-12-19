@@ -102,7 +102,7 @@ Implemented, with tests (39 passing at time of writing):
 | Stability | Static/damping/control sub-scores + apparent (added) mass | Ch.3/4 |
 | Structure/cost/safety | Structural margin = min(envelope thin-wall hoop+bending margin, frame yield-strength margin — labelled heuristic divisor); itemised cost; safety score incl. ballonet margin | Ch.7/9 |
 | Missions | 4 contracts; payload/crew/lift-margin/volume/altitude/stability/structure/budget/range/energy/buoyancy gates (at mission altitude); wind >12.9 m/s fails handling | Ch.11–13 |
-| Flight sim | `flight.ts` 6-DOF-lite core (buoyancy, apparent mass, Munk, fins, vectoring, ballast/venting, gusts) + `world.ts` deterministic world + Flight screen (terrain/water/forests/cloud layers, hangar airport, mooring tower with docking capture, 4 cameras, photo mode with shot descriptor, keyboard) | AT Ch.3–5; P10 |
+| Flight sim | `flight.ts` 6-DOF-lite core (buoyancy, apparent mass, Munk, fins, vectoring, reverse thrust, ballast/venting, gusts, mooring autopilot) + `world.ts` deterministic world + Flight screen (terrain/water/forests/cloud layers, hangar airport, mooring tower with docking capture and autopilot demo, 4 cameras, photo mode with shot descriptor, keyboard) | AT Ch.3–5; P10 |
 | Screens | Hangar, Wind Tunnel, Missions, Compare (9 historical ships), Help | — |
 
 Known gaps at baseline (the roadmap below closes them in order):
