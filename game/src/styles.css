@@ -1627,3 +1627,15 @@ select:focus,
   color: var(--accent-2);
   transition: transform 160ms linear;
 }
+
+.flight-strip-item.mast {
+  border-color: rgba(74, 222, 128, 0.45);
+}
+
+.mast-arrow {
+  display: inline-block;
+  color: var(--good);
+  font-size: 12px;
+  transition: transform 120ms linear;
+  filter: drop-shadow(0 0 4px rgba(74, 222, 128, 0.6));
+}

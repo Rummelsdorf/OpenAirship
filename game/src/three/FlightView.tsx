@@ -51,6 +51,10 @@ export interface FlightHudSnapshot {
   dockingScore: number;
   photoMode: boolean;
   demoMode: boolean;
+  /** Range to the mooring mast, metres. */
+  mastDistanceM: number;
+  /** Bearing to the mast relative to the ship's heading, -180..180 deg. */
+  mastBearingDeg: number;
 }
 
 interface Props {
@@ -355,6 +359,22 @@ export function FlightView({
         dockingScore: docked ? dockingScore : 0,
         photoMode,
         demoMode: demoActive,
+        mastDistanceM: Math.hypot(
+          mooringPoint.x - flightState.position.x,
+          mooringPoint.y - flightState.position.y,
+          mooringPoint.z - flightState.position.z,
+        ),
+        mastBearingDeg:
+          ((Math.atan2(
+            mooringPoint.x - flightState.position.x,
+            -(mooringPoint.z - flightState.position.z),
+          ) *
+            180) /
+            Math.PI -
+            attitude.headingDeg +
+            540) %
+            360 -
+          180,
       });
     };
 

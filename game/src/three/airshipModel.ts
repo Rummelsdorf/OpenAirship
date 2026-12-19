@@ -184,20 +184,6 @@ export function buildAirship(design: AirshipDesign): THREE.Group {
     group.add(pod);
   }
 
-  const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(length * 0.38, 40),
-    new THREE.MeshBasicMaterial({
-      color: '#000000',
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
-    }),
-  );
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = -diameter * 0.8;
-  shadow.scale.set(1, 0.35, 1);
-  group.add(shadow);
-
   group.userData.propellers = propellers;
   group.userData.enginePods = enginePods;
   group.userData.gondolaWidth = gondolaWidth;

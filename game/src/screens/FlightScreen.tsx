@@ -37,6 +37,8 @@ const INITIAL_HUD: FlightHudSnapshot = {
   dockingScore: 0,
   photoMode: false,
   demoMode: false,
+  mastDistanceM: 0,
+  mastBearingDeg: 0,
 };
 
 const CAMERA_LABELS: Record<CameraMode, string> = {
@@ -127,6 +129,19 @@ export function FlightScreen({ design, metrics }: Props) {
               <span className="flight-strip-item">
                 <small>CAM</small>
                 {CAMERA_LABELS[hud.cameraMode]}
+              </span>
+              <span className="flight-strip-item mast">
+                <small>MAST</small>
+                <span
+                  className="mast-arrow"
+                  style={{ transform: `rotate(${hud.mastBearingDeg}deg)` }}
+                  aria-hidden="true"
+                >
+                  ▲
+                </span>
+                {hud.mastDistanceM >= 1_000
+                  ? `${(hud.mastDistanceM / 1_000).toFixed(1)} km`
+                  : `${hud.mastDistanceM.toFixed(0)} m`}
               </span>
               {hud.demoMode ? (
                 <span className="flight-strip-item demo">

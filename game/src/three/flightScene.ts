@@ -550,6 +550,31 @@ function buildMooringTower(world: World): THREE.Group {
   mooringCone.position.set(x, y + TOWER_MAST_HEIGHT_M, z);
   group.add(mooringCone);
 
+  // Green beacon ring and a faint light column so the target mast can be
+  // spotted from the air (matching the HUD bearing arrow).
+  const beaconMaterial = new THREE.MeshBasicMaterial({
+    color: '#4ade80',
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false,
+  });
+  const beacon = new THREE.Mesh(new THREE.TorusGeometry(10, 1.2, 6, 28), beaconMaterial);
+  beacon.rotation.x = Math.PI / 2;
+  beacon.position.set(x, y + TOWER_MAST_HEIGHT_M, z);
+  group.add(beacon);
+  const beam = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.4, 2.4, 140, 8, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: '#4ade80',
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
+  );
+  beam.position.set(x, y + TOWER_MAST_HEIGHT_M + 70, z);
+  group.add(beam);
+
   const platform = new THREE.Mesh(
     new THREE.CylinderGeometry(22, 22, 2, 24),
     trim,
