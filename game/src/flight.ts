@@ -423,7 +423,13 @@ function integrateOnce(
   const finArm = metrics.length * FIN_ARM_FRACTION;
   const halfFinArea = design.finArea / 2;
   const finArmVector: Vec3 = { x: -finArm, y: 0, z: 0 };
-  const finLocal = vadd(airVelocityBody, vcross(state.angularVelocity, finArmVector));
+  // Airflow over the fin = -(ship velocity relative to the air + fin velocity
+  // from rotation, omega x r). Using the ship's velocity with a positive sign
+  // would invert the fin's restoring moment and spin the ship up.
+  const finLocal = vscale(
+    vadd(airVelocityBody, vcross(state.angularVelocity, finArmVector)),
+    -1,
+  );
   const finAxial = Math.max(Math.abs(finLocal.x), 0.5);
   const finDynamicPressure = 0.5 * airDensity * vdot(finLocal, finLocal);
 

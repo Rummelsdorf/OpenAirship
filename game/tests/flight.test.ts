@@ -227,6 +227,41 @@ describe('attitude', () => {  const identity = { x: 0, y: 0, z: 0, w: 1 };
   });
 });
 
+describe('fin stability', () => {
+  it('damps rotation instead of amplifying it', () => {
+    const base = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 500 });
+    const spinning: FlightState = {
+      ...base,
+      angularVelocity: { x: 0, y: 0.3, z: 0 },
+    };
+    const after = run(spinning, neutralControls(), 2);
+    expect(Math.abs(after.angularVelocity.y)).toBeLessThan(0.3);
+  });
+
+  it('does not spin up under sustained full rudder', () => {
+    // Regression for the reported runaway spin (flight log 22:18): full
+    // right rudder at ~12 m/s with reverse thrust must settle, not diverge.
+    const base = speed(12);
+    const after = run(base, { ...neutralControls(), rudder: 1, throttle: -0.35 }, 30);
+    const rate = Math.hypot(
+      after.angularVelocity.x,
+      after.angularVelocity.y,
+      after.angularVelocity.z,
+    );
+    expect(Number.isFinite(rate)).toBe(true);
+    expect(rate).toBeLessThan(1);
+  });
+
+  it('weathercocks: sliding sideways turns the nose into the wind', () => {
+    const base = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 500 });
+    const sliding: FlightState = { ...base, velocity: { x: 0, y: 0, z: 3 } };
+    const after = run(sliding, neutralControls(), 0.5);
+    // Sliding toward +z (starboard) means wind from the right; the nose
+    // should yaw toward it, i.e. right = negative rotation about body y.
+    expect(after.angularVelocity.y).toBeLessThan(0);
+  });
+});
+
 describe('docking', () => {
   const base = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 500 });
   const length = METRICS.length;

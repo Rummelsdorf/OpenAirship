@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, flight, world, wind, scoring, mission, and 3D-model tests (98)
+npm test         # physics, flight, world, wind, scoring, mission, and 3D-model tests (101)
 npm run build    # production build in game/dist
 ```
 
