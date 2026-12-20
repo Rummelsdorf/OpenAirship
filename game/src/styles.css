@@ -1767,3 +1767,11 @@ select:focus,
 .flight-failure h3 {
   color: var(--bad);
 }
+
+.flight-strip-item small.climb {
+  color: var(--accent-2);
+}
+
+.flight-strip-item small.descend {
+  color: var(--ok);
+}

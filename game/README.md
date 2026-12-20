@@ -45,10 +45,10 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`
   with a 6-DOF-lite model: buoyancy and added mass, Munk moment, tail fins,
   vectored thrust, reversible propellers (35% reverse for docking), ballast
   and gas venting, and gusts, with visible wind streaks and a wind-direction
-  arrow. Levels start calm (Level 1 under 1 m/s) and each successful
-  mooring unlocks the next level with 1 m/s more wind; the first visit runs
-  an introduction explaining every control while the autopilot demonstrates
-  the mooring. Ground crashes (contact above 6 m/s against terrain or water,
+  arrow. Levels start on final approach 320 m short of the mast, calm
+  (Level 1 under 1 m/s), and each successful mooring unlocks the next level
+  with 1 m/s more wind; the first visit runs an introduction explaining every
+  control while the autopilot demonstrates the mooring. Ground crashes (contact above 6 m/s against terrain or water,
   sampled under nose, centre and tail) fail the level. Chase, free-orbit,
   orbital, and cockpit cameras
   (buttons below the view, or C); the airport has a hangar scaled to the ship

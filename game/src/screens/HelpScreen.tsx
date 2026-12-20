@@ -166,6 +166,52 @@ export function HelpScreen({ onRestart }: Props) {
           undock.
         </p>
 
+        <h3>How to fly an airship</h3>
+        <p>
+          An airship is a ship, not a plane: it has enormous inertia, the fins
+          only work with airflow, and buoyancy does most of the vertical work.
+        </p>
+        <ol className="help-steps">
+          <li>
+            <strong>Get moving first.</strong> Hold W to raise the engine
+            telegraph. The rudder and elevator do almost nothing below ~8 m/s
+            of airspeed; at low speed, thrust is what turns and lifts you.
+          </li>
+          <li>
+            <strong>Climb with the vector, not the elevator.</strong> Hold E to
+            tilt thrust up (Q tilts it down) and keep some throttle in. Watch
+            the heaviness readout: red (heavy) means you sink, green (light)
+            means you rise even without thrust.
+          </li>
+          <li>
+            <strong>Trim with ballast and gas.</strong> B releases water
+            ballast (lighter), V vents lifting gas (less lift, permanent). Use
+            them for a persistent heavy/light condition, not for quick changes.
+          </li>
+          <li>
+            <strong>Steer with the rudder at speed.</strong> A / D yaw
+            left/right; turns are slow but predictable at 15–30 m/s. Below
+            ~8 m/s use vectored thrust instead.
+          </li>
+          <li>
+            <strong>Arrest the approach with reverse thrust.</strong> Press S
+            below idle (up to 35% reverse). Stop 50–100 m short of the mast,
+            then creep forward.
+          </li>
+          <li>
+            <strong>Moor.</strong> Levels start on final approach 320 m short
+            of the mast. Follow the green MAST arrow (ahead/right/behind/left)
+            and the height indicator (↑ climb, ↓ descend). A capture needs the
+            nose close to the cone and under 3 m/s; the panel shows READY when
+            it would capture.
+          </li>
+          <li>
+            <strong>Use the cameras.</strong> C cycles chase, free orbit,
+            orbital and cockpit; the cockpit view is easiest for the final
+            mooring.
+          </li>
+        </ol>
+
         <h3>Controls</h3>
         <p>
           Drag to orbit the 3D view, scroll or pinch to zoom. Use the tabs at the top

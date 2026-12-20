@@ -43,6 +43,8 @@ const INITIAL_HUD: FlightHudSnapshot = {
   demoMode: false,
   mastDistanceM: 0,
   mastBearingDeg: 0,
+  mastHeightDeltaM: 0,
+  dockingReady: false,
   groundImpactMps: 0,
   crashed: false,
 };
@@ -216,6 +218,7 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
           onCameraModeChange={setCameraMode}
           demo={viewDemo}
           weather={weather}
+          spawnMode={tutorialActive ? 'airport' : 'approach'}
         />
 
         <div className="flight-overlay">
@@ -266,6 +269,10 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
                 {hud.mastDistanceM >= 1_000
                   ? `${(hud.mastDistanceM / 1_000).toFixed(1)} km`
                   : `${hud.mastDistanceM.toFixed(0)} m`}
+                <small className={hud.mastHeightDeltaM >= 0 ? 'climb' : 'descend'}>
+                  {hud.mastHeightDeltaM >= 0 ? '↑' : '↓'}
+                  {Math.abs(hud.mastHeightDeltaM).toFixed(0)} m
+                </small>
               </span>
               {hud.demoMode ? (
                 <span className="flight-strip-item demo">
@@ -437,9 +444,11 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
                       <span>Approach speed</span>
                       <strong>{hud.dockingSpeedMps.toFixed(1)} m/s</strong>
                     </div>
-                    <div className="flight-readout">
+                    <div className={`flight-readout ${hud.dockingReady ? 'positive' : ''}`}>
                       <span>Capture</span>
-                      <strong>close &amp; &lt; 3 m/s</strong>
+                      <strong>
+                        {hud.dockingReady ? 'READY' : 'close & < 3 m/s'}
+                      </strong>
                     </div>
                   </>
                 )}

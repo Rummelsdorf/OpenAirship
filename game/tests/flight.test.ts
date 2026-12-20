@@ -5,6 +5,8 @@ import {
   assessDocking,
   autopilotControls,
   createFlightState,
+  DOCKING_SPEED_LIMIT_MPS,
+  dockingCaptureRadiusM,
   finLiftCoefficient,
   flightAttitude,
   flightMassProperties,
@@ -222,7 +224,10 @@ describe('docking', () => {
 
   it('allows docking only when close and slow', () => {
     const point = nosePosition(base, length);
-    const limits = { captureRadiusM: 15, maxSpeedMps: 3 };
+    const limits = {
+      captureRadiusM: dockingCaptureRadiusM(METRICS),
+      maxSpeedMps: DOCKING_SPEED_LIMIT_MPS,
+    };
     expect(assessDocking(base, length, point, limits).canDock).toBe(true);
 
     const far = assessDocking(base, length, { ...point, x: point.x + 100 }, limits);
@@ -230,6 +235,14 @@ describe('docking', () => {
 
     const fast: FlightState = { ...base, velocity: { x: 8, y: 0, z: 0 } };
     expect(assessDocking(fast, length, point, limits).canDock).toBe(false);
+  });
+
+  it('gives a capture radius large enough to stop inside at the speed limit', () => {
+    expect(dockingCaptureRadiusM(METRICS)).toBeGreaterThanOrEqual(35);
+    expect(dockingCaptureRadiusM({ ...METRICS, diameter: 60 })).toBeGreaterThan(
+      dockingCaptureRadiusM(METRICS),
+    );
+    expect(DOCKING_SPEED_LIMIT_MPS).toBeGreaterThan(0);
   });
 });
 
@@ -240,7 +253,10 @@ describe('autopilot', () => {
       ...createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 560 }),
       position: { x: -180 - METRICS.length / 2, y: 560, z: 0 },
     };
-    const limits = { captureRadiusM: 25, maxSpeedMps: 3 };
+    const limits = {
+      captureRadiusM: dockingCaptureRadiusM(METRICS),
+      maxSpeedMps: DOCKING_SPEED_LIMIT_MPS,
+    };
     let docked = false;
     for (let i = 0; i < 120 * 300 && !docked; i += 1) {
       const controls = autopilotControls(state, target, DEFAULT_DESIGN, METRICS);

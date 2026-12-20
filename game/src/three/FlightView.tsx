@@ -5,6 +5,8 @@ import {
   assessDocking,
   autopilotControls,
   createFlightState,
+  DOCKING_SPEED_LIMIT_MPS,
+  dockingCaptureRadiusM,
   flightAttitude,
   GROUND_CRASH_SPEED_MPS,
   nosePosition,
@@ -60,6 +62,10 @@ export interface FlightHudSnapshot {
   mastDistanceM: number;
   /** Bearing to the mast relative to the ship's heading, -180..180 deg. */
   mastBearingDeg: number;
+  /** Mast height above (+)/below (-) the ship, metres. */
+  mastHeightDeltaM: number;
+  /** True when a mooring capture would succeed right now. */
+  dockingReady: boolean;
   /** Worst speed at ground contact, m/s (0 when clear). */
   groundImpactMps: number;
   crashed: boolean;
@@ -74,6 +80,8 @@ interface Props {
   onCameraModeChange: (mode: CameraMode) => void;
   demo?: boolean;
   weather: FlightWeather;
+  /** Where a level starts: on the apron or on final approach to the mast. */
+  spawnMode?: 'airport' | 'approach';
 }
 
 const PHYSICS_DT = 1 / 120;
@@ -96,6 +104,7 @@ export function FlightView({
   onCameraModeChange,
   demo = false,
   weather,
+  spawnMode = 'airport',
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const hudRef = useRef(onHud);
@@ -114,6 +123,8 @@ export function FlightView({
   demoRef.current = demo;
   const weatherRef = useRef(weather);
   weatherRef.current = weather;
+  const spawnModeRef = useRef(spawnMode);
+  spawnModeRef.current = spawnMode;
   const [ready, setReady] = useState(false);
   const [viewError, setViewError] = useState<string | null>(null);
 
@@ -122,6 +133,7 @@ export function FlightView({
     if (!host) return undefined;
 
     const world = getWorld();
+    const mooringPoint = mooringMastPoint(world);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       55,
@@ -156,14 +168,30 @@ export function FlightView({
       metricsRef.current.diameter,
     );
 
-    // Spawn above the airport apron, trimmed to neutral buoyancy there.
-    const spawnAltitude = world.airport.groundM + 150;
-    let flightState: FlightState = {
-      ...createFlightState(designRef.current, metricsRef.current, {
-        altitudeM: spawnAltitude,
-      }),
-      position: { x: world.airport.x + 120, y: spawnAltitude, z: world.airport.z + 60 },
-    };
+    // Spawn trimmed to neutral buoyancy: either above the airport apron or
+    // on final approach, 320 m short of the mast at its height.
+    let flightState: FlightState;
+    if (spawnModeRef.current === 'approach') {
+      const approachAltitude = mooringPoint.y - 25;
+      flightState = {
+        ...createFlightState(designRef.current, metricsRef.current, {
+          altitudeM: approachAltitude,
+        }),
+        position: {
+          x: mooringPoint.x - 320 - metricsRef.current.length / 2,
+          y: approachAltitude,
+          z: mooringPoint.z,
+        },
+      };
+    } else {
+      const spawnAltitude = world.airport.groundM + 150;
+      flightState = {
+        ...createFlightState(designRef.current, metricsRef.current, {
+          altitudeM: spawnAltitude,
+        }),
+        position: { x: world.airport.x + 120, y: spawnAltitude, z: world.airport.z + 60 },
+      };
+    }
 
     const ship = buildAirship(designRef.current);
     refs.airship = ship;
@@ -174,10 +202,9 @@ export function FlightView({
     let demoActive = false;
     let elapsed = 0;
 
-    const mooringPoint = mooringMastPoint(world);
     const dockingLimits = {
-      captureRadiusM: Math.max(15, metricsRef.current.diameter * 0.8),
-      maxSpeedMps: 3,
+      captureRadiusM: dockingCaptureRadiusM(metricsRef.current),
+      maxSpeedMps: DOCKING_SPEED_LIMIT_MPS,
     };
     let docked = false;
     let dockedByAutopilot = false;
@@ -400,6 +427,8 @@ export function FlightView({
           mooringPoint.y - flightState.position.y,
           mooringPoint.z - flightState.position.z,
         ),
+        mastHeightDeltaM: mooringPoint.y - flightState.position.y,
+        dockingReady: dockingAssessment.canDock && !docked,
         mastBearingDeg:
           ((Math.atan2(
             mooringPoint.x - flightState.position.x,

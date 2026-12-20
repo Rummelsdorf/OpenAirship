@@ -563,6 +563,18 @@ export interface DockingLimits {
   maxSpeedMps: number;
 }
 
+/** Nose-to-mast speed limit for a mooring capture, m/s. */
+export const DOCKING_SPEED_LIMIT_MPS = 3;
+
+/**
+ * Nose-to-mast capture radius. heuristic: 1.1 hull diameters (min 35 m) so
+ * the tolerated approach speed is actually stoppable with reverse thrust
+ * (from 3 m/s the stopping distance is ~15 m for the default design).
+ */
+export function dockingCaptureRadiusM(metrics: DesignMetrics): number {
+  return Math.max(35, metrics.diameter * 1.1);
+}
+
 export interface DockingAssessment {
   /** Distance from the nose to the mooring point. */
   noseDistanceM: number;
