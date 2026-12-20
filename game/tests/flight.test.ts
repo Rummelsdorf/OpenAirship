@@ -5,6 +5,7 @@ import {
   assessDocking,
   autopilotControls,
   createFlightState,
+  FLIGHT_WEATHER_PRESETS,
   finLiftCoefficient,
   flightAttitude,
   flightMassProperties,
@@ -225,6 +226,27 @@ describe('fin lift', () => {  it('is linear at small incidence and saturates at 
 });
 
 describe('wind', () => {
+  it('keeps the first level below 1 m/s of total wind', () => {
+    const calm = FLIGHT_WEATHER_PRESETS[0];
+    for (let t = 0; t < 180; t += 0.5) {
+      const wind = windVelocity({
+        windEastMps: calm.windEastMps,
+        windNorthMps: calm.windNorthMps,
+        gust: calm.gust,
+        timeSeconds: t,
+      });
+      expect(Math.hypot(wind.x, wind.y, wind.z)).toBeLessThan(1);
+    }
+  });
+
+  it('orders the levels from calm to windy', () => {
+    const speeds = FLIGHT_WEATHER_PRESETS.map((preset) =>
+      Math.hypot(preset.windEastMps, preset.windNorthMps),
+    );
+    expect(speeds[0]).toBeLessThan(speeds[1]);
+    expect(speeds[1]).toBeLessThan(speeds[2]);
+  });
+
   it('maps east to +x and north to -z in the three.js world frame', () => {
     const wind = windVelocity({ ...CALM, windEastMps: 8, windNorthMps: 5 });
     expect(wind.x).toBeCloseTo(8, 9);

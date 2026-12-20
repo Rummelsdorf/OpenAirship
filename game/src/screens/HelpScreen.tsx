@@ -152,7 +152,8 @@ export function HelpScreen({ onRestart }: Props) {
 
         <p>
           Below the view, the console offers camera buttons (chase, free orbit,
-          orbital, cockpit), pause, reset, a model picker to fly any saved
+          orbital, cockpit), pause, reset, weather levels (Level 1 is calm,
+          under 1 m/s, for the first flight), a model picker to fly any saved
           design, and a mooring demo that hands the controls to the autopilot
           for a mast approach. Reversible propellers are modelled: pressing S
           below idle gives up to 35% reverse thrust, the normal way to arrest

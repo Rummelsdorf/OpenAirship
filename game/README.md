@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, flight, world, wind, scoring, mission, and 3D-model tests (78)
+npm test         # physics, flight, world, wind, scoring, mission, and 3D-model tests (80)
 npm run build    # production build in game/dist
 ```
 
@@ -45,7 +45,8 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`
   with a 6-DOF-lite model: buoyancy and added mass, Munk moment, tail fins,
   vectored thrust, reversible propellers (35% reverse for docking), ballast
   and gas venting, and gusts, with visible wind streaks and a wind-direction
-  arrow. Chase, free-orbit, orbital, and cockpit cameras
+  arrow. Weather levels range from Level 1 (calm, under 1 m/s by default) to
+  windy. Chase, free-orbit, orbital, and cockpit cameras
   (buttons below the view, or C); the airport has a hangar scaled to the ship
   and a mooring tower for docking practice (capture when the nose is close
   and slow). A mooring demo hands control to the autopilot, and a model

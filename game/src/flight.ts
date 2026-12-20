@@ -76,6 +76,25 @@ export interface FlightEnvironment {
   groundHeightM?: number;
 }
 
+export interface FlightWeather {
+  id: string;
+  name: string;
+  windEastMps: number;
+  windNorthMps: number;
+  gust: number;
+}
+
+/**
+ * Weather levels for the simulator, easiest first. Level 1 keeps the total
+ * wind (steady + gust harmonics) below 1 m/s so the first flight is about
+ * learning the controls, not fighting the weather.
+ */
+export const FLIGHT_WEATHER_PRESETS: FlightWeather[] = [
+  { id: 'calm', name: 'Level 1 · Calm (< 1 m/s)', windEastMps: 0.4, windNorthMps: 0.2, gust: 0.05 },
+  { id: 'breeze', name: 'Level 2 · Breeze', windEastMps: 4, windNorthMps: 2, gust: 0.35 },
+  { id: 'windy', name: 'Level 3 · Windy', windEastMps: 9, windNorthMps: 4, gust: 0.7 },
+];
+
 export interface FlightState {
   position: Vec3;
   velocity: Vec3;

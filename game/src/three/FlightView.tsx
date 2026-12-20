@@ -14,6 +14,7 @@ import {
   type FlightControls,
   type FlightEnvironment,
   type FlightState,
+  type FlightWeather,
   type ShotDescriptor,
 } from '../flight';
 import { clamp } from '../physics';
@@ -65,6 +66,7 @@ interface Props {
   cameraMode: CameraMode;
   onCameraModeChange: (mode: CameraMode) => void;
   demo?: boolean;
+  weather: FlightWeather;
 }
 
 const PHYSICS_DT = 1 / 120;
@@ -86,6 +88,7 @@ export function FlightView({
   cameraMode,
   onCameraModeChange,
   demo = false,
+  weather,
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const hudRef = useRef(onHud);
@@ -102,6 +105,8 @@ export function FlightView({
   cameraCallbackRef.current = onCameraModeChange;
   const demoRef = useRef(demo);
   demoRef.current = demo;
+  const weatherRef = useRef(weather);
+  weatherRef.current = weather;
   const [ready, setReady] = useState(false);
   const [viewError, setViewError] = useState<string | null>(null);
 
@@ -178,9 +183,9 @@ export function FlightView({
     let photoMode = false;
 
     const environment = (): FlightEnvironment => ({
-      windEastMps: 5,
-      windNorthMps: 2,
-      gust: 0.45,
+      windEastMps: weatherRef.current.windEastMps,
+      windNorthMps: weatherRef.current.windNorthMps,
+      gust: weatherRef.current.gust,
       timeSeconds: elapsed,
       groundHeightM: world.terrainHeightM(flightState.position.x, flightState.position.z),
     });

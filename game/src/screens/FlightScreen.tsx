@@ -5,6 +5,7 @@ import {
   type FlightHudSnapshot,
 } from '../three/FlightView';
 import type { AirshipDesign, DesignMetrics, SavedDesign } from '../types';
+import { FLIGHT_WEATHER_PRESETS } from '../flight';
 
 interface Props {
   design: AirshipDesign;
@@ -84,6 +85,10 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
   const [sortie, setSortie] = useState(0);
   const [cameraMode, setCameraMode] = useState<CameraMode>('chase');
   const [demo, setDemo] = useState(false);
+  const [weatherId, setWeatherId] = useState(FLIGHT_WEATHER_PRESETS[0].id);
+  const weather =
+    FLIGHT_WEATHER_PRESETS.find((preset) => preset.id === weatherId) ??
+    FLIGHT_WEATHER_PRESETS[0];
 
   // Any design change (including loading a save) restarts the flight with
   // the new model instead of flying stale mass properties.
@@ -103,6 +108,7 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
           cameraMode={cameraMode}
           onCameraModeChange={setCameraMode}
           demo={demo}
+          weather={weather}
         />
 
         {cameraMode === 'cockpit' && !hud.photoMode ? (
@@ -274,6 +280,19 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
               >
                 {demo ? 'Stop demo' : 'Demo: mooring'}
               </button>
+              <label className="flight-model-picker">
+                <span>Weather</span>
+                <select
+                  value={weatherId}
+                  onChange={(event) => setWeatherId(event.target.value)}
+                >
+                  {FLIGHT_WEATHER_PRESETS.map((preset) => (
+                    <option key={preset.id} value={preset.id}>
+                      {preset.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label className="flight-model-picker">
                 <span>Model</span>
                 <select
