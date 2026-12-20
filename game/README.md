@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, flight, world, wind, scoring, mission, and 3D-model tests (92)
+npm test         # physics, flight, world, wind, scoring, mission, and 3D-model tests (98)
 npm run build    # production build in game/dist
 ```
 
@@ -49,7 +49,11 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`
   (Level 1 under 1 m/s), and each successful mooring unlocks the next level
   with 1 m/s more wind; the first visit runs an introduction explaining every
   control while the autopilot demonstrates the mooring. Ground crashes (contact above 6 m/s against terrain or water,
-  sampled under nose, centre and tail) fail the level. Chase, free-orbit,
+  sampled under nose, centre and tail) fail the level. A flight recorder
+  keeps a capped event log and state trace (position, attitude, angular
+  rates, controls), flags runaway spins and non-finite states, shows the
+  latest events in the console, and exports everything as JSON (L or
+  Download log) for debugging. Chase, free-orbit,
   orbital, and cockpit cameras
   (buttons below the view, or C); the airport has a hangar scaled to the ship
   and a mooring tower for docking practice (capture when the nose is close
