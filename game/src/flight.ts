@@ -28,6 +28,11 @@ export const FIN_STALL_RAD = 0.3;
 // Reverse thrust for docking/ground handling, as a fraction of static thrust.
 // Reversible propellers are standard airship practice (AT Ch.9-11 docking).
 export const REVERSE_THRUST_LIMIT = 0.35;
+// Ground contact above this speed counts as a crash (heuristic): a normal
+// airship landing is under ~2 m/s, while a hard drop or a hillside strike is
+// far faster. Total contact speed is used, so flying into a slope at speed
+// also fails.
+export const GROUND_CRASH_SPEED_MPS = 6;
 // Tail arm as a fraction of hull length (matches the 3D model's fin station).
 const FIN_ARM_FRACTION = 0.43;
 // heuristic: fin lift slope, thin-airfoil 2*pi per radian.
@@ -118,6 +123,13 @@ export interface FlightState {
   massKg: number;
   ballastKg: number;
   gasMassKg: number;
+  /** True while the hull is resting on the ground. */
+  grounded: boolean;
+  /**
+   * Speed at the first ground contact (m/s), kept while grounded so the UI
+   * can read it, cleared once the ship has climbed clear.
+   */
+  groundImpactMps: number;
 }
 
 export interface FlightMassProperties {
@@ -320,6 +332,8 @@ export function createFlightState(
     massKg: metrics.totalMass + trimKg,
     ballastKg: metrics.ballastMass + trimKg,
     gasMassKg: metrics.gasMass,
+    grounded: false,
+    groundImpactMps: 0,
   };
 }
 
@@ -509,7 +523,16 @@ function integrateOnce(
   const groundHeight = environment.groundHeightM ?? 0;
   let groundedVelocity = velocity;
   let groundedAngular = angularVelocity;
+  let grounded = state.grounded;
+  let groundImpactMps = state.groundImpactMps;
   if (position.y <= groundHeight) {
+    // Keep the worst contact speed while resting on the ground; it is
+    // cleared only after climbing 2 m clear.
+    groundImpactMps = Math.max(
+      groundImpactMps,
+      Math.hypot(velocity.x, velocity.y, velocity.z),
+    );
+    grounded = true;
     position = { x: position.x, y: groundHeight, z: position.z };
     groundedVelocity = {
       x: velocity.x * 0.98,
@@ -517,6 +540,9 @@ function integrateOnce(
       z: velocity.z * 0.98,
     };
     groundedAngular = vscale(angularVelocity, 0.9);
+  } else if (position.y > groundHeight + 2) {
+    grounded = false;
+    groundImpactMps = 0;
   }
 
   return {
@@ -527,6 +553,8 @@ function integrateOnce(
     massKg,
     ballastKg,
     gasMassKg,
+    grounded,
+    groundImpactMps,
   };
 }
 

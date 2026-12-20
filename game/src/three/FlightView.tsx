@@ -6,7 +6,9 @@ import {
   autopilotControls,
   createFlightState,
   flightAttitude,
+  GROUND_CRASH_SPEED_MPS,
   nosePosition,
+  quatRotate,
   REVERSE_THRUST_LIMIT,
   staticLiftKg,
   stepFlight,
@@ -58,6 +60,9 @@ export interface FlightHudSnapshot {
   mastDistanceM: number;
   /** Bearing to the mast relative to the ship's heading, -180..180 deg. */
   mastBearingDeg: number;
+  /** Worst speed at ground contact, m/s (0 when clear). */
+  groundImpactMps: number;
+  crashed: boolean;
 }
 
 interface Props {
@@ -185,12 +190,31 @@ export function FlightView({
     );
     let photoMode = false;
 
+    // Contact surface under the hull: terrain or water, sampled under the
+    // nose, centre and tail so a mountainside strike is detected before the
+    // centre of the hull reaches it.
+    const groundUnderShip = (): number => {
+      const forward = quatRotate(flightState.orientation, { x: 1, y: 0, z: 0 });
+      const half = metricsRef.current.length / 2;
+      let ground = Number.NEGATIVE_INFINITY;
+      for (const offset of [-half, 0, half]) {
+        const x = flightState.position.x + forward.x * offset;
+        const z = flightState.position.z + forward.z * offset;
+        ground = Math.max(
+          ground,
+          world.terrainHeightM(x, z),
+          world.waterLevelM(x, z),
+        );
+      }
+      return ground;
+    };
+
     const environment = (): FlightEnvironment => ({
       windEastMps: weatherRef.current.windEastMps,
       windNorthMps: weatherRef.current.windNorthMps,
       gust: weatherRef.current.gust,
       timeSeconds: elapsed,
-      groundHeightM: world.terrainHeightM(flightState.position.x, flightState.position.z),
+      groundHeightM: groundUnderShip(),
     });
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -387,6 +411,8 @@ export function FlightView({
             540) %
             360 -
           180,
+        groundImpactMps: flightState.groundImpactMps,
+        crashed: flightState.groundImpactMps > GROUND_CRASH_SPEED_MPS,
       });
     };
 

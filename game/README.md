@@ -48,7 +48,9 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`
   arrow. Levels start calm (Level 1 under 1 m/s) and each successful
   mooring unlocks the next level with 1 m/s more wind; the first visit runs
   an introduction explaining every control while the autopilot demonstrates
-  the mooring. Chase, free-orbit, orbital, and cockpit cameras
+  the mooring. Ground crashes (contact above 6 m/s against terrain or water,
+  sampled under nose, centre and tail) fail the level. Chase, free-orbit,
+  orbital, and cockpit cameras
   (buttons below the view, or C); the airport has a hangar scaled to the ship
   and a mooring tower for docking practice (capture when the nose is close
   and slow). A mooring demo hands control to the autopilot, and a model

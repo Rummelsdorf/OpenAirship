@@ -1759,3 +1759,11 @@ select:focus,
   justify-content: center;
   flex-wrap: wrap;
 }
+
+.flight-failure {
+  border-color: var(--bad);
+}
+
+.flight-failure h3 {
+  color: var(--bad);
+}

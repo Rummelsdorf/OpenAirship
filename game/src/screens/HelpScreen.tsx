@@ -160,8 +160,10 @@ export function HelpScreen({ onRestart }: Props) {
           wind) and each successful mooring unlocks the next level with 1 m/s
           more wind. Reversible propellers are modelled: pressing S below idle
           gives up to 35% reverse thrust, the normal way to arrest an
-          approach. The mast captures the ship when the nose is close and the
-          speed is below 3 m/s; press U to undock.
+          approach. Ground contact above 6 m/s (terrain or water, sampled
+          under nose, centre and tail) fails the level. The mast captures the
+          ship when the nose is close and the speed is below 3 m/s; press U to
+          undock.
         </p>
 
         <h3>Controls</h3>

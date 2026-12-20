@@ -8,6 +8,7 @@ import {
   finLiftCoefficient,
   flightAttitude,
   flightMassProperties,
+  GROUND_CRASH_SPEED_MPS,
   neutralControls,
   nosePosition,
   quatFromAxisAngle,
@@ -149,6 +150,39 @@ describe('flight dynamics', () => {
     const falling = run({ ...base, massKg: base.massKg + 5_000 }, neutralControls(), 30);
     expect(falling.position.y).toBeGreaterThanOrEqual(0);
     expect(falling.velocity.y).toBeGreaterThanOrEqual(-0.01);
+  });
+
+  it('records a crash-level impact when hitting the ground at speed', () => {
+    const base = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 1 });
+    const hit = run(
+      { ...base, velocity: { x: 20, y: -8, z: 0 } },
+      neutralControls(),
+      0.25,
+    );
+    expect(hit.grounded).toBe(true);
+    expect(hit.groundImpactMps).toBeGreaterThan(GROUND_CRASH_SPEED_MPS);
+  });
+
+  it('keeps a soft landing below the crash threshold', () => {
+    const base = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 5 });
+    const soft = run({ ...base, massKg: base.massKg + 2_000 }, neutralControls(), 30);
+    expect(soft.position.y).toBe(0);
+    expect(soft.grounded).toBe(true);
+    expect(soft.groundImpactMps).toBeGreaterThan(0);
+    expect(soft.groundImpactMps).toBeLessThan(GROUND_CRASH_SPEED_MPS);
+  });
+
+  it('clears the recorded impact after climbing away from the ground', () => {
+    const base = createFlightState(DEFAULT_DESIGN, METRICS, { altitudeM: 5 });
+    const landed = run({ ...base, massKg: base.massKg + 2_000 }, neutralControls(), 30);
+    expect(landed.groundImpactMps).toBeGreaterThan(0);
+    const lifted = run(
+      { ...landed, massKg: landed.massKg - 2_000 },
+      { ...neutralControls(), throttle: 1, vector: 1 },
+      20,
+    );
+    expect(lifted.position.y).toBeGreaterThan(2);
+    expect(lifted.groundImpactMps).toBe(0);
   });
 });
 

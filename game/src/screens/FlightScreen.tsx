@@ -4,7 +4,7 @@ import {
   type CameraMode,
   type FlightHudSnapshot,
 } from '../three/FlightView';
-import { weatherForLevel } from '../flight';
+import { weatherForLevel, GROUND_CRASH_SPEED_MPS } from '../flight';
 import type { AirshipDesign, DesignMetrics, SavedDesign } from '../types';
 
 interface Props {
@@ -43,6 +43,8 @@ const INITIAL_HUD: FlightHudSnapshot = {
   demoMode: false,
   mastDistanceM: 0,
   mastBearingDeg: 0,
+  groundImpactMps: 0,
+  crashed: false,
 };
 
 const CAMERA_LABELS: Record<CameraMode, string> = {
@@ -139,6 +141,7 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
     tutorialSeen() ? null : 0,
   );
   const [successDismissed, setSuccessDismissed] = useState(false);
+  const [failureDismissed, setFailureDismissed] = useState(false);
 
   // Any design change (including loading a save) restarts the flight with
   // the new model instead of flying stale mass properties.
@@ -153,6 +156,12 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
     !hud.dockingAutopilot &&
     !tutorialActive &&
     !successDismissed;
+  const levelFailed =
+    hud.crashed &&
+    !hud.demoMode &&
+    !tutorialActive &&
+    !failureDismissed &&
+    !levelComplete;
   const heavy = hud.heavinessKg > 0;
 
   const markTutorialSeen = () => {
@@ -173,12 +182,20 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
   const nextLevel = () => {
     setLevel((value) => value + 1);
     setSuccessDismissed(false);
+    setFailureDismissed(false);
+    setSortie((value) => value + 1);
+  };
+
+  const retryLevel = () => {
+    setFailureDismissed(false);
+    setSuccessDismissed(false);
     setSortie((value) => value + 1);
   };
 
   const replayIntro = () => {
     setTutorialStep(0);
     setSuccessDismissed(false);
+    setFailureDismissed(false);
     setDemo(false);
     setSortie((value) => value + 1);
   };
@@ -299,6 +316,30 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
               )}
               <button type="button" className="button" onClick={endTutorial}>
                 Skip intro
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {levelFailed ? (
+          <div className="flight-success flight-failure">
+            <span className="tutorial-kicker">Level {level} failed</span>
+            <h3>Crashed into the ground</h3>
+            <p>
+              Impact {hud.groundImpactMps.toFixed(1)} m/s (limit{' '}
+              {GROUND_CRASH_SPEED_MPS} m/s). Approach the mast slowly, keep
+              terrain clearance, and use reverse thrust to arrest the descent.
+            </p>
+            <div className="button-row">
+              <button type="button" className="button primary" onClick={retryLevel}>
+                Retry level
+              </button>
+              <button
+                type="button"
+                className="button"
+                onClick={() => setFailureDismissed(true)}
+              >
+                Keep flying
               </button>
             </div>
           </div>
