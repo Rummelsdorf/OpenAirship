@@ -152,13 +152,16 @@ export function HelpScreen({ onRestart }: Props) {
 
         <p>
           Below the view, the console offers camera buttons (chase, free orbit,
-          orbital, cockpit), pause, reset, weather levels (Level 1 is calm,
-          under 1 m/s, for the first flight), a model picker to fly any saved
+          orbital, cockpit), pause, reset, a model picker to fly any saved
           design, and a mooring demo that hands the controls to the autopilot
-          for a mast approach. Reversible propellers are modelled: pressing S
-          below idle gives up to 35% reverse thrust, the normal way to arrest
-          an approach. The mast captures the ship when the nose is close and
-          the speed is below 3 m/s; press U to undock.
+          for a mast approach. The first visit opens an introduction that
+          explains every control while the autopilot flies the mooring; skip
+          it whenever you like. Levels start calm (Level 1 is under 1 m/s of
+          wind) and each successful mooring unlocks the next level with 1 m/s
+          more wind. Reversible propellers are modelled: pressing S below idle
+          gives up to 35% reverse thrust, the normal way to arrest an
+          approach. The mast captures the ship when the nose is close and the
+          speed is below 3 m/s; press U to undock.
         </p>
 
         <h3>Controls</h3>

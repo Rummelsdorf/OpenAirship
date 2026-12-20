@@ -84,16 +84,29 @@ export interface FlightWeather {
   gust: number;
 }
 
+// Level-ladder wind direction (unit vector, east-north-east), matching the
+// direction the old calm preset used.
+const LEVEL_WIND_DIRECTION = (() => {
+  const length = Math.hypot(0.4, 0.2);
+  return { east: 0.4 / length, north: 0.2 / length };
+})();
+
 /**
- * Weather levels for the simulator, easiest first. Level 1 keeps the total
- * wind (steady + gust harmonics) below 1 m/s so the first flight is about
- * learning the controls, not fighting the weather.
+ * Weather for a level of the mooring ladder. Level 1 stays below 1 m/s of
+ * total wind (steady + gust harmonics); every further level adds exactly
+ * 1 m/s of steady wind and strengthens the gusts (capped at 0.7).
  */
-export const FLIGHT_WEATHER_PRESETS: FlightWeather[] = [
-  { id: 'calm', name: 'Level 1 · Calm (< 1 m/s)', windEastMps: 0.4, windNorthMps: 0.2, gust: 0.05 },
-  { id: 'breeze', name: 'Level 2 · Breeze', windEastMps: 4, windNorthMps: 2, gust: 0.35 },
-  { id: 'windy', name: 'Level 3 · Windy', windEastMps: 9, windNorthMps: 4, gust: 0.7 },
-];
+export function weatherForLevel(level: number): FlightWeather {
+  const steps = Math.max(0, Math.floor(level) - 1);
+  const speedMps = 0.45 + steps;
+  return {
+    id: `level-${level}`,
+    name: `Level ${level} · ${speedMps.toFixed(1)} m/s wind`,
+    windEastMps: LEVEL_WIND_DIRECTION.east * speedMps,
+    windNorthMps: LEVEL_WIND_DIRECTION.north * speedMps,
+    gust: Math.min(0.05 + steps * 0.08, 0.7),
+  };
+}
 
 export interface FlightState {
   position: Vec3;

@@ -4,8 +4,8 @@ import {
   type CameraMode,
   type FlightHudSnapshot,
 } from '../three/FlightView';
+import { weatherForLevel } from '../flight';
 import type { AirshipDesign, DesignMetrics, SavedDesign } from '../types';
-import { FLIGHT_WEATHER_PRESETS } from '../flight';
 
 interface Props {
   design: AirshipDesign;
@@ -38,6 +38,7 @@ const INITIAL_HUD: FlightHudSnapshot = {
   dockingSpeedMps: 0,
   dockingState: 'free',
   dockingScore: 0,
+  dockingAutopilot: false,
   photoMode: false,
   demoMode: false,
   mastDistanceM: 0,
@@ -60,6 +61,54 @@ function mastArrowGlyph(bearingDeg: number): string {
   if (normalized <= 135) return '▶';
   if (normalized <= 225) return '▼';
   return '◀';
+}
+
+const TUTORIAL_KEY = 'open-airship-lab.tutorial.v1';
+
+const TUTORIAL_STEPS: Array<{ title: string; body: string }> = [
+  {
+    title: 'Welcome to the flight line',
+    body:
+      'The autopilot is mooring your airship at the tower while we walk through the controls. You can skip this introduction at any time and take over.',
+  },
+  {
+    title: 'Engine telegraph · W / S',
+    body:
+      'W adds throttle, S reduces it. Hold S below idle for up to 35% reverse thrust: reversible propellers are the normal way to arrest an approach.',
+  },
+  {
+    title: 'Thrust vector · Q / E',
+    body:
+      'Q tilts the thrust down, E tilts it up (up to 70° up, 45° down on vectored designs). Vectoring is how you climb or hover when the ship is heavy.',
+  },
+  {
+    title: 'Rudder and elevator · A / D and ↑ / ↓',
+    body:
+      'A / D yaw left and right, the arrow keys pitch the nose down and up. Fins only bite with airflow, so they do almost nothing at low speed.',
+  },
+  {
+    title: 'Buoyancy · B / V',
+    body:
+      'B releases water ballast (you get lighter), V vents lifting gas (less lift, permanently). Watch heaviness, ballast and pressure height in the console.',
+  },
+  {
+    title: 'Cameras and photo · C / P',
+    body:
+      'C cycles chase, free orbit, orbital and cockpit views (the buttons below do the same). P enters photo mode: F captures a PNG plus a shot descriptor for offline renders.',
+  },
+  {
+    title: 'Your first level',
+    body:
+      'Goal: bring the nose to the mooring tower below 3 m/s. The green MAST arrow points at the tower and the range tells you how far. A correct mooring passes the level; the next level adds 1 m/s of wind.',
+  },
+];
+
+function tutorialSeen(): boolean {
+  try {
+    return window.localStorage.getItem(TUTORIAL_KEY) === 'done';
+  } catch {
+    return false;
+  }
 }
 
 function Bar({ label, value, detail }: { label: string; value: number; detail?: string }) {
@@ -85,16 +134,57 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
   const [sortie, setSortie] = useState(0);
   const [cameraMode, setCameraMode] = useState<CameraMode>('chase');
   const [demo, setDemo] = useState(false);
-  const [weatherId, setWeatherId] = useState(FLIGHT_WEATHER_PRESETS[0].id);
-  const weather =
-    FLIGHT_WEATHER_PRESETS.find((preset) => preset.id === weatherId) ??
-    FLIGHT_WEATHER_PRESETS[0];
+  const [level, setLevel] = useState(1);
+  const [tutorialStep, setTutorialStep] = useState<number | null>(() =>
+    tutorialSeen() ? null : 0,
+  );
+  const [successDismissed, setSuccessDismissed] = useState(false);
 
   // Any design change (including loading a save) restarts the flight with
   // the new model instead of flying stale mass properties.
   const designKey = useMemo(() => JSON.stringify(design), [design]);
 
+  const weather = weatherForLevel(level);
+  const tutorialActive = tutorialStep !== null;
+  const viewDemo = tutorialActive || demo;
+  const levelComplete =
+    hud.dockingState === 'docked' &&
+    !hud.demoMode &&
+    !hud.dockingAutopilot &&
+    !tutorialActive &&
+    !successDismissed;
   const heavy = hud.heavinessKg > 0;
+
+  const markTutorialSeen = () => {
+    try {
+      window.localStorage.setItem(TUTORIAL_KEY, 'done');
+    } catch {
+      /* storage may be unavailable; the intro just repeats */
+    }
+  };
+
+  const endTutorial = () => {
+    markTutorialSeen();
+    setTutorialStep(null);
+    setSuccessDismissed(false);
+    setSortie((value) => value + 1);
+  };
+
+  const nextLevel = () => {
+    setLevel((value) => value + 1);
+    setSuccessDismissed(false);
+    setSortie((value) => value + 1);
+  };
+
+  const replayIntro = () => {
+    setTutorialStep(0);
+    setSuccessDismissed(false);
+    setDemo(false);
+    setSortie((value) => value + 1);
+  };
+
+  const step = tutorialStep !== null ? TUTORIAL_STEPS[tutorialStep] : null;
+  const stepIndex = tutorialStep ?? 0;
 
   return (
     <div className="flight-layout">
@@ -107,13 +197,9 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
           paused={paused}
           cameraMode={cameraMode}
           onCameraModeChange={setCameraMode}
-          demo={demo}
+          demo={viewDemo}
           weather={weather}
         />
-
-        {cameraMode === 'cockpit' && !hud.photoMode ? (
-          <div className="cockpit-frame" aria-hidden="true" />
-        ) : null}
 
         <div className="flight-overlay">
           {hud.photoMode ? (
@@ -167,7 +253,7 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
               {hud.demoMode ? (
                 <span className="flight-strip-item demo">
                   <small>AUTO</small>
-                  mooring demo
+                  {tutorialActive ? 'intro' : 'mooring demo'}
                 </span>
               ) : null}
               {hud.abovePressureHeight ? (
@@ -179,6 +265,67 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
             </div>
           )}
         </div>
+
+        {step ? (
+          <div className="flight-tutorial">
+            <span className="tutorial-kicker">
+              Introduction · {stepIndex + 1}/{TUTORIAL_STEPS.length}
+            </span>
+            <h3>{step.title}</h3>
+            <p>{step.body}</p>
+            <div className="button-row">
+              <button
+                type="button"
+                className="button"
+                disabled={stepIndex === 0}
+                onClick={() =>
+                  setTutorialStep((value) => Math.max(0, (value ?? 0) - 1))
+                }
+              >
+                Back
+              </button>
+              {stepIndex < TUTORIAL_STEPS.length - 1 ? (
+                <button
+                  type="button"
+                  className="button primary"
+                  onClick={() => setTutorialStep((value) => (value ?? 0) + 1)}
+                >
+                  Next
+                </button>
+              ) : (
+                <button type="button" className="button primary" onClick={endTutorial}>
+                  Start Level 1
+                </button>
+              )}
+              <button type="button" className="button" onClick={endTutorial}>
+                Skip intro
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {levelComplete ? (
+          <div className="flight-success">
+            <span className="tutorial-kicker">Level {level} passed</span>
+            <h3>Mooring complete</h3>
+            <p>
+              Approach score {hud.dockingScore.toFixed(0)} · wind {hud.windMps.toFixed(1)} m/s.
+              The next level adds 1 m/s of wind.
+            </p>
+            <div className="button-row">
+              <button type="button" className="button primary" onClick={nextLevel}>
+                Next level
+              </button>
+              <button
+                type="button"
+                className="button"
+                onClick={() => setSuccessDismissed(true)}
+              >
+                Keep flying here
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <div className="flight-console">
@@ -259,6 +406,7 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
             </div>
 
             <div className="flight-actions">
+              <span className="flight-level">{weather.name}</span>
               <button
                 type="button"
                 className="button"
@@ -278,21 +426,11 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
                 className={`button ${demo ? 'primary' : ''}`}
                 onClick={() => setDemo((value) => !value)}
               >
-                {demo ? 'Stop demo' : 'Demo: mooring'}
+                {demo ? 'Stop demo' : 'Watch mooring demo'}
               </button>
-              <label className="flight-model-picker">
-                <span>Weather</span>
-                <select
-                  value={weatherId}
-                  onChange={(event) => setWeatherId(event.target.value)}
-                >
-                  {FLIGHT_WEATHER_PRESETS.map((preset) => (
-                    <option key={preset.id} value={preset.id}>
-                      {preset.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <button type="button" className="button" onClick={replayIntro}>
+                Replay intro
+              </button>
               <label className="flight-model-picker">
                 <span>Model</span>
                 <select

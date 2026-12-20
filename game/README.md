@@ -45,8 +45,10 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`
   with a 6-DOF-lite model: buoyancy and added mass, Munk moment, tail fins,
   vectored thrust, reversible propellers (35% reverse for docking), ballast
   and gas venting, and gusts, with visible wind streaks and a wind-direction
-  arrow. Weather levels range from Level 1 (calm, under 1 m/s by default) to
-  windy. Chase, free-orbit, orbital, and cockpit cameras
+  arrow. Levels start calm (Level 1 under 1 m/s) and each successful
+  mooring unlocks the next level with 1 m/s more wind; the first visit runs
+  an introduction explaining every control while the autopilot demonstrates
+  the mooring. Chase, free-orbit, orbital, and cockpit cameras
   (buttons below the view, or C); the airport has a hangar scaled to the ship
   and a mooring tower for docking practice (capture when the nose is close
   and slow). A mooring demo hands control to the autopilot, and a model

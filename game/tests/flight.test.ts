@@ -5,7 +5,6 @@ import {
   assessDocking,
   autopilotControls,
   createFlightState,
-  FLIGHT_WEATHER_PRESETS,
   finLiftCoefficient,
   flightAttitude,
   flightMassProperties,
@@ -14,6 +13,7 @@ import {
   quatFromAxisAngle,
   staticLiftKg,
   stepFlight,
+  weatherForLevel,
   windVelocity,
   type FlightControls,
   type FlightEnvironment,
@@ -227,7 +227,7 @@ describe('fin lift', () => {  it('is linear at small incidence and saturates at 
 
 describe('wind', () => {
   it('keeps the first level below 1 m/s of total wind', () => {
-    const calm = FLIGHT_WEATHER_PRESETS[0];
+    const calm = weatherForLevel(1);
     for (let t = 0; t < 180; t += 0.5) {
       const wind = windVelocity({
         windEastMps: calm.windEastMps,
@@ -239,12 +239,19 @@ describe('wind', () => {
     }
   });
 
-  it('orders the levels from calm to windy', () => {
-    const speeds = FLIGHT_WEATHER_PRESETS.map((preset) =>
-      Math.hypot(preset.windEastMps, preset.windNorthMps),
-    );
-    expect(speeds[0]).toBeLessThan(speeds[1]);
-    expect(speeds[1]).toBeLessThan(speeds[2]);
+  it('adds exactly 1 m/s of steady wind per level', () => {
+    for (let level = 1; level <= 5; level += 1) {
+      const current = weatherForLevel(level);
+      const next = weatherForLevel(level + 1);
+      const speed = (weather: ReturnType<typeof weatherForLevel>) =>
+        Math.hypot(weather.windEastMps, weather.windNorthMps);
+      expect(speed(next) - speed(current)).toBeCloseTo(1, 6);
+    }
+  });
+
+  it('strengthens gusts with the level', () => {
+    expect(weatherForLevel(1).gust).toBeLessThan(weatherForLevel(3).gust);
+    expect(weatherForLevel(20).gust).toBeLessThanOrEqual(0.7);
   });
 
   it('maps east to +x and north to -z in the three.js world frame', () => {

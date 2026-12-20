@@ -1687,3 +1687,75 @@ select:focus,
     inset 0 0 130px rgba(2, 8, 14, 0.8),
     inset 0 -90px 110px rgba(2, 8, 14, 0.6);
 }
+
+.flight-level {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(7, 17, 31, 0.75);
+  color: var(--accent-2);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.flight-tutorial {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  max-width: 560px;
+  padding: 16px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: rgba(7, 17, 31, 0.93);
+  backdrop-filter: blur(8px);
+}
+
+.flight-tutorial h3 {
+  margin: 4px 0 8px;
+  font-size: 16px;
+}
+
+.flight-tutorial p {
+  margin: 0 0 12px;
+  line-height: 1.55;
+}
+
+.tutorial-kicker {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.flight-success {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100% - 32px));
+  padding: 18px;
+  border: 1px solid var(--good);
+  border-radius: 6px;
+  background: rgba(7, 17, 31, 0.94);
+  backdrop-filter: blur(8px);
+  text-align: center;
+}
+
+.flight-success h3 {
+  margin: 6px 0 8px;
+  color: var(--good);
+  font-size: 18px;
+}
+
+.flight-success p {
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+
+.flight-success .button-row,
+.flight-tutorial .button-row {
+  justify-content: center;
+  flex-wrap: wrap;
+}

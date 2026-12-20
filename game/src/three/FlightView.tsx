@@ -50,6 +50,8 @@ export interface FlightHudSnapshot {
   dockingSpeedMps: number;
   dockingState: 'free' | 'docked';
   dockingScore: number;
+  /** True when the current docking was made by the autopilot demo. */
+  dockingAutopilot: boolean;
   photoMode: boolean;
   demoMode: boolean;
   /** Range to the mooring mast, metres. */
@@ -173,6 +175,7 @@ export function FlightView({
       maxSpeedMps: 3,
     };
     let docked = false;
+    let dockedByAutopilot = false;
     let dockingScore = 0;
     let dockingAssessment = assessDocking(
       flightState,
@@ -196,7 +199,10 @@ export function FlightView({
       }
       if (event.code === 'KeyP' && !event.repeat) togglePhotoMode();
       if (event.code === 'KeyF' && !event.repeat && photoMode) captureShot();
-      if (event.code === 'KeyU' && !event.repeat) docked = false;
+      if (event.code === 'KeyU' && !event.repeat) {
+        docked = false;
+        dockedByAutopilot = false;
+      }
       if (event.code === 'KeyC' && !event.repeat && !photoMode) {
         const index = CAMERA_MODES.indexOf(cameraModeRef.current);
         cameraCallbackRef.current(CAMERA_MODES[(index + 1) % CAMERA_MODES.length]);
@@ -362,6 +368,7 @@ export function FlightView({
         dockingSpeedMps: dockingAssessment.speedMps,
         dockingState: docked ? 'docked' : 'free',
         dockingScore: docked ? dockingScore : 0,
+        dockingAutopilot: docked ? dockedByAutopilot : false,
         photoMode,
         demoMode: demoActive,
         mastDistanceM: Math.hypot(
@@ -460,6 +467,7 @@ export function FlightView({
       );
       if (!docked && !pausedRef.current && dockingAssessment.canDock) {
         docked = true;
+        dockedByAutopilot = demoActive;
         dockingScore = clamp(
           100 * (1 - dockingAssessment.speedMps / dockingLimits.maxSpeedMps),
           0,
