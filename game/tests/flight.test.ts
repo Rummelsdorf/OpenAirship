@@ -11,6 +11,7 @@ import {
   flightAttitude,
   flightMassProperties,
   GROUND_CRASH_SPEED_MPS,
+  isFiniteFlightState,
   neutralControls,
   nosePosition,
   quatFromAxisAngle,
@@ -188,8 +189,23 @@ describe('flight dynamics', () => {
   });
 });
 
-describe('attitude', () => {
-  const identity = { x: 0, y: 0, z: 0, w: 1 };
+describe('state validity', () => {
+  it('rejects non-finite states', () => {
+    const base = createFlightState(DEFAULT_DESIGN, METRICS);
+    expect(isFiniteFlightState(base)).toBe(true);
+    expect(
+      isFiniteFlightState({ ...base, velocity: { x: Number.NaN, y: 0, z: 0 } }),
+    ).toBe(false);
+    expect(
+      isFiniteFlightState({
+        ...base,
+        orientation: { ...base.orientation, w: Number.POSITIVE_INFINITY },
+      }),
+    ).toBe(false);
+  });
+});
+
+describe('attitude', () => {  const identity = { x: 0, y: 0, z: 0, w: 1 };
 
   it('reads east as heading 90 when level', () => {
     const attitude = flightAttitude(identity);

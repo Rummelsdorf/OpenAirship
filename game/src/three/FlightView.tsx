@@ -9,6 +9,7 @@ import {
   dockingCaptureRadiusM,
   flightAttitude,
   GROUND_CRASH_SPEED_MPS,
+  isFiniteFlightState,
   nosePosition,
   quatRotate,
   REVERSE_THRUST_LIMIT,
@@ -24,6 +25,7 @@ import {
 import { clamp } from '../physics';
 import { createWorld, fogDensityAt, type World } from '../world';
 import type { AirshipDesign, DesignMetrics } from '../types';
+import { createFlightRecorder, type FlightLogEvent } from '../flightLog';
 import { buildAirship, disposeObject } from './airshipModel';
 import { buildFlightScene, disposeFlightScene, mooringMastPoint, updateWindStreaks } from './flightScene';
 
@@ -69,6 +71,8 @@ export interface FlightHudSnapshot {
   /** Worst speed at ground contact, m/s (0 when clear). */
   groundImpactMps: number;
   crashed: boolean;
+  /** Newest first, for the console's flight log panel. */
+  recentEvents: FlightLogEvent[];
 }
 
 interface Props {
@@ -82,6 +86,9 @@ interface Props {
   weather: FlightWeather;
   /** Where a level starts: on the apron or on final approach to the mast. */
   spawnMode?: 'airport' | 'approach';
+  level: number;
+  /** Increment to export the flight log (the console's Download log button). */
+  logExportSignal?: number;
 }
 
 const PHYSICS_DT = 1 / 120;
@@ -105,6 +112,8 @@ export function FlightView({
   demo = false,
   weather,
   spawnMode = 'airport',
+  level,
+  logExportSignal = 0,
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const hudRef = useRef(onHud);
@@ -125,6 +134,10 @@ export function FlightView({
   weatherRef.current = weather;
   const spawnModeRef = useRef(spawnMode);
   spawnModeRef.current = spawnMode;
+  const levelRef = useRef(level);
+  levelRef.current = level;
+  const logExportSignalRef = useRef(logExportSignal);
+  logExportSignalRef.current = logExportSignal;
   const [ready, setReady] = useState(false);
   const [viewError, setViewError] = useState<string | null>(null);
 
@@ -134,6 +147,17 @@ export function FlightView({
 
     const world = getWorld();
     const mooringPoint = mooringMastPoint(world);
+    const recorder = createFlightRecorder();
+    recorder.record(0, 'spawn', 'Flight started', {
+      mode: spawnModeRef.current,
+      level: levelRef.current,
+    });
+    let lastGoodState: FlightState | null = null;
+    let lastImpact = 0;
+    let lastDocked = false;
+    let lastBallast = 0;
+    let lastVent = 0;
+    let handledLogSignal = logExportSignalRef.current;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       55,
@@ -254,6 +278,7 @@ export function FlightView({
         docked = false;
         dockedByAutopilot = false;
       }
+      if (event.code === 'KeyL' && !event.repeat) exportLog();
       if (event.code === 'KeyC' && !event.repeat && !photoMode) {
         const index = CAMERA_MODES.indexOf(cameraModeRef.current);
         cameraCallbackRef.current(CAMERA_MODES[(index + 1) % CAMERA_MODES.length]);
@@ -284,6 +309,25 @@ export function FlightView({
       anchor.download = filename;
       anchor.click();
     };
+
+    function exportLog() {
+      const payload = recorder.toJSON({
+        level: levelRef.current,
+        spawnMode: spawnModeRef.current,
+        design: designRef.current,
+        world: {
+          seed: world.config.seed,
+          sizeM: world.config.sizeM,
+          lakeLevelM: world.config.lakeLevelM,
+        },
+        weather: weatherRef.current,
+      });
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      downloadUrl(url, `open-airship-log-${stamp}.json`);
+      setTimeout(() => URL.revokeObjectURL(url), 1_000);
+    }
 
     function captureShot() {
       const width = Math.max(host?.clientWidth ?? 1, 1);
@@ -442,6 +486,7 @@ export function FlightView({
           180,
         groundImpactMps: flightState.groundImpactMps,
         crashed: flightState.groundImpactMps > GROUND_CRASH_SPEED_MPS,
+        recentEvents: recorder.events().slice(-6).reverse(),
       });
     };
 
@@ -546,6 +591,98 @@ export function FlightView({
           velocity: { x: 0, y: 0, z: 0 },
           angularVelocity: { x: 0, y: 0, z: 0 },
         };
+      }
+
+      // --- Flight recorder: validity, events and trace. ---
+      if (isFiniteFlightState(flightState)) {
+        lastGoodState = flightState;
+      } else {
+        recorder.record(elapsed, 'nan-state', 'Non-finite flight state; restored last good sample');
+        if (lastGoodState) {
+          flightState = {
+            ...lastGoodState,
+            angularVelocity: { x: 0, y: 0, z: 0 },
+          };
+        }
+      }
+
+      if (flightState.groundImpactMps === 0) {
+        lastImpact = 0;
+      } else if (flightState.groundImpactMps > lastImpact + 0.05) {
+        lastImpact = flightState.groundImpactMps;
+        const crashed = lastImpact > GROUND_CRASH_SPEED_MPS;
+        recorder.record(
+          elapsed,
+          crashed ? 'crash' : 'ground-contact',
+          `${crashed ? 'Crash' : 'Ground contact'} at ${lastImpact.toFixed(1)} m/s`,
+          {
+            impactMps: Number(lastImpact.toFixed(2)),
+            altitudeM: Number(flightState.position.y.toFixed(1)),
+          },
+        );
+      }
+
+      if (docked !== lastDocked) {
+        lastDocked = docked;
+        recorder.record(
+          elapsed,
+          docked ? 'dock' : 'undock',
+          docked
+            ? `Moored at the mast (score ${dockingScore.toFixed(0)})`
+            : 'Released the mast',
+          docked ? { score: Number(dockingScore.toFixed(1)) } : undefined,
+        );
+      }
+
+      if (flightControls.ballast > 0 && lastBallast === 0) {
+        recorder.record(elapsed, 'ballast-release', 'Ballast release started', {
+          massKg: Number(flightState.massKg.toFixed(0)),
+        });
+      } else if (flightControls.ballast === 0 && lastBallast > 0) {
+        recorder.record(elapsed, 'ballast-stop', 'Ballast release stopped', {
+          massKg: Number(flightState.massKg.toFixed(0)),
+        });
+      }
+      lastBallast = flightControls.ballast;
+
+      if (flightControls.vent > 0 && lastVent === 0) {
+        recorder.record(elapsed, 'vent', 'Gas venting started', {
+          gasMassKg: Number(flightState.gasMassKg.toFixed(0)),
+        });
+      } else if (flightControls.vent === 0 && lastVent > 0) {
+        recorder.record(elapsed, 'vent-stop', 'Gas venting stopped', {
+          gasMassKg: Number(flightState.gasMassKg.toFixed(0)),
+        });
+      }
+      lastVent = flightControls.vent;
+
+      const liftKgNow = staticLiftKg(
+        designRef.current,
+        currentMetrics,
+        flightState.position.y,
+        flightState.gasMassKg,
+      );
+      const anomaly = recorder.sample(
+        elapsed,
+        flightState,
+        flightControls,
+        flightState.massKg - liftKgNow,
+      );
+      if (anomaly) {
+        recorder.record(elapsed, 'anomaly', anomaly, {
+          angularRateRadS: Number(
+            Math.hypot(
+              flightState.angularVelocity.x,
+              flightState.angularVelocity.y,
+              flightState.angularVelocity.z,
+            ).toFixed(3),
+          ),
+          altitudeM: Number(flightState.position.y.toFixed(1)),
+        });
+      }
+      if (logExportSignalRef.current !== handledLogSignal) {
+        handledLogSignal = logExportSignalRef.current;
+        exportLog();
       }
 
       shipPosition.set(

@@ -703,6 +703,30 @@ export function autopilotControls(
   };
 }
 
+/** True when every numeric field of the state is finite (guards blow-ups). */
+export function isFiniteFlightState(state: FlightState): boolean {
+  const values = [
+    state.position.x,
+    state.position.y,
+    state.position.z,
+    state.velocity.x,
+    state.velocity.y,
+    state.velocity.z,
+    state.orientation.x,
+    state.orientation.y,
+    state.orientation.z,
+    state.orientation.w,
+    state.angularVelocity.x,
+    state.angularVelocity.y,
+    state.angularVelocity.z,
+    state.massKg,
+    state.ballastKg,
+    state.gasMassKg,
+    state.groundImpactMps,
+  ];
+  return values.every((value) => Number.isFinite(value));
+}
+
 /** Integrates one control step; internally sub-steps at <= 1/120 s. */export function stepFlight(
   state: FlightState,
   controls: FlightControls,

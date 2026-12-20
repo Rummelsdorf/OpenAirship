@@ -47,6 +47,7 @@ const INITIAL_HUD: FlightHudSnapshot = {
   dockingReady: false,
   groundImpactMps: 0,
   crashed: false,
+  recentEvents: [],
 };
 
 const CAMERA_LABELS: Record<CameraMode, string> = {
@@ -144,6 +145,7 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
   );
   const [successDismissed, setSuccessDismissed] = useState(false);
   const [failureDismissed, setFailureDismissed] = useState(false);
+  const [logExportSignal, setLogExportSignal] = useState(0);
 
   // Any design change (including loading a save) restarts the flight with
   // the new model instead of flying stale mass properties.
@@ -219,6 +221,8 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
           demo={viewDemo}
           weather={weather}
           spawnMode={tutorialActive ? 'airport' : 'approach'}
+          level={level}
+          logExportSignal={logExportSignal}
         />
 
         <div className="flight-overlay">
@@ -453,6 +457,23 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
                   </>
                 )}
               </section>
+              <section className="flight-panel flight-log">
+                <h4>Flight log</h4>
+                {hud.recentEvents.length === 0 ? (
+                  <div className="flight-readout">
+                    <span>No events yet</span>
+                  </div>
+                ) : (
+                  hud.recentEvents.map((event, index) => (
+                    <div key={`${event.t}-${event.kind}-${index}`} className="flight-readout">
+                      <span>
+                        {event.t.toFixed(0)} s · {event.kind}
+                      </span>
+                      <strong>{event.message}</strong>
+                    </div>
+                  ))
+                )}
+              </section>
             </div>
 
             <div className="flight-actions">
@@ -480,6 +501,13 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
               </button>
               <button type="button" className="button" onClick={replayIntro}>
                 Replay intro
+              </button>
+              <button
+                type="button"
+                className="button"
+                onClick={() => setLogExportSignal((value) => value + 1)}
+              >
+                Download log
               </button>
               <label className="flight-model-picker">
                 <span>Model</span>
@@ -515,7 +543,7 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
               </div>
               <span className="flight-keys">
                 W/S throttle · A/D rudder · ↑/↓ elevator · Q/E vector · B ballast ·
-                V vent · C camera · P photo · U undock
+                V vent · C camera · P photo · U undock · L log
               </span>
             </div>
           </>
