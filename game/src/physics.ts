@@ -9,6 +9,7 @@ import {
 import type {
   AirshipDesign,
   DesignMetrics,
+  GasType,
   Mission,
   MissionResult,
   Scorecard,
@@ -22,6 +23,20 @@ const R_AIR = 287.05287;
 const CREW_MASS_KG_PER_PERSON = 100;
 const FRAME_STRESS_DIVISOR = 10; // combined load-concentration + safety divisor on yield/stress
 const AERO_LIGHTNESS_FRACTION = 0.01; // of net cruise lift at 30 m/s, scales with (v/30)^2
+// Attached engine car/nacelle interference, fraction of hull drag per car.
+// Rigid Airship Design (Wallis 1930) via NEWRESEARCH.md §5: R 100's three
+// cars added 18% of total resistance, R 33's four 23%. Low end of 6-10%.
+const ENGINE_CAR_INTERFERENCE = 0.06;
+
+/**
+ * Effective density ratio of the lifting gas. Impurity is air, so
+ * rho_mix = purity*rho_gas + (1-purity)*rho_air (PV-SIZING-2018 form in
+ * NEWRESEARCH.md §3). Net lift scales linearly with purity.
+ */
+export function gasDensityRatio(gas: GasType, purity: number): number {
+  const p = Math.min(1, Math.max(0, purity));
+  return p * GAS_DATA[gas].densityRatio + (1 - p);
+}
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -140,15 +155,17 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
   const seaLevel = isaAtmosphere(0);
   const cruiseAir = isaAtmosphere(design.cruiseAltitude);
   const gasVolumeSea = design.volume * (1 - design.ballonetFraction);
-  const gasDensitySea = seaLevel.density * gas.densityRatio;
-  const gasDensityCruise = cruiseAir.density * gas.densityRatio;
+  // Impure lifting gas is treated as a gas/air mixture (see gasDensityRatio).
+  const gasRatio = gasDensityRatio(design.gas, design.gasPurity ?? 1);
+  const gasDensitySea = seaLevel.density * gasRatio;
+  const gasDensityCruise = cruiseAir.density * gasRatio;
   const gasMass = gasDensitySea * gasVolumeSea;
   const gasVolumeCruise = gasMass / gasDensityCruise;
   const effectiveGasVolumeCruise = Math.min(design.volume, gasVolumeCruise);
 
   const netLiftSea = (seaLevel.density - gasDensitySea) * gasVolumeSea;
   const netLiftCruise = (cruiseAir.density - gasDensityCruise) * effectiveGasVolumeCruise;
-  const maxAltitude = findMaxAltitude(design.volume, gasVolumeSea, gas.densityRatio);
+  const maxAltitude = findMaxAltitude(design.volume, gasVolumeSea, gasRatio);
 
   const envelopeMass = geometry.area * envelopeMaterial.arealDensity * 1.15;
   const structureDensityRatio = structureMaterial.density / 2810;
@@ -202,7 +219,9 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
 
   // Two-pass Reynolds correction: Cd depends on cruise Re, which depends on
   // the power-limited cruise speed. First pass assumes no Re penalty.
-  const dragCoefficientPass1 = hullCdAtRe1 + tailDragCoefficient + gondolaDragCoefficient;
+  const engineCarCdAtRe1 = hullCdAtRe1 * ENGINE_CAR_INTERFERENCE * design.engineCount;
+  const dragCoefficientPass1 =
+    hullCdAtRe1 + tailDragCoefficient + gondolaDragCoefficient + engineCarCdAtRe1;
   const provisionalCruiseSpeed = Math.min(
     design.cruiseSpeed,
     speedForPower(dragCoefficientPass1) * 0.95,
@@ -210,7 +229,10 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
   const reynoldsNumber =
     (cruiseAir.density * provisionalCruiseSpeed * geometry.length) / 1.81e-5;
   const hullDragCoefficient = hullCdAtRe1 * reynoldsDragFactor(reynoldsNumber);
-  const dragCoefficient = hullDragCoefficient + tailDragCoefficient + gondolaDragCoefficient;
+  const engineCarDragCoefficient =
+    hullDragCoefficient * ENGINE_CAR_INTERFERENCE * design.engineCount;
+  const dragCoefficient =
+    hullDragCoefficient + tailDragCoefficient + gondolaDragCoefficient + engineCarDragCoefficient;
 
   const maxSpeed = speedForPower(dragCoefficient);
   const cruiseSpeed = Math.min(design.cruiseSpeed, maxSpeed * 0.95);
@@ -461,6 +483,7 @@ export function evaluateDesign(design: AirshipDesign): DesignMetrics {
     hullDragCoefficient,
     tailDragCoefficient,
     gondolaDragCoefficient,
+    engineCarDragCoefficient,
     reynoldsNumber,
     discLoadingNPerM2,
     froudeEfficiency,
@@ -515,8 +538,13 @@ export function evaluateWindTunnel(
   const hullBase =
     cruiseFactor > 0 ? metrics.hullDragCoefficient / cruiseFactor : metrics.hullDragCoefficient;
   const hullDragCoefficient = hullBase * factor;
+  const engineCarDragCoefficient =
+    hullDragCoefficient * ENGINE_CAR_INTERFERENCE * design.engineCount;
   const dragCoefficient =
-    hullDragCoefficient + metrics.tailDragCoefficient + metrics.gondolaDragCoefficient;
+    hullDragCoefficient +
+    metrics.tailDragCoefficient +
+    metrics.gondolaDragCoefficient +
+    engineCarDragCoefficient;
   const dragN = 0.5 * air.density * windSpeedMps ** 2 * dragCoefficient * metrics.refArea;
   const shaftPowerKw =
     design.propEfficiency > 0 ? (dragN * windSpeedMps) / design.propEfficiency / 1000 : 0;

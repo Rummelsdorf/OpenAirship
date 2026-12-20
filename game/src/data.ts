@@ -363,6 +363,7 @@ export const DEFAULT_DESIGN: AirshipDesign = {
   envelopeMaterial: 'polyester-tpu',
   structureMaterial: 'aluminum',
   ballonetFraction: 0.25,
+  gasPurity: 1,
   engineCount: 3,
   enginePower: 400,
   propEfficiency: 0.65,

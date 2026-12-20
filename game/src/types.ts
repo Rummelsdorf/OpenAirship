@@ -20,6 +20,8 @@ export interface AirshipDesign {
   envelopeMaterial: EnvelopeMaterialId;
   structureMaterial: StructureMaterialId;
   ballonetFraction: number;
+  /** Fraction of pure lifting gas in the envelope (1 = pure; impurity is air). */
+  gasPurity: number;
   engineCount: number;
   enginePower: number;
   propEfficiency: number;
@@ -154,10 +156,12 @@ export interface DesignMetrics {
   /** Alias of maxAltitude: altitude where ballonets empty (gas fills envelope). */
   pressureHeight: number;
 
-  /** Volume-based drag components; the three sum to dragCoefficient. */
+  /** Volume-based drag components; the four sum to dragCoefficient. */
   hullDragCoefficient: number;
   tailDragCoefficient: number;
   gondolaDragCoefficient: number;
+  /** Drag of attached engine cars/nacelles (interference, Wallis 1930). */
+  engineCarDragCoefficient: number;
   /** Reynolds number at the provisional (first-pass) cruise speed, hull-length based. */
   reynoldsNumber: number;
   /** Thrust per unit total propeller disc area at cruise. */

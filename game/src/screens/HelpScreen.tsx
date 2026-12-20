@@ -57,7 +57,7 @@ export function HelpScreen({ onRestart }: Props) {
           <tbody>
             <tr>
               <td>Envelope</td>
-              <td>Volume sets lift and size; fineness trades drag against structure and stability; gas and material change lift, mass, and safety.</td>
+              <td>Volume sets lift and size; fineness trades drag against structure and stability; gas and material change lift, mass, and safety; gas purity costs lift linearly (impurity is air).</td>
             </tr>
             <tr>
               <td>Structure</td>

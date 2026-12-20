@@ -133,6 +133,17 @@ export function HangarScreen({
             hint={`Required ${(metrics.ballonetRequiredFraction * 100).toFixed(0)}% for pressure height = cruise + 300 m · margin ${(metrics.ballonetMarginFraction * 100).toFixed(0)} points`}
             onChange={(value) => onChange('ballonetFraction', value / 100)}
           />
+          <Slider
+            label="Gas purity"
+            value={design.gasPurity * 100}
+            min={90}
+            max={100}
+            step={0.5}
+            unit="%"
+            digits={1}
+            hint="Impurity is air: net lift scales with purity (97.5% costs ~2.5% lift). Dried, high-purity gas slows ageing."
+            onChange={(value) => onChange('gasPurity', value / 100)}
+          />
         </ControlSection>
 
         <ControlSection title="Structure and fins">

@@ -96,7 +96,8 @@ Implemented, with tests (39 passing at time of writing):
 | Atmosphere/geometry | ISA layers (third layer above 20 km; altitude search to 40 km); prolate spheroid `V=(π/6)LD²` | AT §3.3, §4.1 |
 | Buoyancy/ballonet | Gas expansion to envelope-full; required ballonet for PH = cruise+300 m; pressure height reported | Ch.2/8/13 |
 | Mass | Envelope×areal density×1.15, frame factor, fins, propulsion (+5% vectored), energy, systems, 2% ballast, payload | Ch.9 (partial) |
-| Drag | Component CdVol budget: hull (flat optimum 4.6–5.5 + finish + Reynolds) + tail + gondola (frontal area) | Ch.3 |
+| Drag | Component CdVol budget: hull (flat optimum 4.6–5.5 + finish + Reynolds) + tail + gondola (frontal area) + engine-car interference (6%/car, Wallis 1930 via NEWRESEARCH.md) | Ch.3 |
+| Gas purity | Purity mixes lifting gas with air; net lift linear in purity (97.5% ≈ −2.5% lift), slider in the Hangar | AT §3.2; NEWRESEARCH.md §3 |
 | Propulsion | Shaft power ∝ drag·V/ηp; disc loading + Froude ceiling check; ηp warning >0.70 | Ch.5/13 |
 | Energy/endurance | (shaft + electrical load) draw; fuel-cell endurance capped by buoyancy budget (heaviness+lightness−superheat swing, static thrust at +70°/−45°) | Ch.10/12/13 |
 | Stability | Static/damping/control sub-scores + apparent (added) mass | Ch.3/4 |
@@ -114,8 +115,8 @@ heuristic; superheat is a swing reserve, not a scenario; mission wind
 doubles as handling-wind proxy; no part-power SFC or propeller charts;
 no validation backtest against the historical ships in Compare.
 
-Default design after the last change: CdVol ≈0.030, cruise ≈27.8 m/s
-(power-limited), endurance buoyancy-limited ≈11.6 h, range ≈1,160 km.
+Default design after the last change: CdVol ≈0.0334, cruise ≈26.9 m/s
+(power-limited), endurance buoyancy-limited ≈11.6 h, range ≈1,118 km.
 
 ## 4. What "valuable engineering dashboard" means here
 
@@ -188,7 +189,9 @@ and contingency behaviour.
       penalty (anchor: trilaminate 0.99 L/m²/day/atm, AT §7.2).
 - [ ] Lift-vs-altitude chart (disposable lift vs altitude, pressure-height
       marker, superheat band) in Wind Tunnel or Hangar.
-- [ ] Helium-purity lever (97.5–100%, `ρg = k·0.169+(1−k)·1.225`, AT §3.2)
+- [x] Helium-purity lever (97.5–100%, `ρg = k·0.169+(1−k)·1.225`, AT §3.2)
+      — done as a Gas purity slider; impurity treated as air, net lift linear
+      in purity (`gasDensityRatio` in physics.ts, 4 tests).
       and off-ISA hot/cold-day scenario selector (Ch.8).
 - [ ] Superheat as a **scenario timeline** (takeoff/cruise/landing values,
       day/night), replacing the single 8 °C swing reserve — keep the reserve

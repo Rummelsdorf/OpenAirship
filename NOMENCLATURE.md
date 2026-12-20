@@ -235,6 +235,7 @@ Definitions are compressed to one or two lines. "(AT §x)" gives the section of
 
 ### G
 
+- **Gas purity** — Fraction of lifting gas in the envelope; impurity is treated as air, so `rho_mix = purity·rho_gas + (1−purity)·rho_air` and net lift scales linearly with purity (PV-SIZING-2018 in `NEWRESEARCH.md` §3). 97.5% helium costs ~2.5% lift.
 - **Gondola / control cabin** — Suspended car/crew cabin below hull; CG of variable masses. Cabin drag by frontal area × local q (as-built Cd,frontal ≈0.18 example). Structure allowance ~10.5–11 kg/m² of cabin cross-section (AT §4.2, §8.3).
 - **Gross lift `Lg`** — Book term: `V(ρa−ρg)`, gas contribution only, shape-independent. ⚠ Repo calls `(ρa−ρg)V` "net lift" — see §6 (AT §3.1, Ch.2).
 - **Ground handling** — Manhandling/mooring operations at the mast; limit ≈25 kt (12.9 m/s) for modern small/medium ships (crew-limited, not structure-limited). Probabilistic gust design case; response rate ∝M^(−2/3) penalises size (AT §2.16, §9.2).

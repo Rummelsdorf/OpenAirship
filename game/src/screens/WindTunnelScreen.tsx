@@ -84,7 +84,7 @@ export function WindTunnelScreen({
           <Stat
             label="Drag coefficient at test speed"
             value={tunnel.dragCoefficient.toFixed(4)}
-            sub={`hull ${tunnel.hullDragCoefficient.toFixed(4)} · tail ${metrics.tailDragCoefficient.toFixed(4)} · gondola ${metrics.gondolaDragCoefficient.toFixed(4)} · cruise ${metrics.dragCoefficient.toFixed(4)}`}
+            sub={`hull ${tunnel.hullDragCoefficient.toFixed(4)} · tail ${metrics.tailDragCoefficient.toFixed(4)} · gondola ${metrics.gondolaDragCoefficient.toFixed(4)} · engines ${metrics.engineCarDragCoefficient.toFixed(4)} · cruise ${metrics.dragCoefficient.toFixed(4)}`}
             tone="accent"
           />
           <Stat
@@ -143,7 +143,7 @@ export function WindTunnelScreen({
 
         <p className="model-note">
           Reduced-order model: buoyancy from the standard atmosphere, component
-          volume-based drag (hull/tail/gondola) with a Reynolds correction,
+          volume-based drag (hull/tail/gondola/engine cars) with a Reynolds correction,
           fin static/damping/control stability with apparent mass, and a
           thin-wall envelope stress estimate. Predictive for trade-offs, not a
           substitute for CFD or a structural test.

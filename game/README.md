@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, flight, world, wind, scoring, mission, and 3D-model tests (80)
+npm test         # physics, flight, world, wind, scoring, mission, and 3D-model tests (87)
 npm run build    # production build in game/dist
 ```
 
@@ -96,7 +96,9 @@ game/
   (warming) layer above 20 km; the expansion-ceiling search runs to 40 km.
 - **Geometry:** prolate spheroid, `V = (π/6) L D²`, with `L = fineness × D`.
 - **Buoyancy:** displaced-air mass minus gas mass; gas expands with altitude until
-  the envelope is full. Ballonets reserve volume for expansion, sized by the
+  the envelope is full. Gas purity mixes the lifting gas with air, so net
+  lift scales linearly with purity (97.5% helium costs ~2.5% lift). Ballonets
+  reserve volume for expansion, sized by the
   fraction required for a pressure height 300 m above cruise
   (`1 − ρ(h)/ρ₀`, Khoury & Gillett Ch.2/8/13).
 - **Mass:** envelope area × areal density, frame factor × structure density,
@@ -104,8 +106,9 @@ game/
   systems, crew (100 kg/person heuristic), ballast, and payload.
 - **Drag:** volume-based component budget — bare hull (flat optimum at
   fineness 4.6–5.5, plus hull-finish and Reynolds penalties) + tail
-  (fin-area scaled) + gondola (frontal-area scaled) — following the
-  Skyship-500 build-up in Ch.3.
+  (fin-area scaled) + gondola (frontal-area scaled) + attached engine cars
+  (interference, per car) — following the
+  Skyship-500 build-up in Ch.3 and the 1930 R 100 resistance split.
 - **Speed:** propeller thrust power balances drag; cruise speed is capped by the
   power-limited maximum. Disc loading and the Froude ideal-efficiency ceiling
   are reported, and propeller efficiency above the 65–70% book cruise ceiling
@@ -203,10 +206,15 @@ book rule**, per GAME.md provenance rules):
 - Mass: envelope ×1.15 (seams/fittings allowance); engines 2.2 kg/kW,
   propellers 1.2·D² kg each; vectored thrust +5% propulsion mass (Ch.10);
   ballast 2% of sea-level net lift; crew 100 kg/person.
+- Gas: purity mixes lifting gas with air at the same density (impurity air),
+  so `rho_mix = purity·rho_gas + (1−purity)·rho_air`; net lift is linear in
+  purity.
 - Power/energy: available shaft power 95% of nameplate; usable energy 90%
   of stored energy.
 - Drag: finish penalties +0.008 (rough) / +0.003 (standard) CdVol; tail
-  0.0051·(finIndex/0.14); gondola frontal Cd 0.18 on a 0.32·D-wide gondola.
+  0.0051·(finIndex/0.14); gondola frontal Cd 0.18 on a 0.32·D-wide gondola;
+  engine-car interference 6% of hull drag per car (low end of the 6–10%
+  measured on 1929–31 rigids, NEWRESEARCH.md §5).
 - Speed/stability: cruise capped at 95% of power-limited maximum;
   non-vectored control power ×0.55; non-vectored aero lightness 1% of net
   cruise lift at 30 m/s, ∝ (v/30)².

@@ -80,14 +80,18 @@ describe('design evaluation', () => {
     expect(rough.dragCoefficient).toBeGreaterThan(smooth.dragCoefficient);
   });
 
-  it('breaks drag into hull, tail and gondola components that sum to the total', () => {
+  it('breaks drag into hull, tail, gondola and engine-car components that sum to the total', () => {
     const metrics = evaluateDesign(DEFAULT_DESIGN);
     const sum =
-      metrics.hullDragCoefficient + metrics.tailDragCoefficient + metrics.gondolaDragCoefficient;
+      metrics.hullDragCoefficient +
+      metrics.tailDragCoefficient +
+      metrics.gondolaDragCoefficient +
+      metrics.engineCarDragCoefficient;
     expect(sum).toBeCloseTo(metrics.dragCoefficient, 6);
     expect(metrics.hullDragCoefficient).toBeGreaterThan(0);
     expect(metrics.tailDragCoefficient).toBeGreaterThan(0);
     expect(metrics.gondolaDragCoefficient).toBeGreaterThan(0);
+    expect(metrics.engineCarDragCoefficient).toBeGreaterThan(0);
     expect(metrics.reynoldsNumber).toBeGreaterThan(0);
   });
 
@@ -146,10 +150,12 @@ describe('design evaluation', () => {
 
   it('locks the default-design baseline anchors from GAME.md §3', () => {
     const metrics = evaluateDesign(DEFAULT_DESIGN);
-    expect(metrics.dragCoefficient).toBeCloseTo(0.0302, 3);
-    expect(metrics.cruiseSpeed).toBeCloseTo(27.8, 0);
+    // Updated with the engine-car interference term (Wallis 1930): Cd rises
+    // from 0.0302 to 0.0334 and power-limited cruise falls from 27.8 to 26.9 m/s.
+    expect(metrics.dragCoefficient).toBeCloseTo(0.0334, 3);
+    expect(metrics.cruiseSpeed).toBeCloseTo(26.9, 0);
     expect(metrics.enduranceHours).toBeCloseTo(11.6, 0);
-    expect(metrics.rangeKm).toBeCloseTo(1_160, -1);
+    expect(metrics.rangeKm).toBeCloseTo(1_120, -1);
     expect(metrics.costUsd).toBeGreaterThan(0);
     expect(metrics.passesLift).toBe(true);
     expect(metrics.passesVolume).toBe(true);
@@ -391,5 +397,62 @@ describe('missions', () => {
     };
     const result = simulateMission(design, mission);
     expect(result.success).toBe(false);
+  });
+});
+
+describe('gas purity', () => {
+  it('defaults to fully pure lifting gas', () => {
+    expect(DEFAULT_DESIGN.gasPurity).toBe(1);
+  });
+
+  it('scales net lift linearly with purity (impurity is air)', () => {
+    const pure = evaluateDesign({ ...DEFAULT_DESIGN, gasPurity: 1 });
+    const impure = evaluateDesign({ ...DEFAULT_DESIGN, gasPurity: 0.975 });
+    expect(impure.netLiftSea / pure.netLiftSea).toBeCloseTo(0.975, 6);
+    expect(impure.netLiftCruise / pure.netLiftCruise).toBeCloseTo(0.975, 6);
+  });
+
+  it('costs roughly 2.5% of lift at 97.5% helium purity', () => {
+    const pure = evaluateDesign(DEFAULT_DESIGN);
+    const impure = evaluateDesign({ ...DEFAULT_DESIGN, gasPurity: 0.975 });
+    const loss = 1 - impure.netLiftSea / pure.netLiftSea;
+    expect(loss).toBeGreaterThan(0.02);
+    expect(loss).toBeLessThan(0.03);
+  });
+
+  it('applies to hydrogen too', () => {
+    const pure = evaluateDesign({ ...DEFAULT_DESIGN, gas: 'hydrogen' });
+    const impure = evaluateDesign({ ...DEFAULT_DESIGN, gas: 'hydrogen', gasPurity: 0.98 });
+    expect(impure.netLiftSea).toBeLessThan(pure.netLiftSea);
+    expect(impure.netLiftSea / pure.netLiftSea).toBeCloseTo(0.98, 6);
+  });
+});
+
+describe('engine-car drag', () => {
+  it('charges 6% of the hull component per attached engine car', () => {
+    // Rigid Airship Design (Wallis 1930): R 100's three cars added 18% of
+    // total resistance; R 33's four cars 23%. Low end of 6-10% per car.
+    const metrics = evaluateDesign(DEFAULT_DESIGN);
+    expect(metrics.engineCarDragCoefficient).toBeCloseTo(
+      metrics.hullDragCoefficient * 0.06 * DEFAULT_DESIGN.engineCount,
+      9,
+    );
+  });
+
+  it('grows with engine count', () => {
+    const three = evaluateDesign(DEFAULT_DESIGN);
+    const six = evaluateDesign({ ...DEFAULT_DESIGN, engineCount: 6 });
+    expect(six.engineCarDragCoefficient).toBeGreaterThan(three.engineCarDragCoefficient);
+  });
+
+  it('is part of the total drag budget', () => {
+    const metrics = evaluateDesign(DEFAULT_DESIGN);
+    expect(metrics.dragCoefficient).toBeCloseTo(
+      metrics.hullDragCoefficient +
+        metrics.tailDragCoefficient +
+        metrics.gondolaDragCoefficient +
+        metrics.engineCarDragCoefficient,
+      9,
+    );
   });
 });
