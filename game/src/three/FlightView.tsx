@@ -232,7 +232,7 @@ export function FlightView({
       renderer.render(scene, camera);
       const dataUrl = renderer.domElement.toDataURL('image/png');
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(width, height, false);
+      renderer.setSize(width, height);
 
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
       downloadUrl(dataUrl, `open-airship-${stamp}.png`);
@@ -272,7 +272,7 @@ export function FlightView({
     const resize = () => {
       const width = Math.max(host.clientWidth, 1);
       const height = Math.max(host.clientHeight, 1);
-      renderer.setSize(width, height, false);
+      renderer.setSize(width, height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     };
@@ -541,19 +541,20 @@ export function FlightView({
         camera.up.set(0, 1, 0);
         camera.lookAt(shipPosition);
       } else {
+        // Cockpit: at the front of the gondola, just below the hull underside
+        // so the envelope does not clip the view. Geometry matches
+        // airshipModel.ts (gondola capsule at 0.18L, -0.42D, width 0.32D).
+        const gondolaRadius = Math.max(currentMetrics.diameter * 0.32, 2.5) / 2;
+        const gondolaLength = Math.max(currentMetrics.length * 0.12, 8);
         const cockpitOffset = new THREE.Vector3(
-          length * 0.18,
-          -currentMetrics.diameter * 0.42 + 3,
+          currentMetrics.length * 0.18 + gondolaLength / 2 + gondolaRadius,
+          -currentMetrics.diameter * 0.42 - gondolaRadius * 0.3,
           0,
         ).applyQuaternion(shipQuaternion);
         camera.position.copy(shipPosition).add(cockpitOffset);
         camera.up.copy(up);
         camera.lookAt(
-          shipPosition
-            .clone()
-            .add(cockpitOffset)
-            .addScaledVector(forward, 400)
-            .addScaledVector(up, 15),
+          shipPosition.clone().add(cockpitOffset).addScaledVector(forward, 400),
         );
         camera.near = 0.5;
       }

@@ -52,6 +52,15 @@ const CAMERA_LABELS: Record<CameraMode, string> = {
 
 const CAMERA_MODES: CameraMode[] = ['chase', 'orbit', 'orbital', 'cockpit'];
 
+/** Sector glyph for the mast bearing: which way to turn, at a glance. */
+function mastArrowGlyph(bearingDeg: number): string {
+  const normalized = ((bearingDeg % 360) + 360) % 360;
+  if (normalized <= 45 || normalized > 315) return '▲';
+  if (normalized <= 135) return '▶';
+  if (normalized <= 225) return '▼';
+  return '◀';
+}
+
 function Bar({ label, value, detail }: { label: string; value: number; detail?: string }) {
   const clamped = Math.min(1, Math.max(-1, value));
   const width = `${Math.abs(clamped) * 50}%`;
@@ -96,6 +105,10 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
           demo={demo}
         />
 
+        {cameraMode === 'cockpit' && !hud.photoMode ? (
+          <div className="cockpit-frame" aria-hidden="true" />
+        ) : null}
+
         <div className="flight-overlay">
           {hud.photoMode ? (
             <span className="flight-photo-bar">
@@ -138,12 +151,8 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
               </span>
               <span className="flight-strip-item mast">
                 <small>MAST</small>
-                <span
-                  className="mast-arrow"
-                  style={{ transform: `rotate(${hud.mastBearingDeg}deg)` }}
-                  aria-hidden="true"
-                >
-                  ▲
+                <span className="mast-arrow" aria-hidden="true">
+                  {mastArrowGlyph(hud.mastBearingDeg)}
                 </span>
                 {hud.mastDistanceM >= 1_000
                   ? `${(hud.mastDistanceM / 1_000).toFixed(1)} km`
