@@ -147,6 +147,10 @@ export function HelpScreen({ onRestart }: Props) {
               <td>U</td>
               <td>Release the mooring mast after docking</td>
             </tr>
+            <tr>
+              <td>L</td>
+              <td>Download the flight log (events + state trace, for debugging)</td>
+            </tr>
           </tbody>
         </table>
 
