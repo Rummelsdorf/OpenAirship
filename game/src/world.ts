@@ -266,45 +266,22 @@ function findTowerSite(config: WorldConfig, airport: SiteMarker): SiteMarker {
   return best ?? { x: airport.x + 2_800, z: airport.z, groundM: airport.groundM };
 }
 
-function traceStream(
+function smoothedSample(
   heightM: (x: number, z: number) => number,
-  waterLevelM: (x: number, z: number) => number,
-  sourceX: number,
-  sourceZ: number,
-  stepM: number,
-  maxSteps: number,
-): StreamPath | null {
-  let x = sourceX;
-  let z = sourceZ;
-  let y = heightM(x, z);
-  const points: StreamPoint[] = [{ x, y, z }];
-  const directions = 8;
-  for (let step = 0; step < maxSteps; step += 1) {
-    const water = waterLevelM(x, z);
-    if (y <= water + 0.5) return { source: points[0], points };
-    let nextX = x;
-    let nextZ = z;
-    let nextY = y;
-    for (let i = 0; i < directions; i += 1) {
-      const angle = (i / directions) * Math.PI * 2;
-      const candidateX = x + Math.cos(angle) * stepM;
-      const candidateZ = z + Math.sin(angle) * stepM;
-      const candidateY = heightM(candidateX, candidateZ);
-      if (candidateY < nextY) {
-        nextY = candidateY;
-        nextX = candidateX;
-        nextZ = candidateZ;
-      }
-    }
-    // A local pit with no lower neighbour: discard the stream rather than
-    // drawing water flowing uphill.
-    if (nextY >= y) return null;
-    x = nextX;
-    z = nextZ;
-    y = nextY;
-    points.push({ x, y, z });
-  }
-  return null;
+  x: number,
+  z: number,
+  radius: number,
+): number {
+  // Five-point average: suppresses the micro-pits of fbm detail so a
+  // steepest-descent stream can actually reach the sea.
+  return (
+    (heightM(x, z) * 2 +
+      heightM(x + radius, z) +
+      heightM(x - radius, z) +
+      heightM(x, z + radius) +
+      heightM(x, z - radius)) /
+    6
+  );
 }
 
 function buildStreams(
@@ -312,34 +289,77 @@ function buildStreams(
   heightM: (x: number, z: number) => number,
   waterLevelM: (x: number, z: number) => number,
 ): StreamPath[] {
+  // Streams are found by climbing uphill from a shoreline point and then
+  // reversing the path: the result is guaranteed to flow downhill and to end
+  // at the water table, which greedy descent from a mountain cannot promise
+  // on basin-heavy fbm terrain.
   const half = config.sizeM / 2;
-  const candidates: Array<{ x: number; z: number; rank: number }> = [];
-  const grid = 8;
-  for (let ix = 0; ix <= grid; ix += 1) {
-    for (let iz = 0; iz <= grid; iz += 1) {
-      const x = -half * 0.85 + (ix / grid) * half * 1.7;
-      const z = -half * 0.85 + (iz / grid) * half * 1.7;
-      if (heightM(x, z) < 320) continue;
-      candidates.push({ x, z, rank: hash2(ix, iz, config.seed + 501) });
-    }
-  }
-  candidates.sort((a, b) => a.rank - b.rank);
-
+  const grid = 40;
+  const stepM = 45;
+  const sample = (x: number, z: number) => smoothedSample(heightM, x, z, stepM * 1.2);
+  const minSpacingM = Math.max(600, config.sizeM * 0.08);
   const streams: StreamPath[] = [];
-  const minSpacingM = Math.max(600, config.sizeM * 0.09);
-  for (const candidate of candidates) {
-    if (streams.length >= 8) break;
-    if (
-      streams.some(
-        (stream) =>
-          Math.hypot(stream.source.x - candidate.x, stream.source.z - candidate.z) <
-          minSpacingM,
-      )
-    ) {
-      continue;
+
+  for (let iz = 0; iz <= grid; iz += 1) {
+    for (let ix = 0; ix <= grid; ix += 1) {
+      if (streams.length >= 8) return streams;
+      const x = -half * 0.92 + (ix / grid) * half * 1.84;
+      const z = -half * 0.92 + (iz / grid) * half * 1.84;
+      const water = waterLevelM(x, z);
+      const start = sample(x, z);
+      // Water or the immediate shoreline: the reversed path then ends
+      // exactly at the water surface.
+      if (start > water + 3) continue;
+
+      const path: StreamPoint[] = [{ x, y: start, z }];
+      let cx = x;
+      let cz = z;
+      let cy = start;
+      for (let step = 0; step < 260; step += 1) {
+        let bestX = cx;
+        let bestZ = cz;
+        let bestY = cy;
+        for (let i = 0; i < 8; i += 1) {
+          const angle = (i / 8) * Math.PI * 2;
+          const nx = cx + Math.cos(angle) * stepM;
+          const nz = cz + Math.sin(angle) * stepM;
+          if (Math.abs(nx) > half || Math.abs(nz) > half) continue;
+          const ny = sample(nx, nz);
+          if (ny > bestY) {
+            bestY = ny;
+            bestX = nx;
+            bestZ = nz;
+          }
+        }
+        if (bestY <= cy) break;
+        cx = bestX;
+        cz = bestZ;
+        cy = bestY;
+        path.push({ x: cx, y: cy, z: cz });
+      }
+      if (path.length < 5) continue;
+      if (
+        streams.some((stream) => {
+          const source = stream.source;
+          return (
+            Math.hypot(source.x - path[path.length - 1].x, source.z - path[path.length - 1].z) <
+            minSpacingM
+          );
+        })
+      ) {
+        continue;
+      }
+      // Reverse (downhill) and finish exactly at the water surface. Trim any
+      // submerged tail first so the mouth point never rises above its
+      // predecessor.
+      const points = path.reverse();
+      while (points.length > 1 && points[points.length - 1].y <= water + 0.5) {
+        points.pop();
+      }
+      if (points.length < 5) continue;
+      points.push({ x, y: water, z });
+      streams.push({ source: points[0], points });
     }
-    const traced = traceStream(heightM, waterLevelM, candidate.x, candidate.z, 45, 400);
-    if (traced) streams.push(traced);
   }
   return streams;
 }
@@ -348,6 +368,8 @@ function buildTrees(
   config: WorldConfig,
   heightM: (x: number, z: number) => number,
   waterLevelM: (x: number, z: number) => number,
+  airport: SiteMarker,
+  tower: SiteMarker,
   spacingM = 40,
   maxTrees = 12_000,
 ): TreeInstance[] {
@@ -362,6 +384,9 @@ function buildTrees(
       const x = -half + ix * spacingM + (jitterX - 0.5) * spacingM * 0.9;
       const z = -half + iz * spacingM + (jitterZ - 0.5) * spacingM * 0.9;
       if (Math.abs(x) > half || Math.abs(z) > half) continue;
+      // Keep the apron, hangar and tower base clear.
+      if (Math.hypot(x - airport.x, z - airport.z) < 420) continue;
+      if (Math.hypot(x - tower.x, z - tower.z) < 150) continue;
       const h = heightM(x, z);
       const water = waterLevelM(x, z);
       if (h < water + 3 || h > TREE_LINE_M) continue;
@@ -447,7 +472,7 @@ export function createWorld(partial: Partial<WorldConfig> = {}): World {
     airport,
     tower,
     streams: buildStreams(config, heightM, waterLevelM),
-    trees: buildTrees(config, heightM, waterLevelM),
+    trees: buildTrees(config, heightM, waterLevelM, airport, tower),
     clouds: buildClouds(config),
     terrainHeightM: heightM,
     waterLevelM,

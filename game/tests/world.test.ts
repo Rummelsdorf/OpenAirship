@@ -103,6 +103,13 @@ describe('vegetation', () => {
       expect(Math.abs(tree.z)).toBeLessThanOrEqual(half);
     }
   });
+
+  it('keeps the airport apron and tower base clear of trees', () => {
+    for (const tree of world.trees) {
+      expect(Math.hypot(tree.x - world.airport.x, tree.z - world.airport.z)).toBeGreaterThanOrEqual(400);
+      expect(Math.hypot(tree.x - world.tower.x, tree.z - world.tower.z)).toBeGreaterThanOrEqual(140);
+    }
+  });
 });
 
 describe('clouds and fog', () => {

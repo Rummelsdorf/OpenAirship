@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, flight, world, wind, scoring, mission, and 3D-model tests (87)
+npm test         # physics, flight, world, wind, scoring, mission, and 3D-model tests (92)
 npm run build    # production build in game/dist
 ```
 
@@ -56,7 +56,8 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`
   and slow). A mooring demo hands control to the autopilot, and a model
   picker flies any saved design. Photo mode (P)
   captures a supersampled PNG plus a shot descriptor JSON (world seed,
-  flight state, camera pose) for later offline rendering. Keyboard controls
+  flight state, camera pose); `tools/render_gallery.sh` re-renders every
+  descriptor offline with Blender (see `tools/README.md`). Keyboard controls
   only for now.
 - **Missions:** four contracts with payload, range, altitude, headwind, crew, and
   budget requirements. Success also requires the 20% lift-margin target,
@@ -84,8 +85,10 @@ game/
     types.ts                shared types
     format.ts               display formatting
     components/             sliders, selects, toggles, telemetry primitives
-    screens/                hangar, wind tunnel, missions, compare, help (flight manual)
+    screens/                hangar, wind tunnel, flight, missions, compare, help (flight manual)
     three/                  procedural airship model and Three.js viewport
+  tools/                    offline render pipeline for photo-mode descriptors
+                            (export-shot.mjs, render_shot.py, render_gallery.sh)
   tests/physics.test.ts     reduced-order physics, scoring, and mission tests (36)
   tests/flight.test.ts      6-DOF-lite flight dynamics tests (16)
   tests/world.test.ts       procedural world determinism/terrain/cloud tests (13)
