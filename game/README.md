@@ -252,9 +252,10 @@ the Compare bars and predicted range/speed as validation.
 ## Known limitations
 
 - The flight screen is a reduced-order 6-DOF-lite sandbox, not a validated
-  flight model: the offline photoreal promo render pipeline that consumes
-  shot descriptors is not built yet; superheat is a single swing reserve, not
-  a diurnal thermal simulation; no detailed propulsive
+  flight model. Photo descriptors can be re-rendered offline with Blender
+  (`tools/render_gallery.sh`), but the result is a higher-quality stylised
+  render, not photorealistic; superheat is a single swing reserve, not a
+  diurnal thermal simulation; no detailed propulsive
   (part-power SFC curves, propeller charts) or aero coefficients beyond the
   reduced-order relations above.
 - No structural FEA; envelope stress is a thin-wall estimate, and the

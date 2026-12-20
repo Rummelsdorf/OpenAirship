@@ -320,6 +320,10 @@ backtested, with numbers.
 - [ ] Linearised 6-DOF-lite flight model (Cook Ch.4 + apparent mass,
       fuel-burn mass variation handled explicitly) — replaces score proxies
       in a *separate* “flight sim” screen; scores stay for the sandbox.
+- [x] Offline promo render pipeline for photo-mode descriptors (Blender):
+      `tools/render_gallery.sh` regenerates each world from its seed, renders
+      stills and orbit animations; stylised, not photoreal (see
+      `tools/README.md`).
 - [ ] CFD data import (external Cd vs α/β CSV → tunnel comparison) and/or
       STL export button; the game never runs CFD itself.
 - [ ] Hybrid lift fraction (dynastat Cat-B powered lift) and/or
