@@ -542,9 +542,9 @@ short, shorten other segments first, never drop it.
   (e.g. `videos/generate_weekly_video.py` + `episode.json` including the
   ffmpeg clip/concat/loudnorm/thumb steps), not manual one-off commands;
   record any unscriptable command in the episode `README.md`.
-- Music only if a licensed file is provided under `assets/music/`; otherwise
-  narration only. If used: duck under voice (`sidechaincompress`), ≥ 20 dB
-  below narration.
+- Music: use the OpenAirship music beds (see "Background music" below) or a
+  licensed file under `assets/music/`; duck under the voice
+  (`sidechaincompress`) so the narration is never masked.
 - Loudness: `loudnorm=I=-14:TP=-1.5:LRA=11` (single-pass, or measure + two-pass);
   record the measured integrated loudness in the report.
 - Burn in ASS subtitles (same bold face as slides) **and** export a `.srt`
@@ -553,6 +553,39 @@ short, shorten other segments first, never drop it.
   -b:a 160k -movflags +faststart`, 1920×1080 @ 30 fps.
 - Thumbnail: one representative frame at ~25 % of duration; check it is
   sharp, correctly titled and free of placeholder text.
+
+### Background music (OpenAirship music beds)
+
+`videos/music/` ships five 60 s instrumental beds generated with ACE-Step 1.5
+(48 kHz stereo FLAC; prompts, seeds and provenance in `videos/music/`):
+introduction (atmospheric, slowly building), exposition (calm piano and pads),
+investigation (darker drones, restrained tension), emotional (warm strings,
+sparse piano) and conclusion (reflective, uplifting). They are the default
+background music; never use a track with vocals under narration.
+
+- **One bed per chapter, looped** - not a rotating playlist. Map chapters to
+  beds by content. The 2026 year review used: title `s01` -> introduction;
+  Jan-Mar `s02-s10` -> exposition; Apr-Oct `s11-s23` -> investigation; the
+  industry-heavy Nov-Dec block `s24-s36` -> emotional; numbers/sources/farewell
+  `s37-s38` -> conclusion. Chapter boundaries come from the scene timeline
+  (`episode.json` + `audio/durations.json`), not from guesses.
+- **Mix with the committed script:**
+  `python3 videos/mix_music.py --video <episode>.mp4 --out <episode>-music.mp4`
+  (`--chapters "s01-s01:01_introduction.flac,..."` to remap, `--mix-wav` to dump
+  the mixed audio). Defaults: beds normalised to -24 LUFS with measured static
+  gains, sidechain ducking under the narration (threshold 0.045, ratio 5,
+  25 ms attack, 500 ms release), a -2.5 dB presence-band dip at 3 kHz, a 45 Hz
+  high-pass and a -1 dBFS limiter.
+- **Keep the narration dominant.** Verify speech intelligibility objectively:
+  the speech-window RMS with and without music must differ by less than
+  0.5 dB, and a `faster_whisper` transcription of the final 15 s must contain
+  the closing words. If a word is missing, fix the assembly first (see
+  Appendix B drift entry) before touching the mix.
+- Beds are 60 s: loop them per chapter, fade at chapter joins (0.8 s), and
+  fade the music in/out over the episode.
+- New beds can be generated on CPU with `~/projects/ACE-Step-1.5/run_beds.sh`
+  (~95 min per 60 s bed on this 4-core box); record prompt and seed with the
+  file, as in `videos/music/configs/`.
 
 ### Output layout (per episode)
 
@@ -639,4 +672,5 @@ Check before use (`command -v <tool>`); versions may change.
 - Piper mispronounces symbols and some acronyms: expand units and acronyms in narration, and QC-listen the deep-dive segment.
 - **Text-only trap (2026-W50 lesson):** 15 text slides because 4 assets for 8 items were all `link-only` and the builder treated that as "never show". Link-only governs committing/publishing, not the local embed. Harvest per item before scripting; when a publisher bot-walls (ScienceDirect, Polimi repo, Canadian Science Publishing did on 2026-12-15), try publisher CDN figure URLs, Crossref/Unpaywall/OpenAlex/Semantic Scholar OA locations and repository copies before a labelled schematic.
 - Old `yt-dlp` builds silently yield only storyboard formats on current YouTube: check `-F` or `--version` before concluding a video is unavailable.
+- **Audio/video drift in assembled episodes (2026 year review):** concatenating per-scene clips keeps each clip's AAC encoder priming, so the narration drifts behind the visuals (~65 ms per scene, ~2.6 s after 39 scenes) and the final words fall past the video's end and are cut. Assemble the narration as ONE PCM track from the scene WAVs (`narration-track.wav`) and mux it against the concatenated video; never reuse the clips' audio for the final. Never mix music with `amix=duration=first` + `-shortest` when the music timeline is shorter than the narration - it truncates the tail.
 - **Own-footage trap:** the RL 01 clips are Blender animations of an unbuilt concept (sub-1080p) and the renders are 1600×900 stills - never caption them as flight-test footage or as any external vehicle/event; expect softness when a clip fills 1080p, and prefer a render still when sharpness matters.
