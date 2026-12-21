@@ -41,6 +41,7 @@ Compare screen and in [`game/src/data.ts`](game/src/data.ts). See
 | [`AGENTS.md`](AGENTS.md) | Collaboration and engineering-conduct guidelines for AI agents working in this repository. |
 | [`LICENSE.md`](LICENSE.md) | Licensing model |
 | [`NOMENCLATURE.md`](NOMENCLATURE.md) | Nomenclature and definitions. Ammend when introducing new concepts/definitions |
+| [`BRANDING.md`](BRANDING.md) | Visual identity: names, logo/watermark, colours, typography, video and thumbnail styling |
 
 
 ---
