@@ -70,6 +70,7 @@ Placed research-asset media is copied into the episode media/ directory.
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -157,6 +158,22 @@ ARCH_BG = (240, 234, 210)
 ARCH_INK = (42, 36, 24)
 PANEL_X, PANEL_Y, PANEL_W, PANEL_H = 1060, 238, 780, 545
 VIDEO_PANEL = (1060, 238, 780, 439)  # 16:9, inside the media panel
+
+
+def video_fill_plan(available, needed, max_stretch=1.6):
+    """Loops and a time-stretch so a source clip covers the whole scene.
+
+    Rather than freezing on the last frame (the old tpad behaviour), the
+    source is looped as often as needed and then slowed down by at most
+    `max_stretch` per loop, so motion continues for the whole segment.
+    Returns (loops, stretch_factor); the factor is never below 1 (when the
+    loops alone already cover the scene, the caller trims the excess).
+    """
+    if available <= 0 or needed <= 0:
+        return 1, 1.0
+    ratio = needed / available
+    loops = max(1, math.ceil(ratio / max_stretch))
+    return loops, max(1.0, ratio / loops)
 
 
 def load_font(size):
@@ -815,14 +832,17 @@ class Episode:
             clean_eff = min(self.clean_s, max(0.0, dur - 2.0))
             if media["kind"] == "video":
                 t0, t1 = media["trim"]
-                vf = (f"[0:v]trim=start={t0}:end={t1},setpts=PTS-STARTPTS,fps=30,"
+                loops, stretch = video_fill_plan(t1 - t0, dur)
+                vf = (f"[0:v]trim=start={t0}:end={t0 + (t1 - t0) * loops},"
+                      f"setpts={stretch:.6f}*(PTS-STARTPTS),fps=30,"
                       f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
-                      f"tpad=stop_mode=clone:stop_duration=60,trim=end_frame={frames},"
+                      f"tpad=stop_mode=clone:stop_duration=5,trim=end_frame={frames},"
                       f"format=yuv420p[vv];"
                       f"[1:v]trim=end_frame={frames}[ovi];"
                       + overlay_alpha_chain("ovi", "ov", clean_eff)
                       + f"[vv][ov]overlay=0:0,{fade_out},format=yuv420p[v]")
-                run(["ffmpeg", "-y", "-v", "error", "-i", self.resolve(media["file"]),
+                run(["ffmpeg", "-y", "-v", "error",
+                     "-stream_loop", str(loops - 1), "-i", self.resolve(media["file"]),
                      "-loop", "1", "-framerate", "30", "-t", f"{dur:.3f}", "-i", ov,
                      "-i", wav,
                      "-filter_complex", vf, "-map", "[v]", "-map", "2:a",
@@ -862,13 +882,17 @@ class Episode:
             media = scene["media"]
             x, y, w, h = VIDEO_PANEL
             t0, t1 = media["trim"]
+            loops, stretch = video_fill_plan(t1 - t0, dur)
             vf = (f"[0:v]{zoompan_filter(frames, zoom=False)}[base];"
-                  f"[1:v]trim=start={t0}:end={t1},setpts=PTS-STARTPTS,"
+                  f"[1:v]trim=start={t0}:end={t0 + (t1 - t0) * loops},"
+                  f"setpts={stretch:.6f}*(PTS-STARTPTS),"
                   f"fps=30,scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},"
-                  f"tpad=stop_mode=clone:stop_duration=60,trim=end_frame={frames},format=yuv420p[vp];"
+                  f"tpad=stop_mode=clone:stop_duration=5,trim=end_frame={frames},format=yuv420p[vp];"
                   f"[base][vp]overlay={x}:{y}:shortest=0,fade=t=out:st={dur - 0.4:.3f}:d=0.4[v]")
-            run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(self.frames, f"{sid}.png"),
-                 "-i", self.resolve(media["file"]), "-i", wav,
+            run(["ffmpeg", "-y", "-v", "error",
+                 "-i", os.path.join(self.frames, f"{sid}.png"),
+                 "-stream_loop", str(loops - 1), "-i", self.resolve(media["file"]),
+                 "-i", wav,
                  "-filter_complex", vf, "-map", "[v]", "-map", "2:a",
                  "-af", f"apad=whole_dur={dur:.3f}", *enc, out])
         elif kind == "slideshow":
