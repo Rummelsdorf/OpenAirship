@@ -1,0 +1,13 @@
+task_type = "text2music"
+caption = "Atmospheric mysterious cinematic ambient, slowly building tension, deep airy drones, soft synth pads, distant metallic shimmer, documentary intro about giant airships, instrumental, no vocals"
+instrumental = true
+duration = 60
+batch_size = 1
+thinking = false
+use_cot_metas = false
+use_cot_caption = false
+use_cot_lyrics = false
+use_cot_language = false
+inference_steps = 8
+seed = 101
+save_dir = "output/beds/01_introduction"

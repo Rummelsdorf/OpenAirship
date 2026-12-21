@@ -1,0 +1,13 @@
+task_type = "text2music"
+caption = "Calm reflective ambient with subtle felt piano and warm pads, gentle slow arpeggios, spacious reverb, soft string swells, educational documentary underscore, instrumental, no vocals"
+instrumental = true
+duration = 60
+batch_size = 1
+thinking = false
+use_cot_metas = false
+use_cot_caption = false
+use_cot_lyrics = false
+use_cot_language = false
+inference_steps = 8
+seed = 102
+save_dir = "output/beds/02_exposition"
