@@ -8,15 +8,31 @@
  * seed. The airship hull is derived from the design's volume and fineness with
  * the same prolate-spheroid formula as `hullGeometry()` in physics.ts.
  *
- * Usage: node tools/export-shot.mjs <shot.json> <bundle.json>
+ * Usage: node tools/export-shot.mjs <shot.json> <bundle.json> [--resolution N]
+ *
+ * Resolution is the terrain grid size (default 385; 193 was the old value,
+ * 62 m facets on a 12 km map. 385 gives ~31 m facets).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createWorld } from '../src/world.ts';
 
-const [, , inputPath, outputPath] = process.argv;
-if (!inputPath || !outputPath) {
-  console.error('usage: node tools/export-shot.mjs <shot.json> <bundle.json>');
+const args = process.argv.slice(2);
+let inputPath = '';
+let outputPath = '';
+let RESOLUTION = 385;
+for (let i = 0; i < args.length; i += 1) {
+  if (args[i] === '--resolution') {
+    RESOLUTION = Number(args[i + 1]);
+    i += 1;
+  } else if (!inputPath) {
+    inputPath = args[i];
+  } else {
+    outputPath = args[i];
+  }
+}
+if (!inputPath || !outputPath || !Number.isFinite(RESOLUTION) || RESOLUTION < 33) {
+  console.error('usage: node tools/export-shot.mjs <shot.json> <bundle.json> [--resolution N]');
   process.exit(1);
 }
 
@@ -41,7 +57,6 @@ const world = createWorld({
   lakeLevelM: worldConfig.lakeLevelM,
 });
 
-const RESOLUTION = 193;
 const size = world.config.sizeM;
 const half = size / 2;
 const step = size / (RESOLUTION - 1);

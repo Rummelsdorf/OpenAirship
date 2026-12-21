@@ -177,6 +177,42 @@ def build_terrain(bundle):
 
     mat = make_material('Terrain', (0.4, 0.5, 0.3), roughness=0.92)
     set_vertex_color_material(mat)
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    bsdf = nodes.get('Principled BSDF')
+    texcoord = nodes.new('ShaderNodeTexCoord')
+
+    # Two scales of procedural bump: metre-scale grain over slower undulation.
+    noise_fine = nodes.new('ShaderNodeTexNoise')
+    noise_fine.inputs['Scale'].default_value = 1.6
+    noise_fine.inputs['Detail'].default_value = 8.0
+    noise_fine.inputs['Roughness'].default_value = 0.62
+    links.new(texcoord.outputs['Object'], noise_fine.inputs['Vector'])
+    bump_fine = nodes.new('ShaderNodeBump')
+    bump_fine.inputs['Strength'].default_value = 0.35
+    bump_fine.inputs['Distance'].default_value = 0.6
+    links.new(noise_fine.outputs['Fac'], bump_fine.inputs['Height'])
+
+    noise_mid = nodes.new('ShaderNodeTexNoise')
+    noise_mid.inputs['Scale'].default_value = 0.06
+    noise_mid.inputs['Detail'].default_value = 5.0
+    links.new(texcoord.outputs['Object'], noise_mid.inputs['Vector'])
+    bump_mid = nodes.new('ShaderNodeBump')
+    bump_mid.inputs['Strength'].default_value = 0.22
+    bump_mid.inputs['Distance'].default_value = 4.0
+    links.new(noise_mid.outputs['Fac'], bump_mid.inputs['Height'])
+    links.new(bump_fine.outputs['Normal'], bump_mid.inputs['Normal'])
+    links.new(bump_mid.outputs['Normal'], bsdf.inputs['Normal'])
+
+    # Roughness breakup so the sun catches different patches.
+    roughness = nodes.new('ShaderNodeMapRange')
+    roughness.inputs['From Min'].default_value = 0.0
+    roughness.inputs['From Max'].default_value = 1.0
+    roughness.inputs['To Min'].default_value = 0.78
+    roughness.inputs['To Max'].default_value = 0.98
+    links.new(noise_mid.outputs['Fac'], roughness.inputs['Value'])
+    links.new(roughness.outputs['Result'], bsdf.inputs['Roughness'])
+
     return mesh_object('Terrain', verts, faces, mat, colors)
 
 
@@ -223,10 +259,14 @@ def build_water(bundle, engine='cycles'):
     mat = make_material('Water', (0.08, 0.30, 0.38), roughness=0.08, metallic=0.1,
                         transmission=0.0 if engine == 'eevee' else 0.35)
     nodes = mat.node_tree.nodes
+    texcoord = nodes.new('ShaderNodeTexCoord')
     noise = nodes.new('ShaderNodeTexNoise')
-    noise.inputs['Scale'].default_value = 180.0
+    noise.inputs['Scale'].default_value = 1.5
+    noise.inputs['Detail'].default_value = 4.0
+    mat.node_tree.links.new(texcoord.outputs['Object'], noise.inputs['Vector'])
     bump = nodes.new('ShaderNodeBump')
-    bump.inputs['Strength'].default_value = 0.15
+    bump.inputs['Strength'].default_value = 0.12
+    bump.inputs['Distance'].default_value = 0.4
     mat.node_tree.links.new(noise.outputs['Fac'], bump.inputs['Height'])
     mat.node_tree.links.new(bump.outputs['Normal'], nodes.get('Principled BSDF').inputs['Normal'])
     return mesh_object('Water', verts, faces, mat)
@@ -282,7 +322,7 @@ def build_trees(bundle):
 
 
 def cloud_texture():
-    size = 128
+    size = 256
     image = bpy.data.images.new('CloudPuff', size, size, alpha=True)
     pixels = [0.0] * (size * size * 4)
     for y in range(size):
@@ -654,7 +694,18 @@ def setup_render(args):
     scene = bpy.context.scene
     if args.engine == 'eevee':
         scene.render.engine = 'BLENDER_EEVEE'
-        scene.eevee.taa_render_samples = args.samples
+        # Headless software GL silently produces blank frames above roughly
+        # 30M TAA sample-pixels (observed: 1280x720x64 blank, 1280x720x32
+        # fine). Cap the sample count rather than emit a white image.
+        budget = 30_000_000
+        capped = max(8, budget // max(1, args.width * args.height))
+        samples = min(args.samples, capped)
+        if samples != args.samples:
+            print(
+                f'[render] capping EEVEE samples {args.samples} -> {samples} '
+                f'for {args.width}x{args.height}'
+            )
+        scene.eevee.taa_render_samples = samples
         for attribute, value in (('use_gtao', True), ('use_bloom', True),
                                  ('use_soft_shadows', True), ('use_ssr', True),
                                  ('use_shadow_high_bitdepth', True)):

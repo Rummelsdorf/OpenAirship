@@ -24,12 +24,19 @@ One shot:
 
 ```bash
 cd game
-node tools/export-shot.mjs screenshots/<shot>.json screenshots/renders/bundles/<shot>.json
+node tools/export-shot.mjs screenshots/<shot>.json screenshots/renders/bundles/<shot>.json [--resolution 385]
 blender -b --factory-startup --python tools/render_shot.py -- \
   --bundle screenshots/renders/bundles/<shot>.json \
   --out screenshots/renders/stills/<shot>.png \
   --engine eevee --samples 64 --width 1600 --height 900
 ```
+
+The terrain grid defaults to 385² (about 31 m facets on the 12 km map; the
+old 193² was 62 m). Higher values cost export time and bundle size.
+
+EEVEE runs on software GL here; above roughly 30M TAA sample-pixels
+(resolution × samples) it silently renders blank frames, so the renderer
+automatically caps the sample count for the requested resolution.
 
 Every descriptor in `screenshots/` (stills, plus animations with `--animate`):
 
