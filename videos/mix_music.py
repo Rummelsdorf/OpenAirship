@@ -179,7 +179,10 @@ def main():
         )
     filters.append(
         "".join(f"[{label}]" for label in labels)
-        + f"concat=n={len(labels)}:v=0:a=1[music]"
+        + f"concat=n={len(labels)}:v=0:a=1,"
+        # Pad so the music never defines the end of the mix (the narration,
+        # and finally the video, do).
+        + "apad=pad_dur=5[music]"
     )
     cmd = ["ffmpeg", "-y", "-hide_banner"]
     for _, _, bed in chapters:
@@ -191,9 +194,8 @@ def main():
         print(f"  {start:7.1f}-{end:7.1f} s  {bed}")
 
     # Pass 2: duck the timeline under the narration and mix.
-    length = min(length, timeline_total)
     filters = [
-        f"[0:a]atrim=0:{length:.3f},"
+        f"[0:a]atrim=0:{length + 5:.3f},"
         f"afade=t=in:d={MUSIC_FADE_IN_S},"
         f"afade=t=out:st={max(0.0, length - MUSIC_FADE_OUT_S):.3f}:d={MUSIC_FADE_OUT_S},"
         f"highpass=f=45,"
@@ -203,7 +205,7 @@ def main():
         f"[music][key]sidechaincompress="
         f"threshold={DUCK_THRESHOLD}:ratio={DUCK_RATIO}:"
         f"attack={DUCK_ATTACK_MS}:release={DUCK_RELEASE_MS}[ducked]",
-        "[ducked][narr]amix=inputs=2:duration=first:normalize=0,"
+        "[ducked][narr]amix=inputs=2:duration=longest:normalize=0,"
         f"alimiter=limit={LIMIT}:level=false[mixed]",
     ]
     run([
