@@ -926,8 +926,19 @@ class Episode:
         raw = os.path.join(self.dir, "raw-concat.mp4")
         run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", concat_list,
              "-c", "copy", raw])
+        # Exact narration timeline: concatenate the per-scene WAVs as PCM
+        # instead of reusing the clips' AAC audio. Concatenating 39 encoded
+        # tracks accumulated each clip's encoder priming, drifting the voice
+        # ~2.6 s behind the visuals by the end (the final words fell past the
+        # video's end and were cut).
+        narration = os.path.join(self.dir, "narration-track.wav")
+        concat_sentence_wavs(
+            [os.path.join(self.audio, f"{s['id']}.wav") for s in self.scenes],
+            0.0,
+            narration,
+        )
         out = subprocess.run(
-            ["ffmpeg", "-i", raw, "-vn", "-af", "loudnorm=I=-14:TP=-1.8:LRA=11:print_format=json",
+            ["ffmpeg", "-i", narration, "-vn", "-af", "loudnorm=I=-14:TP=-1.8:LRA=11:print_format=json",
              "-f", "null", "-"], capture_output=True, text=True, check=True)
         m = re.search(r"\{\s*\"input_i\".*?\}", out.stderr, re.S)
         meas = json.loads(m.group(0))
@@ -937,13 +948,15 @@ class Episode:
               f"measured_TP={meas['input_tp']}:measured_LRA={meas['input_lra']}:"
               f"measured_thresh={meas['input_thresh']}:offset={meas['target_offset']}:linear=true")
         ass_rel = os.path.join(self.dir, "subtitles.ass").replace("\\", "/").replace(":", "\\:")
-        run(["ffmpeg", "-y", "-v", "error", "-i", raw,
+        run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-i", narration,
+             "-map", "0:v", "-map", "1:a",
              "-vf", f"subtitles='{ass_rel}'", "-af", ln,
              "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
              "-r", "30", "-c:a", "aac", "-b:a", "160k", "-ac", "2",
              "-movflags", "+faststart", final])
-        if os.path.isfile(raw):
-            os.remove(raw)
+        for leftover in (raw, narration):
+            if os.path.isfile(leftover):
+                os.remove(leftover)
         total = sum(durations.values())
         run(["ffmpeg", "-y", "-v", "error", "-ss", f"{total * 0.25:.2f}", "-i", final,
              "-frames:v", "1", os.path.join(self.dir, "thumbnail.png")])
