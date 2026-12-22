@@ -93,11 +93,12 @@ game/
     three/                  procedural airship model and Three.js viewport
   tools/                    offline render pipeline for photo-mode descriptors
                             (export-shot.mjs, render_shot.py, render_gallery.sh)
-  tests/physics.test.ts     reduced-order physics, scoring, and mission tests (36)
-  tests/flight.test.ts      6-DOF-lite flight dynamics tests (16)
-  tests/world.test.ts       procedural world determinism/terrain/cloud tests (13)
+  tests/physics.test.ts     reduced-order physics, scoring, and mission tests (43)
+  tests/flight.test.ts      6-DOF-lite flight dynamics tests (34)
+  tests/world.test.ts       procedural world determinism/terrain/cloud tests (14)
   tests/windstreaks.test.ts wind-streak flow visualisation tests (3)
   tests/model.test.ts       procedural 3D model dimensions/centring tests (3)
+  tests/flightLog.test.ts    flight-recorder sampling/event-log tests (4)
   GAME.md                   agent instructions + roadmap to an engineering dashboard
 ```
 

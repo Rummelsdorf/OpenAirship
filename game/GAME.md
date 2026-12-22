@@ -200,7 +200,7 @@ and contingency behaviour.
       check (Ch.8 pitfall).
 
 *Acceptance:* charts match `evaluateDesign` numbers at sampled altitudes
-(test the sampler function, not pixels); purity 97.5% costs ~2% lift.
+(test the sampler function, not pixels); purity 97.5% costs ~2.5% lift.
 
 ### Phase 3 — Aerodynamics v2 (T1.3, T2.2, T2.5)
 

@@ -55,8 +55,9 @@ no denoiser; EEVEE is the practical default.
 
 1. **Exporter** (`export-shot.mjs`): reads the descriptor, regenerates the world
    with `createWorld()` (terrain, water table, biomes, trees, clouds, streams,
-   airport/tower sites) and emits a scene bundle JSON: a 193² height/water/biome
-   grid, a deterministic tree subset (max 6,000), the cloud list, stream
+   airport/tower sites) and emits a scene bundle JSON: a 385² height/water/biome
+   grid (the `--resolution` default; the old 193² was 62 m facets), a
+   deterministic tree subset (max 6,000), the cloud list, stream
    polylines, the ship pose plus hull dimensions, and the camera pose.
 2. **Renderer** (`render_shot.py`): builds the Blender scene from the bundle:
    vertex-coloured terrain, water surface, stream ribbons, instanced forests,
