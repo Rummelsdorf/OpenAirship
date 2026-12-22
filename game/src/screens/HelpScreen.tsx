@@ -212,7 +212,9 @@ export function HelpScreen({ onRestart }: Props) {
           <li>
             <strong>Use the cameras.</strong> C cycles chase, free orbit,
             orbital and cockpit; the cockpit view is easiest for the final
-            mooring.
+            mooring. Its analog panel shows ground speed on three scales
+            (m/s, km/h, mph), airspeed, altitude, attitude, heading and
+            vertical speed.
           </li>
         </ol>
 

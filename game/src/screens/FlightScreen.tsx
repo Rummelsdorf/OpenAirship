@@ -4,6 +4,7 @@ import {
   type CameraMode,
   type FlightHudSnapshot,
 } from '../three/FlightView';
+import { CockpitPanel } from '../components/CockpitPanel';
 import { weatherForLevel, GROUND_CRASH_SPEED_MPS } from '../flight';
 import type { AirshipDesign, DesignMetrics, SavedDesign } from '../types';
 
@@ -293,6 +294,18 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
             </div>
           )}
         </div>
+
+        {hud.cameraMode === 'cockpit' && !hud.photoMode ? (
+          <div className="cockpit-frame" aria-hidden="true" />
+        ) : null}
+
+        {hud.cameraMode === 'cockpit' &&
+        !hud.photoMode &&
+        !tutorialActive &&
+        !levelComplete &&
+        !levelFailed ? (
+          <CockpitPanel hud={hud} />
+        ) : null}
 
         {step ? (
           <div className="flight-tutorial">
