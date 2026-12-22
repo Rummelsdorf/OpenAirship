@@ -1534,6 +1534,66 @@ def _side_text(flat, name, collection, x_centre, z_centre, side):
     return obj
 
 
+def build_logo(col, name_obj, z_centre, diameter, segments=24):
+    """Wrap the OpenAirship A-in-O roundel onto both hull sides, forward of the name."""
+    xs = [v.co.x for v in name_obj.data.vertices]
+    x_logo = max(xs) + 0.15 + diameter / 2
+
+    src = MAT["text_dark"]
+    teal = (0.05, 0.23, 0.26, 1.0)
+    if src.use_nodes:
+        for node in src.node_tree.nodes:
+            if node.type == "BSDF_PRINCIPLED":
+                teal = tuple(node.inputs["Base Color"].default_value)
+    mat = bpy.data.materials.new("Marking_Logo")
+    mat.use_nodes = True
+    mat.blend_method = "CLIP"
+    tree = mat.node_tree
+    tree.nodes.clear()
+    out = tree.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = tree.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = teal
+    bsdf.inputs["Roughness"].default_value = 0.5
+    tex = tree.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(
+        str(HERE.parent.parent / "videos" / "branding" / "openairship-watermark-master.png"))
+    uv = tree.nodes.new("ShaderNodeUVMap")
+    tree.links.new(uv.outputs["UV"], tex.inputs["Vector"])
+    tree.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+    tree.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    objects = []
+    for side, suffix in ((-1, ""), (1, "_Mirror")):
+        verts, faces, uvs = [], [], []
+        for iz in range(segments + 1):
+            for ix in range(segments + 1):
+                x = x_logo - diameter / 2 + diameter * ix / segments
+                z = z_centre - diameter / 2 + diameter * iz / segments
+                r = hull_radius_at_x(x)
+                y_surf = math.sqrt(max(r * r - z * z, 0.0))
+                verts.append((x, side * (y_surf + 0.05), z))
+                u = ix / segments
+                if side > 0:
+                    u = 1.0 - u
+                uvs.append((u, iz / segments))
+        for iz in range(segments):
+            for ix in range(segments):
+                a = iz * (segments + 1) + ix
+                faces.append((a, a + 1, a + segments + 2, a + segments + 1))
+        mesh = bpy.data.meshes.new(f"Marking_Logo{suffix}")
+        mesh.from_pydata(verts, [], faces)
+        mesh.update()
+        uv_layer = mesh.uv_layers.new(name="UVMap")
+        for loop in mesh.loops:
+            uv_layer.data[loop.index].uv = uvs[loop.vertex_index]
+        obj = bpy.data.objects.new(f"Marking_Logo{suffix}", mesh)
+        col.objects.link(obj)
+        obj.data.materials.append(mat)
+        recalc_normals(obj)
+        objects.append(obj)
+    return objects
+
+
 def build_markings(col):
     specs = [
         ("RUMMELSDORF", 2.7, 0.34, -1.9, "Name"),
@@ -1548,6 +1608,8 @@ def build_markings(col):
             objects.append(_side_text(flat, f"Marking_{tag}{suffix}", col,
                                       x_centre, z_centre, side))
         bpy.data.objects.remove(flat, do_unlink=True)
+    name_obj = next(o for o in objects if o.name == "Marking_Name")
+    objects += build_logo(col, name_obj, z_centre=-1.9, diameter=2.6)
     log(f"markings: {len(objects)} objects")
     return objects
 
