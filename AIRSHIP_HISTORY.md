@@ -52,7 +52,7 @@ segment in any given week of the year.
 | 103 | 13 Apr 1905 | Charles Renard dies. | Death |
 | 104 | 14 Apr 1882 | Henri Giffard dies. | Death |
 | 111 | 21 Apr 1933 | USS Macon (ZRS-5) makes her first flight. | First flight |
-| 126 | 6 May 1937 | LZ 129 Hindenburg bursts into flames while landing at Lakehurst Naval Air Station, New Jersey; over 30 people are killed. The disaster effectively ends commercial hydrogen airship travel. | Disaster |
+| 126 | 6 May 1937 | LZ 129 Hindenburg bursts into flames while landing at Lakehurst Naval Air Station, New Jersey; 36 people are killed (35 of the 97 aboard plus one ground crewman). The disaster effectively ends commercial hydrogen airship travel. | Disaster |
 | 127 | 7 May 1937 | Ernst A. Lehmann dies. | Death |
 | 132 | 12 May 1886 | Ernst A. Lehmann, Hindenburg captain, is born. | Birth |
 | 132 | 12 May 1926 | Norge reaches the North Pole (01:25 GMT) — the first verified trip of any kind to the Pole, and the first flight across the polar ice cap between Europe and America. | Voyage |
@@ -67,11 +67,12 @@ segment in any given week of the year.
 | 169 | 18 Jun 1937 | LZ 127 Graf Zeppelin is retired after 590 flights. | Milestone |
 | 170 | 19 Jun 1754 | Jean-Baptiste Meusnier, dirigible designer, is born. | Birth |
 | 170 | 19 Jun 1910 | DELAG's LZ 7 Deutschland, the airline's first Zeppelin, makes its first flight; DELAG operations commence the same day. | Milestone |
-| 171 | 20 Jun 1908 | Zeppelin LZ 4 makes its first flight, followed by a 12-hour flight over Switzerland. | First flight |
+| 171 | 20 Jun 1908 | Zeppelin LZ 4 makes its first flight (18 minutes). | First flight |
 | 174 | 23 Jun 1921 | R.38 (later US ZR-2) makes its first flight; the seven-hour flight reveals control problems. | First flight |
 | 177 | 26 Jun 1810 | Joseph-Michel Montgolfier dies. | Death |
 | 179 | 28 Jun 1910 | LZ 7 Deutschland is lost, nine days after her first flight. | Loss |
 | 183 | 2 Jul 1900 | Zeppelin LZ 1, the first rigid airship, makes its first flight from a floating hangar on Lake Constance. | First flight |
+| 183 | 1 Jul 1908 | Zeppelin LZ 4 makes a 12-hour, 386 km flight over Switzerland to Zürich and back, reaching 795 m. | Voyage |
 | 183 | 2 Jul 1912 | Melvin Vaniman dies in the Akron airship explosion off Atlantic City, New Jersey. | Death |
 | 183 | 2 Jul 1919 | R.34 departs East Fortune, Scotland, for America — beginning the first westbound transatlantic flight by airship. | Voyage |
 | 185 | 4 Jul 1753 | Jean-Pierre Blanchard, balloonist and first Channel crosser, is born. | Birth |
