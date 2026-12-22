@@ -4,9 +4,16 @@ global_settings { assumed_gamma 1.0 max_trace_level 12 }
 #include "rl01.inc"
 
 // ---------------------------------------------------------------- lighting
+// Key: warm sun. Fill: cool light from several sky directions so surfaces
+// facing away from the sun stay readable instead of going black (a cheap
+// stand-in for real sky illumination), plus a dim ground bounce.
 #declare SunDir = vnormalize(<0.30, 0.80, 0.52>);
-light_source { SunDir * 10000 color rgb <1.0, 0.96, 0.88> * 2.2 }
-light_source { -SunDir * 10000 color rgb <0.55, 0.65, 0.85> * 0.65 }  // sky bounce
+light_source { SunDir * 10000 color rgb <1.0, 0.95, 0.86> * 1.5 }
+light_source { vnormalize(< 0.2, 1.0, -0.5>) * 10000 color rgb <0.42, 0.58, 0.85> * 0.7 }
+light_source { vnormalize(<-0.7, 0.6,  0.5>) * 10000 color rgb <0.42, 0.58, 0.85> * 0.6 }
+light_source { vnormalize(< 0.8, 0.4, -0.9>) * 10000 color rgb <0.45, 0.60, 0.85> * 0.5 }
+light_source { vnormalize(<-0.5, 0.3,  0.8>) * 10000 color rgb <0.50, 0.62, 0.85> * 0.35 }
+light_source { vnormalize(< 0.2, -0.6,  0.4>) * 10000 color rgb <0.75, 0.78, 0.82> * 0.35 }  // cloud-sea bounce
 
 // ---------------------------------------------------------------- sky
 // Clear-day Rayleigh gradient: saturated blue at the horizon ->
