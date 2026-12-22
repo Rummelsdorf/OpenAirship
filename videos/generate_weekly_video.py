@@ -947,10 +947,11 @@ class Episode:
         ln = (f"loudnorm=I=-14:TP=-1.8:LRA=11:measured_I={meas['input_i']}:"
               f"measured_TP={meas['input_tp']}:measured_LRA={meas['input_lra']}:"
               f"measured_thresh={meas['input_thresh']}:offset={meas['target_offset']}:linear=true")
-        ass_rel = os.path.join(self.dir, "subtitles.ass").replace("\\", "/").replace(":", "\\:")
+        # Subtitles are shipped as an .srt sidecar for YouTube, not burned
+        # into the picture (project style decision, see BRANDING.md).
         run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-i", narration,
              "-map", "0:v", "-map", "1:a",
-             "-vf", f"subtitles='{ass_rel}'", "-af", ln,
+             "-af", ln,
              "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
              "-r", "30", "-c:a", "aac", "-b:a", "160k", "-ac", "2",
              "-movflags", "+faststart", final])

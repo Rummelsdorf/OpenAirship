@@ -29,7 +29,7 @@ Owner feedback from the 2026-W50 review (2026-12-16); these override any
 layout or template elsewhere in this file.
 
 - **No "AI" wording:** never use "AI", "AI generated" or "AI-generated" in any
-  video-facing output (narration, slides, burned-in subtitles, `subtitles.srt`,
+  video-facing output (narration, slides, subtitles, `subtitles.srt`,
   thumbnail, episode title/credits, episode `README.md`). Write
   "automatically generated" instead. The terms appear in this prompt only to
   ban them.
@@ -324,7 +324,7 @@ short, shorten other segments first, never drop it.
   legible at 1080p; if citation and centre word collide, shorten the
   citation first. The bottom-edge progress bar runs below the footer text.
 - **Font:** Courier 10 Pitch Bold preferred, or closest installed
-  equivalent, for all slide text and burned-in subtitles. `fc-match
+  equivalent, for all slide text and subtitles. `fc-match
   "Courier 10 Pitch:bold"` resolves but the face is Type1 (`.pfb`), which
   Pillow may not load; use Nimbus Mono PS Bold
   (`/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Bold.otf`) or Liberation
@@ -547,8 +547,8 @@ short, shorten other segments first, never drop it.
   (`sidechaincompress`) so the narration is never masked.
 - Loudness: `loudnorm=I=-14:TP=-1.5:LRA=11` (single-pass, or measure + two-pass);
   record the measured integrated loudness in the report.
-- Burn in ASS subtitles (same bold face as slides) **and** export a `.srt`
-  sidecar.
+- Do **not** burn subtitles into the picture: YouTube takes the `.srt`
+  sidecar. The styled `.ass` may be kept as an optional local artifact only.
 - Encode: `-c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -c:a aac
   -b:a 160k -movflags +faststart`, 1920×1080 @ 30 fps.
 - Thumbnail: one representative frame at ~25 % of duration; check it is
@@ -634,7 +634,7 @@ staging: `AGENTS.md` §2/§3/§6).
 - [ ] Any PDF still is a legible tight crop (not a shrunken page) with page/figure/table number in the footer and access basis recorded; no unclear-license figure copied instead of recreated.
 - [ ] Any abstract screenshot is a legible title+abstract crop (no overlays/paywall UI) with publisher + DOI in the footer, Ken Burns pan/zoom applied, capture URL + access basis recorded, and used only when no image/video/PDF of the item was obtainable.
 - [ ] History segment present towards the end (after Risks, before Sources) with a verified full date; a non-anniversary fallback is labelled as such, no date shifted or invented.
-- [ ] All slide and burned-in subtitle text uses the recorded bold monospace face, is legible at 1080p with no overflow/truncation, and is sentence case.
+- [ ] All slide and subtitle text uses the recorded bold monospace face, is legible at 1080p with no overflow/truncation, and is sentence case.
 - [ ] Every embedded harvested asset resolves to a `research/assets.jsonl` entry whose `rights_status` permits that use, with credit on screen; no `link-only`/`local-only` asset was committed or published (local embed with credit permitted).
 - [ ] **Media-first:** every external/history item shows ≥ 1 real downloaded full-screen image (target 2 incl. slideshow halves) opened this run, with credit + source in an overlay on the media; one frame per scene extracted from the final MP4 and inspected (legible, credited, no placeholder, media fills the frame). Any text-only external item states its reason on the slide and in the README. Report the count.
 - [ ] Any embedded video segment is muted, correctly trimmed, and labelled with its true date/credit; no B-roll presented as footage of an event it does not show.

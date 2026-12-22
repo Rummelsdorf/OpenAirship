@@ -89,9 +89,10 @@ sentence case.
 | Video slides and subtitles | **Nimbus Mono PS Bold** (`/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Bold.otf`) | Pillow-usable Courier 10 Pitch Bold equivalent |
 | Thumbnails | **Lato Black** for headlines, **Lato Semibold** for supporting text | `/usr/share/fonts/truetype/lato/` |
 
-Subtitle style (ASS, burned in): Nimbus Mono PS, 30 px, white `&H00FFFFFF`,
-black outline 2 px, shadow 1 px, bottom-centred with 60 px side margins and
-115 px bottom margin (`videos/weekly/*/subtitles.ass`).
+Subtitles are delivered as an **`.srt` sidecar for YouTube**, never burned
+into the picture. The optional ASS style (for local previews only): Nimbus
+Mono PS, 30 px, white `&H00FFFFFF`, black outline 2 px, shadow 1 px,
+bottom-centred with 60 px side margins and 115 px bottom margin.
 
 Lettering rules (from `VIDEOGENERATION.md`):
 
@@ -117,7 +118,8 @@ Lettering rules (from `VIDEOGENERATION.md`):
   AAC 160 kbps stereo, `-movflags +faststart`.
 - Narration is the foreground; music beds (see `videos/music/`) are ducked
   under it, never masking speech.
-- Burn in ASS subtitles and ship the `.srt` sidecar.
+- No burned-in subtitles: ship the `.srt` sidecar (YouTube renders it);
+  keep the `.ass` only as an optional local artifact.
 - Watermark: bottom-right, small, white, over darker content only.
 
 ## 7. Thumbnail template
