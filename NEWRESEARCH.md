@@ -452,7 +452,7 @@ the numbered sections.
 ### Chen2014-Poisson
 - Uretek3216 envelope fabric: thickness 0.38 mm, density 1700 kg/m³, E₁ = 1.1×10⁹ and E₂ = 8.6×10⁸ (printed in an MPa column), νxy 0.21–0.35, νyx 0.25–0.48, obtained from biaxial tests at tension ratios 1:1, 1:2 and 2:1.
 - Cruciform biaxial specimen: 16 × 16 cm² measurement area, 15 mm corner radius, three 150 mm slits per tension arm.
-- For tension ratio 1:1, deformation is insensitive to Poisson ratio: max u1 1.186 → 1.130 mm and max u2 1.538 → 1.481 mm as ν goes 0.21 → 0.35 (max difference ~2.5%).
+- For tension ratio 1:1, deformation is insensitive to Poisson ratio: max u1 1.186 → 1.130 mm (-4.7%) and max u2 1.538 → 1.481 mm (-3.7%) as ν goes 0.21 → 0.35.
 - Inflatable fabric beam: 2300 mm length + hemisphere of radius 213 mm, inflation 5 kPa. Internal hoop:longitudinal tension is 2:1 (PD/2 vs PD/4), matching the central airship cylinder. Test vs FE elongation differ by <5%.
 - In that beam, raising ν from 0.25 to 0.35 (+40%) reduced warp-direction displacement at point B by 36% and radius elongation by 5.8%.
 - ZY-1 demonstration airship (SJTU, 2009): length 25 m, maximum radius 3.788 m, internal pressure 500 Pa.

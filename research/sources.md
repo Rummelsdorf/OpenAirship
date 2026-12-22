@@ -5,7 +5,8 @@ results on 2026-12-13. **Listed** sources are known watchlist entries whose
 current news URL must be confirmed on the first run that needs them — do not
 cite a listed source's URL until verified.
 
-Last tested: 2026-12-13.
+Last tested: 2026-12-17 (Tier 1 rows re-tested for the year-review run); the
+Tier 2-4 endpoints below were last tested 2026-12-13.
 
 ## Tier 1 — Official (companies, agencies, regulators)
 

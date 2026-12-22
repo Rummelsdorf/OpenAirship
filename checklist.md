@@ -5,7 +5,7 @@ to gigantic/stratospheric
 **Status:** Concept/planning phase (repo-wide); this checklist is the
 quality-control (QC) hook every design must pass, whatever its size.
 **Revision:** 2026-12-16 — rewritten as a scale-agnostic agent QC hook.
-Supersedes the 2026-12-07 phased task list (legacy T-IDs preserved in §12).
+Supersedes the 2026-12-07 phased task list (legacy T-IDs preserved in §14).
 **Sources:** `NOMENCLATURE.md`;
 `library/Airship_Technology.md` (Khoury & Gillett 1999 extraction);
 `airship-equation.md`; `materials_catalogue/README.md`; `game/GAME.md`.
@@ -90,7 +90,7 @@ Declare, in writing, with values:
 3. Gates are sequential: do not claim a later gate while an earlier gate
    has unwaived Fails. Waivers need a named risk acceptance (who, why,
    expiry) in the sign-off — an agent cannot self-waive a safety gate.
-4. Update this file only via a reviewed change (§11); per-design results
+4. Update this file only via a reviewed change (§12); per-design results
    live in the design's own sign-off/report, not by ticking boxes here
    for a fleet of hypothetical vehicles.
 

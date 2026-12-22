@@ -70,7 +70,7 @@ If structure and systems together weigh 60,000 kg, the ideal payload is about
 and systems are heavy and because lift falls with altitude.
 
 **Altitude matters.** $\rho_{\text{air}}$ decreases roughly exponentially with
-height: about 0.736 kg/m³ at 5 km, 0.088 kg/m³ at 20 km, and 0.018 kg/m³ at
+height: about 0.736 kg/m³ at 5 km, 0.088 kg/m³ at 20 km, and 0.0184 kg/m³ at
 30 km. The same envelope volume therefore produces far less lift at altitude,
 while the gas expands. This is covered in §4.
 

@@ -8,7 +8,7 @@
 - [ ] Update material specifications with modern composites (carbon fiber/titanium vs. aluminum)
 - [ ] Document electric propulsion requirements (fly-by-wire, distributed motors)
 
-### Phase 2 — Short-term (before Phase 1 completion)
+### Phase 2 — Short-term (can start before Phase 1 is finished)
 - [ ] Re-evaluate hydrogen vs. helium with modern safety cases (PEM fuel cells, 8% lift gain)
 - [ ] Add CFD analysis step to design workflow (multi-lobed CFD, k-epsilon model, SIMPLE algorithm)
 - [ ] Document certification milestones (FAA/EASA path, airworthiness criteria)
