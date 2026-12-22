@@ -1,5 +1,5 @@
 #version 3.7;
-global_settings { assumed_gamma 1.0 max_trace_level 12 }
+global_settings { assumed_gamma 1.0 max_trace_level 12 photons { spacing 0.05 } }
 
 #include "rl01.inc"
 
@@ -8,7 +8,10 @@ global_settings { assumed_gamma 1.0 max_trace_level 12 }
 // facing away from the sun stay readable instead of going black (a cheap
 // stand-in for real sky illumination), plus a dim ground bounce.
 #declare SunDir = vnormalize(<0.30, 0.80, 0.52>);
-light_source { SunDir * 10000 color rgb <1.0, 0.95, 0.86> * 1.5 }
+light_source {
+  SunDir * 10000 color rgb <1.0, 0.95, 0.86> * 0.99
+  photons { reflection on refraction off }
+}
 light_source { vnormalize(< 0.2, 1.0, -0.5>) * 10000 color rgb <0.42, 0.58, 0.85> * 0.7 }
 light_source { vnormalize(<-0.7, 0.6,  0.5>) * 10000 color rgb <0.42, 0.58, 0.85> * 0.6 }
 light_source { vnormalize(< 0.8, 0.4, -0.9>) * 10000 color rgb <0.45, 0.60, 0.85> * 0.5 }
@@ -51,12 +54,15 @@ sky_sphere {
     }
     scale <1900, 1, 1900>
   }
-  finish { ambient 1 diffuse 0 }  // emissive: no shading or cast shadows
+  finish { ambient 1 diffuse 0 reflection { 0.99 } }  // white, no cast shadows, 99% reflective
 }
-plane { y, -950 no_shadow texture { CloudSea } }
+plane { y, -950 no_shadow texture { CloudSea } photons { collect } }
 
 // ---------------------------------------------------------------- ship
-object { RL01 scale <-1, 1, 1> }  // OBJ export is X-mirrored vs the POV view
+object {
+  RL01 scale <-1, 1, 1>  // OBJ export is X-mirrored vs the POV view
+  photons { target }
+}
 
 // ---------------------------------------------------------------- camera
 camera {
