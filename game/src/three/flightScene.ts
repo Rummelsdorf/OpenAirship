@@ -215,9 +215,9 @@ function canopyTexture(size = 256): THREE.DataTexture {
       const alpha = clump * 0.75 + detail * 0.25 > 0.47 ? 255 : 0;
       const shade = 0.5 + detail * 0.5;
       const index = (y * size + x) * 4;
-      data[index] = Math.round(16 + 26 * shade);
-      data[index + 1] = Math.round(54 + 66 * shade);
-      data[index + 2] = Math.round(22 + 28 * shade);
+      data[index] = Math.round(20 + 30 * shade);
+      data[index + 1] = Math.round(70 + 80 * shade);
+      data[index + 2] = Math.round(24 + 30 * shade);
       data[index + 3] = alpha;
     }
   }
@@ -441,7 +441,7 @@ function buildWater(world: World, resolution: number): THREE.Mesh | null {
 }
 
 /** Canopy shell heuristics: lift above the ground, texture tile, cutoff. */
-const CANOPY_LIFT_M = 9;
+const CANOPY_LIFT_M = 12;
 const CANOPY_TILE_M = 48;
 const CANOPY_MIN_DENSITY = 0.03;
 
@@ -450,14 +450,13 @@ const CANOPY_MIN_DENSITY = 0.03;
  * textured with a leaf tile that has transparent gaps. Reads as a forest mass
  * from above for a fraction of the cost of thousands of individual crowns.
  */
-function buildCanopy(
+export function buildCanopy(
   world: World,
   field: Float32Array,
   resolution: number,
   extentM: number,
   stride: number,
-): THREE.Mesh | null {
-  const half = extentM / 2;
+): THREE.Mesh | null {  const half = extentM / 2;
   const step = extentM / (resolution - 1);
   const canopyRes = Math.floor((resolution - 1) / stride) + 1;
 
@@ -504,7 +503,7 @@ function buildCanopy(
       corner.z,
     );
     uvs.push(corner.x / CANOPY_TILE_M, corner.z / CANOPY_TILE_M);
-    const shade = 0.75 + 0.35 * terrainTint(corner.x, corner.z, world.config.seed);
+    const shade = 0.85 + 0.3 * terrainTint(corner.x, corner.z, world.config.seed);
     colors.push(shade, shade, shade);
     vertexIndex.set(key, index);
     return index;
@@ -537,7 +536,9 @@ function buildCanopy(
   const material = new THREE.MeshStandardMaterial({
     map: canopyTexture(),
     vertexColors: true,
-    alphaTest: 0.5,
+    // A hard 0.5 cutoff makes mip-averaged foliage vanish at distance;
+    // 0.2 keeps the shell visible while the near-field gaps stay open.
+    alphaTest: 0.2,
     side: THREE.DoubleSide,
     roughness: 0.92,
     metalness: 0,
