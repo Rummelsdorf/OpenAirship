@@ -29,16 +29,38 @@ describe('forest canopy mesh', () => {
     expect(lifted).toBeGreaterThan(positions.count / 2);
   });
 
-  it('keeps a leaf texture with gaps and a distance-forgiving alpha cutoff', () => {
+  it('is opaque and untextured, without alpha discard or double-sided overdraw', () => {
     const material = canopy!.material as THREE.MeshStandardMaterial;
-    expect(material.map).not.toBeNull();
-    const image = material.map!.image as { data: Uint8Array };
-    const alphas = new Set<number>();
-    for (let i = 3; i < image.data.length; i += 4) alphas.add(image.data[i]);
-    // Transparent spots for the gaps, opaque leaves for the mass.
-    expect(alphas.has(0)).toBe(true);
-    expect(alphas.has(255)).toBe(true);
-    // A hard 0.5 cutoff makes mip-averaged foliage disappear at distance.
-    expect(material.alphaTest).toBeLessThanOrEqual(0.25);
+    expect(material.map).toBeNull();
+    expect(material.transparent).toBe(false);
+    expect(material.alphaTest).toBe(0);
+    expect(material.side).toBe(THREE.FrontSide);
+    expect(material.vertexColors).toBe(true);
+  });
+
+  it('uses varied natural greens instead of one tiled canopy colour', () => {
+    const colors = canopy!.geometry.getAttribute('color');
+    expect(colors).toBeDefined();
+    const quantised = new Set<string>();
+    let greenDominant = 0;
+    let minGreenOverRed = Infinity;
+    let maxGreenOverRed = -Infinity;
+    for (let i = 0; i < colors.count; i += 1) {
+      const r = colors.getX(i);
+      const g = colors.getY(i);
+      const b = colors.getZ(i);
+      if (g > r && g > b) greenDominant += 1;
+      const ratio = g / Math.max(r, 1e-4);
+      minGreenOverRed = Math.min(minGreenOverRed, ratio);
+      maxGreenOverRed = Math.max(maxGreenOverRed, ratio);
+      quantised.add(
+        `${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)}`,
+      );
+    }
+    // Every vertex is a green (not grey), with many distinct shades and a
+    // real spread between deep conifer green and lighter sunlit foliage.
+    expect(greenDominant).toBeGreaterThan(colors.count * 0.95);
+    expect(quantised.size).toBeGreaterThan(20);
+    expect(maxGreenOverRed - minGreenOverRed).toBeGreaterThan(0.3);
   });
 });

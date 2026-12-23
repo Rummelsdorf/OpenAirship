@@ -201,32 +201,50 @@ function bumpTexture(size = 256): THREE.DataTexture {
 }
 
 /**
- * Leaf-cluster tile with transparent gaps for the canopy shell. Alpha is
- * binary (used with alphaTest), so there is no transparency sorting cost.
+ * Natural temperate forest palette (sRGB hex): deep cool conifers through
+ * broadleaf greens to warm sunlit crowns and paler forest-edge growth.
  */
-function canopyTexture(size = 256): THREE.DataTexture {
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const u = (x / size) * 8;
-      const v = (y / size) * 8;
-      const clump = 0.7 * valueNoise2D(u, v, 211) + 0.3 * valueNoise2D(u * 2, v * 2, 223);
-      const detail = valueNoise2D(u * 3, v * 3, 227);
-      const alpha = clump * 0.75 + detail * 0.25 > 0.47 ? 255 : 0;
-      const shade = 0.5 + detail * 0.5;
-      const index = (y * size + x) * 4;
-      data[index] = Math.round(20 + 30 * shade);
-      data[index + 1] = Math.round(70 + 80 * shade);
-      data[index + 2] = Math.round(24 + 30 * shade);
-      data[index + 3] = alpha;
-    }
-  }
-  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
+const CANOPY_PALETTE = {
+  coniferDeep: new THREE.Color('#284430'),
+  conifer: new THREE.Color('#35573a'),
+  broadleaf: new THREE.Color('#506e3f'),
+  sunlit: new THREE.Color('#81934b'),
+  edge: new THREE.Color('#7d8750'),
+};
+
+/**
+ * Non-periodic crown/stand-scale canopy variation in [0,1]. Combines the
+ * world-space terrain tint with value noise on a world-sized grid, so the
+ * canopy has no repeating tile and never lines up with the terrain facets.
+ */
+function canopyVariation(x: number, z: number, seed: number): number {
+  return 0.5 * terrainTint(x, z, seed) + 0.5 * valueNoise2D(x / 115, z / 115, seed + 977);
+}
+
+/** Blends a canopy vertex colour from moisture, altitude and local patch. */
+function canopyColor(
+  x: number,
+  z: number,
+  groundM: number,
+  density: number,
+  moisture: number,
+  patch: number,
+): THREE.Color {
+  const wet = Math.min(1, Math.max(0, (moisture - 0.5) / 0.22));
+  const high = Math.min(1, Math.max(0, (groundM - 150) / 600));
+  // Higher and wetter stands lean conifer; lower/drier ones stay broadleaf.
+  const coniferMix = Math.min(1, high * 0.7 + wet * 0.3);
+  const color = CANOPY_PALETTE.broadleaf
+    .clone()
+    .lerp(CANOPY_PALETTE.conifer, coniferMix);
+  // Sunlit crowns pick up warm yellow-green; dense dark patches cool down.
+  const light = Math.min(1, Math.max(0, (patch - 0.42) / 0.36));
+  color.lerp(CANOPY_PALETTE.sunlit, light * 0.5);
+  color.lerp(CANOPY_PALETTE.coniferDeep, Math.max(0, 0.35 - patch) * 1.1);
+  // Thin forest edges are paler and drier than the closed canopy core.
+  color.lerp(CANOPY_PALETTE.edge, (1 - density) * 0.55);
+  color.multiplyScalar(0.82 + 0.32 * patch);
+  return color;
 }
 
 export const BUMP_SPHERE_RADIUS_M = 260;
@@ -440,15 +458,16 @@ function buildWater(world: World, resolution: number): THREE.Mesh | null {
   return mesh;
 }
 
-/** Canopy shell heuristics: lift above the ground, texture tile, cutoff. */
+/** Canopy shell heuristics: lift above the ground and minimum coverage. */
 const CANOPY_LIFT_M = 12;
-const CANOPY_TILE_M = 48;
 const CANOPY_MIN_DENSITY = 0.03;
 
 /**
  * Forest canopy shell: a coarse terrain-offset surface over forest regions,
- * textured with a leaf tile that has transparent gaps. Reads as a forest mass
- * from above for a fraction of the cost of thousands of individual crowns.
+ * coloured per vertex with non-repeating variation. It is a single opaque,
+ * front-sided mesh with no texture or alpha test: no transparency sorting,
+ * no discard overdraw, and nothing that tiles. Reads as a forest mass from
+ * above for a fraction of the cost of thousands of individual crowns.
  */
 export function buildCanopy(
   world: World,
@@ -456,15 +475,18 @@ export function buildCanopy(
   resolution: number,
   extentM: number,
   stride: number,
-): THREE.Mesh | null {  const half = extentM / 2;
+): THREE.Mesh | null {
+  const half = extentM / 2;
   const step = extentM / (resolution - 1);
   const canopyRes = Math.floor((resolution - 1) / stride) + 1;
+  const seed = world.config.seed;
 
   interface Corner {
     x: number;
     z: number;
     groundM: number;
     density: number;
+    moisture: number;
   }
   const cornerCache = new Map<number, Corner>();
   const cornerAt = (cx: number, cz: number): Corner => {
@@ -476,18 +498,19 @@ export function buildCanopy(
     const x = -half + ix * step;
     const z = -half + iz * step;
     const groundM = field[iz * resolution + ix];
+    const moisture = world.moistureAt(x, z);
     const corner: Corner = {
       x,
       z,
       groundM,
-      density: forestCanopyDensity(groundM, world.waterLevelM(x, z), world.moistureAt(x, z)),
+      moisture,
+      density: forestCanopyDensity(groundM, world.waterLevelM(x, z), moisture),
     };
     cornerCache.set(key, corner);
     return corner;
   };
 
   const positions: number[] = [];
-  const uvs: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
   const vertexIndex = new Map<number, number>();
@@ -497,14 +520,23 @@ export function buildCanopy(
     if (existing !== undefined) return existing;
     const corner = cornerAt(cx, cz);
     const index = positions.length / 3;
-    positions.push(
+    // Rolling crown relief (still capped at CANOPY_LIFT_M) breaks up the
+    // sheet without adding vertices; both scales are world-space noise.
+    const relief =
+      0.6 * valueNoise2D(corner.x / 140, corner.z / 140, seed + 971) +
+      0.4 * valueNoise2D(corner.x / 57, corner.z / 57, seed + 983);
+    const lift = CANOPY_LIFT_M * corner.density * (0.62 + 0.38 * relief);
+    positions.push(corner.x, corner.groundM + lift, corner.z);
+    const patch = canopyVariation(corner.x, corner.z, seed);
+    const color = canopyColor(
       corner.x,
-      corner.groundM + CANOPY_LIFT_M * corner.density,
       corner.z,
+      corner.groundM,
+      corner.density,
+      corner.moisture,
+      patch,
     );
-    uvs.push(corner.x / CANOPY_TILE_M, corner.z / CANOPY_TILE_M);
-    const shade = 0.85 + 0.3 * terrainTint(corner.x, corner.z, world.config.seed);
-    colors.push(shade, shade, shade);
+    colors.push(color.r, color.g, color.b);
     vertexIndex.set(key, index);
     return index;
   };
@@ -529,18 +561,13 @@ export function buildCanopy(
   if (indices.length === 0) return null;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   const material = new THREE.MeshStandardMaterial({
-    map: canopyTexture(),
     vertexColors: true,
-    // A hard 0.5 cutoff makes mip-averaged foliage vanish at distance;
-    // 0.2 keeps the shell visible while the near-field gaps stay open.
-    alphaTest: 0.2,
-    side: THREE.DoubleSide,
-    roughness: 0.92,
+    side: THREE.FrontSide,
+    roughness: 0.94,
     metalness: 0,
   });
   const mesh = new THREE.Mesh(geometry, material);
@@ -605,29 +632,47 @@ function buildForests(world: World): THREE.Group {
 
   const makeInstanced = (
     geometry: THREE.BufferGeometry,
-    color: string,
+    palette: [THREE.Color, THREE.Color, THREE.Color],
     trees: typeof world.trees,
   ) => {
     if (trees.length === 0) return;
-    const material = new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
+    const material = new THREE.MeshStandardMaterial({ roughness: 0.9 });
     const mesh = new THREE.InstancedMesh(geometry, material, trees.length);
     const matrix = new THREE.Matrix4();
     const quaternion = new THREE.Quaternion();
     const position = new THREE.Vector3();
     const scale = new THREE.Vector3();
+    const color = new THREE.Color();
+    const seed = world.config.seed;
     trees.forEach((tree, index) => {
       position.set(tree.x, tree.y, tree.z);
       quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), tree.scale * 7.3);
       scale.setScalar(tree.scale);
       matrix.compose(position, quaternion, scale);
       mesh.setMatrixAt(index, matrix);
+      // Per-tree colour from the natural palette, varied by the same smooth
+      // non-repeating field as the canopy so no two stands look identical.
+      const tint = Math.min(1, Math.max(0, terrainTint(tree.x, tree.z, seed + 941)));
+      color.copy(palette[0]).lerp(palette[1], Math.min(1, tint * 1.8));
+      if (tint > 0.55) color.lerp(palette[2], (tint - 0.55) * 1.4);
+      color.multiplyScalar(0.88 + 0.22 * tint);
+      mesh.setColorAt(index, color);
     });
     mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     group.add(mesh);
   };
 
-  makeInstanced(coniferGeometry, '#2f5233', conifers);
-  makeInstanced(broadleafGeometry, '#4a7a3a', broadleaves);
+  makeInstanced(
+    coniferGeometry,
+    [new THREE.Color('#223b2d'), new THREE.Color('#315238'), new THREE.Color('#496b47')],
+    conifers,
+  );
+  makeInstanced(
+    broadleafGeometry,
+    [new THREE.Color('#365830'), new THREE.Color('#50733c'), new THREE.Color('#7a9047')],
+    broadleaves,
+  );
   return group;
 }
 
