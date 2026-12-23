@@ -4,6 +4,7 @@ import {
   TREE_LINE_M,
   createWorld,
   fogDensityAt,
+  oceanBlend,
 } from '../src/world';
 
 const world = createWorld({ seed: 42, sizeM: 6_000 });
@@ -65,6 +66,24 @@ describe('world generation', () => {
     );
     expect(distance).toBeGreaterThan(2_000);
     expect(distance).toBeLessThan(5_000);
+  });
+
+  it('blends from land to open ocean beyond the island', () => {
+    const size = world.config.sizeM;
+    expect(oceanBlend(0, 0, size)).toBe(0);
+    expect(oceanBlend(size * 0.65, 0, size)).toBe(0);
+    expect(oceanBlend(size * 0.9, 0, size)).toBe(1);
+    expect(oceanBlend(size, 0, size)).toBe(1);
+    // Radial, not square: a corner at the same Chebyshev distance is farther out.
+    expect(oceanBlend(0, size * 0.7, size)).toBeGreaterThan(0);
+  });
+
+  it('surrounds the island with deep sea instead of a floating shelf', () => {
+    const edge = world.config.sizeM;
+    expect(world.terrainHeightM(edge, 0)).toBeLessThan(0);
+    expect(world.waterLevelM(edge, 0)).toBe(0);
+    // The airport pad is inside the unchanged core.
+    expect(world.terrainHeightM(world.airport.x, world.airport.z)).toBeGreaterThanOrEqual(0);
   });
 });
 
@@ -138,5 +157,10 @@ describe('clouds and fog', () => {
     const high = fogDensityAt(3_000);
     expect(high).toBeLessThan(ground);
     expect(high).toBeGreaterThan(0);
+  });
+
+  it('keeps sea-level visibility under ten kilometres', () => {
+    // Visibility ~ 3 / density for FogExp2.
+    expect(3 / fogDensityAt(0)).toBeLessThan(10_000);
   });
 });

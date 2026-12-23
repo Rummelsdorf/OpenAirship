@@ -34,6 +34,17 @@ export const DEFAULT_WORLD_CONFIG: WorldConfig = {
 export const TREE_LINE_M = 950;
 
 /**
+ * The island fades into open ocean outside the play area: no blend at 65% of
+ * the map size, fully ocean by 90%. The airport and mooring tower search
+ * (within ~0.75 of the half-size) stays on unchanged land.
+ */
+export const OCEAN_BLEND_START_FRACTION = 0.65;
+export const OCEAN_BLEND_END_FRACTION = 0.9;
+
+/** Sea-floor depth the terrain blends to outside the island, metres. */
+export const OCEAN_SEABED_M = -80;
+
+/**
  * Realistic cloud-layer altitudes (metres). Typical ranges: stratus
  * 0.3-1 km, cumulus 1-2.5 km, altocumulus 2.5-5 km, cirrus 6-10 km.
  */
@@ -92,7 +103,7 @@ export interface World {
   slopeAt(x: number, z: number): number;
   biomeAt(x: number, z: number): Biome;
   /** Square grid of terrain heights, row-major, resolution x resolution. */
-  heightField(resolution: number): Float32Array;
+  heightField(resolution: number, extentM?: number): Float32Array;
 }
 
 function clamp01(value: number): number {
@@ -171,16 +182,33 @@ function baseTerrainHeightM(x: number, z: number, config: WorldConfig): number {
   const valleys = smoothstep(0.55, 0.95, fbm(x / 3_200, z / 3_200, seed + 53)) * 160 * mountainMask;
   // Fine relief.
   const detail = (fbm(x / 180, z / 180, seed + 71, 3) - 0.5) * 16;
-  return continent + hills + mountains - valleys + detail;
+  const land = continent + hills + mountains - valleys + detail;
+  // Beyond the island the land slopes away into deep ocean, so the rendered
+  // map has a real coastline instead of ending as a floating square.
+  const ocean = oceanBlend(x, z, config.sizeM);
+  return land * (1 - ocean) + OCEAN_SEABED_M * ocean;
+}
+
+/**
+ * Ocean blend for a point: 0 inside the island core, 1 out in open sea.
+ * Radial (not square), so the coastline reads as an island.
+ */
+export function oceanBlend(x: number, z: number, sizeM: number): number {
+  const distance = Math.hypot(x, z);
+  return smoothstep(
+    sizeM * OCEAN_BLEND_START_FRACTION,
+    sizeM * OCEAN_BLEND_END_FRACTION,
+    distance,
+  );
 }
 
 /**
  * Local water-table height: 0 at the sea coast, rising to the lake level well
- * inland. Depressions below it render as lakes.
+ * inland. Depressions below it render as lakes. Fades to sea level offshore.
  */
 function waterLevelAt(x: number, z: number, config: WorldConfig): number {
   const inland = smoothstep(0.52, 0.72, fbm(x / 7_000, z / 7_000, config.seed + 91));
-  return config.lakeLevelM * inland;
+  return config.lakeLevelM * inland * (1 - oceanBlend(x, z, config.sizeM));
 }
 
 interface PaddedTerrain {
@@ -439,10 +467,11 @@ function buildClouds(config: WorldConfig): CloudInstance[] {
 /**
  * Exponential haze density (1/m) for a FlightEnvironment altitude, thinning
  * with height above sea level. Humid air is denser. Heuristic scale height
- * 2.2 km, tuned for the three.js FogExp2 in the flight view.
+ * 2.2 km, tuned for the three.js FogExp2 in the flight view: after the view's
+ * 0.8 factor this gives roughly 9 km visibility at sea level.
  */
 export function fogDensityAt(altitudeM: number, humidity = 0.5): number {
-  return 0.00035 * (0.4 + 0.6 * humidity) * Math.exp(-Math.max(0, altitudeM) / 2_200);
+  return 0.0006 * (0.4 + 0.6 * humidity) * Math.exp(-Math.max(0, altitudeM) / 2_200);
 }
 
 export function createWorld(partial: Partial<WorldConfig> = {}): World {
@@ -478,13 +507,13 @@ export function createWorld(partial: Partial<WorldConfig> = {}): World {
     waterLevelM,
     slopeAt: (x, z) => slopeOf(heightM, x, z),
     biomeAt,
-    heightField(resolution: number): Float32Array {
+    heightField(resolution: number, extentM = config.sizeM): Float32Array {
       const field = new Float32Array(resolution * resolution);
-      const half = config.sizeM / 2;
+      const half = extentM / 2;
       for (let iz = 0; iz < resolution; iz += 1) {
         for (let ix = 0; ix < resolution; ix += 1) {
-          const x = -half + (ix / (resolution - 1)) * config.sizeM;
-          const z = -half + (iz / (resolution - 1)) * config.sizeM;
+          const x = -half + (ix / (resolution - 1)) * extentM;
+          const z = -half + (iz / (resolution - 1)) * extentM;
           field[iz * resolution + ix] = heightM(x, z);
         }
       }

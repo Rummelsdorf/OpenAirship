@@ -130,11 +130,10 @@ function colorForVertex(
   return color;
 }
 
-function buildTerrain(world: World, resolution: number): THREE.Mesh {
-  const size = world.config.sizeM;
-  const half = size / 2;
-  const step = size / (resolution - 1);
-  const field = world.heightField(resolution);
+function buildTerrain(world: World, resolution: number, extentM: number): THREE.Mesh {
+  const half = extentM / 2;
+  const step = extentM / (resolution - 1);
+  const field = world.heightField(resolution, extentM);
 
   const positions = new Float32Array(resolution * resolution * 3);
   const colors = new Float32Array(resolution * resolution * 3);
@@ -187,6 +186,40 @@ function buildTerrain(world: World, resolution: number): THREE.Mesh {
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'terrain';
+  return mesh;
+}
+
+/**
+ * Flat ocean surface ringing the playable map, so the island sits in a sea
+ * that runs to the horizon instead of ending as a floating square. The inner
+ * hole matches the local water mesh exactly (edge to edge, no overlap and no
+ * z-fighting).
+ */
+function buildOceanSurface(halfInnerM: number, halfOuterM: number): THREE.Mesh {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const quad = (x0: number, z0: number, x1: number, z1: number) => {
+    const base = positions.length / 3;
+    positions.push(x0, 0, z0, x1, 0, z0, x0, 0, z1, x1, 0, z1);
+    indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+  };
+  quad(-halfOuterM, -halfOuterM, halfOuterM, -halfInnerM);
+  quad(-halfOuterM, halfInnerM, halfOuterM, halfOuterM);
+  quad(-halfOuterM, -halfInnerM, -halfInnerM, halfInnerM);
+  quad(halfInnerM, -halfInnerM, halfOuterM, halfInnerM);
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const material = new THREE.MeshStandardMaterial({
+    color: '#245f7d',
+    roughness: 0.22,
+    metalness: 0.2,
+    side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'ocean';
   return mesh;
 }
 
@@ -590,11 +623,13 @@ export function buildFlightScene(
   world: World,
   shipLength: number,
   shipDiameter: number,
-  terrainResolution = 193,
+  terrainResolution = 385,
+  terrainExtentM = world.config.sizeM * 2,
 ): FlightSceneRefs {
-  const fog = new THREE.FogExp2('#a8c4d8', 0.00016);
+  const skyColor = '#8fc3e8';
+  const fog = new THREE.FogExp2(skyColor, 0.00016);
   scene.fog = fog;
-  scene.background = new THREE.Color('#8fc3e8');
+  scene.background = new THREE.Color(skyColor);
 
   const hemisphere = new THREE.HemisphereLight('#bfe7ff', '#4c5a45', 1.15);
   scene.add(hemisphere);
@@ -602,9 +637,12 @@ export function buildFlightScene(
   sun.position.set(4_000, 6_000, 2_000);
   scene.add(sun);
 
-  scene.add(buildTerrain(world, terrainResolution));
-  const water = buildWater(world, terrainResolution);
+  scene.add(buildTerrain(world, terrainResolution, terrainExtentM));
+  // Water keeps the original map extent at half the terrain resolution: the
+  // facet size then matches the terrain grid exactly.
+  const water = buildWater(world, 193);
   if (water) scene.add(water);
+  scene.add(buildOceanSurface(world.config.sizeM / 2, 200_000));
   scene.add(buildStreams(world));
   scene.add(buildForests(world));
 
