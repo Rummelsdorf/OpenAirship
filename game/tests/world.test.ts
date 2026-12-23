@@ -5,6 +5,7 @@ import {
   createWorld,
   fogDensityAt,
   oceanBlend,
+  terrainSurfaceLayers,
   terrainTint,
 } from '../src/world';
 
@@ -86,6 +87,13 @@ describe('world generation', () => {
     // The airport pad is inside the unchanged core.
     expect(world.terrainHeightM(world.airport.x, world.airport.z)).toBeGreaterThanOrEqual(0);
   });
+
+  it('exposes deterministic moisture in [0, 1]', () => {
+    const moisture = world.moistureAt(123, -456);
+    expect(moisture).toBeGreaterThanOrEqual(0);
+    expect(moisture).toBeLessThanOrEqual(1);
+    expect(world.moistureAt(123, -456)).toBe(moisture);
+  });
 });
 
 describe('streams', () => {
@@ -153,6 +161,36 @@ describe('terrain tint', () => {
       samples.add(Math.round(terrainTint(i * 500, i * -300, 42) * 100));
     }
     expect(samples.size).toBeGreaterThan(3);
+  });
+});
+
+describe('terrain surface layers', () => {
+  it('is plain meadow inland and low', () => {
+    const layers = terrainSurfaceLayers(300, 0, 0.1, 0.4);
+    expect(layers.forest).toBeLessThan(0.05);
+    expect(layers.rock).toBeLessThan(0.05);
+    expect(layers.snow).toBe(0);
+    expect(layers.shore).toBe(0);
+  });
+
+  it('turns sandy at the shoreline', () => {
+    expect(terrainSurfaceLayers(2, 0, 0.05, 0.4).shore).toBeGreaterThan(0.9);
+    expect(terrainSurfaceLayers(40, 0, 0.05, 0.4).shore).toBe(0);
+  });
+
+  it('grows forest with moisture and rock with slope', () => {
+    expect(terrainSurfaceLayers(300, 0, 0.1, 0.75).forest).toBeGreaterThan(0.8);
+    expect(terrainSurfaceLayers(300, 0, 1.2, 0.4).rock).toBeGreaterThan(0.9);
+  });
+
+  it('puts snow on the highest ground and keeps every layer in [0, 1]', () => {
+    const high = terrainSurfaceLayers(1_500, 0, 0.5, 0.5);
+    expect(high.snow).toBe(1);
+    expect(high.forest).toBe(0);
+    for (const value of Object.values(high)) {
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThanOrEqual(1);
+    }
   });
 });
 

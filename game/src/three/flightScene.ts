@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { terrainTint, type World } from '../world';
+import { terrainSurfaceLayers, terrainTint, type World } from '../world';
 
 /**
  * Builds the flight-simulator world into a three.js scene: terrain with
@@ -101,13 +101,16 @@ export function updateWindStreaks(
     true;
 }
 
-const BIOME_COLORS: Record<string, string> = {
-  shore: '#c9b98d',
-  meadow: '#6f9e5a',
-  forest: '#3f6b3d',
-  rock: '#8a8578',
-  snow: '#eef2f4',
+const TERRAIN_PALETTE = {
+  shore: new THREE.Color('#c9b98d'),
+  meadow: new THREE.Color('#6f9e5a'),
+  forest: new THREE.Color('#3f6b3d'),
+  rock: new THREE.Color('#8a8578'),
+  snow: new THREE.Color('#eef2f4'),
 };
+
+const SEA_SHALLOW = new THREE.Color('#2e6b84');
+const SEA_DEEP = new THREE.Color('#16323f');
 
 function colorForVertex(
   world: World,
@@ -119,10 +122,16 @@ function colorForVertex(
   const water = world.waterLevelM(x, z);
   if (height < water - 0.5) {
     const depth = Math.min(1, (water - height) / 120);
-    return new THREE.Color('#2e6b84').lerp(new THREE.Color('#16323f'), depth);
+    return SEA_SHALLOW.clone().lerp(SEA_DEEP, depth);
   }
-  const biome = world.biomeAt(x, z);
-  const color = new THREE.Color(BIOME_COLORS[biome] ?? '#6f9e5a');
+  // Continuous surface classes: grass fades into forest, rock and snow
+  // instead of switching at threshold lines (no mosaic patches).
+  const layers = terrainSurfaceLayers(height, water, slope, world.moistureAt(x, z));
+  const color = TERRAIN_PALETTE.meadow.clone();
+  color.lerp(TERRAIN_PALETTE.forest, layers.forest);
+  color.lerp(TERRAIN_PALETTE.rock, layers.rock);
+  color.lerp(TERRAIN_PALETTE.snow, layers.snow);
+  color.lerp(TERRAIN_PALETTE.shore, layers.shore);
   // Organic patchiness (value noise, not a periodic lattice) plus slope
   // shading keeps the facets legible without a checkerboard look.
   const variation = 0.88 + 0.24 * terrainTint(x, z, world.config.seed);

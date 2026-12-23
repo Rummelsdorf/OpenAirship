@@ -102,6 +102,8 @@ export interface World {
   waterLevelM(x: number, z: number): number;
   slopeAt(x: number, z: number): number;
   biomeAt(x: number, z: number): Biome;
+  /** Large-scale moisture field in [0,1] (drives forests and terrain colour). */
+  moistureAt(x: number, z: number): number;
   /** Square grid of terrain heights, row-major, resolution x resolution. */
   heightField(resolution: number, extentM?: number): Float32Array;
 }
@@ -476,6 +478,39 @@ export function terrainTint(x: number, z: number, seed: number): number {
   );
 }
 
+export interface TerrainSurfaceLayers {
+  /** Sand at the waterline: 1 at the shore, 0 inland. */
+  shore: number;
+  /** Tree cover, driven by moisture. */
+  forest: number;
+  /** Exposed rock on steep or high ground. */
+  rock: number;
+  /** Snow on the highest ground. */
+  snow: number;
+}
+
+/**
+ * Continuous surface-class weights for terrain colouring: real terrain fades
+ * between sand, grass, forest, rock and snow instead of switching at the
+ * biome thresholds. Every value is 0..1 and is meant to be applied in order
+ * forest, rock, snow, shore.
+ */
+export function terrainSurfaceLayers(
+  heightM: number,
+  waterLevelM: number,
+  slope: number,
+  moisture: number,
+): TerrainSurfaceLayers {
+  const aboveWater = heightM - waterLevelM;
+  const shore = 1 - smoothstep(4, 22, aboveWater);
+  const snow = smoothstep(1_150, 1_400, heightM);
+  const rock =
+    Math.max(smoothstep(0.25, 0.65, slope), 0.7 * smoothstep(950, 1_300, heightM)) *
+    (1 - snow);
+  const forest = smoothstep(0.5, 0.66, moisture) * (1 - snow) * (1 - rock);
+  return { shore, forest, rock, snow };
+}
+
 /**
  * Exponential haze density (1/m) for a FlightEnvironment altitude, thinning
  * with height above sea level. Humid air is denser. Heuristic scale height
@@ -494,6 +529,8 @@ export function createWorld(partial: Partial<WorldConfig> = {}): World {
 
   const heightM = (x: number, z: number) => padded.heightM(x, z);
   const waterLevelM = (x: number, z: number) => waterLevelAt(x, z, config);
+  const moistureAt = (x: number, z: number) =>
+    fbm(x / 900, z / 900, config.seed + 311, 3);
 
   const biomeAt = (x: number, z: number): Biome => {
     const h = heightM(x, z);
@@ -503,7 +540,7 @@ export function createWorld(partial: Partial<WorldConfig> = {}): World {
     if (h > 1_250) return 'snow';
     if (h < water + 8) return 'shore';
     if (slope > 0.5 || h > 1_100) return 'rock';
-    const moisture = fbm(x / 900, z / 900, config.seed + 311, 3);
+    const moisture = moistureAt(x, z);
     if (moisture > 0.55 && h < TREE_LINE_M) return 'forest';
     return 'meadow';
   };
@@ -519,6 +556,7 @@ export function createWorld(partial: Partial<WorldConfig> = {}): World {
     waterLevelM,
     slopeAt: (x, z) => slopeOf(heightM, x, z),
     biomeAt,
+    moistureAt,
     heightField(resolution: number, extentM = config.sizeM): Float32Array {
       const field = new Float32Array(resolution * resolution);
       const half = extentM / 2;
