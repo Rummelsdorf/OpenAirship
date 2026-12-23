@@ -14,17 +14,23 @@ function enginePositions(
 ): THREE.Vector3[] {
   const positions: THREE.Vector3[] = [];
   const pairs = Math.floor(count / 2);
+  // Hull radius at an axial station: anything closer to the axis than this
+  // is inside the envelope and therefore invisible.
+  const hullRadiusAt = (x: number) => {
+    const t = Math.min(1, Math.max(0, (x + length / 2) / length));
+    return (diameter / 2) * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2));
+  };
   for (let i = 0; i < pairs; i += 1) {
     const spread = pairs > 1 ? (i - (pairs - 1) / 2) * length * 0.18 : 0;
-    positions.push(
-      new THREE.Vector3(length * 0.02 + spread, -diameter * 0.26, diameter * 0.36),
-    );
-    positions.push(
-      new THREE.Vector3(length * 0.02 + spread, -diameter * 0.26, -diameter * 0.36),
-    );
+    const x = length * 0.02 + spread;
+    // Hang the pod clear of the envelope.
+    const drop = hullRadiusAt(x) + diameter * 0.14;
+    positions.push(new THREE.Vector3(x, -drop, diameter * 0.24));
+    positions.push(new THREE.Vector3(x, -drop, -diameter * 0.24));
   }
   if (count % 2 === 1) {
-    positions.push(new THREE.Vector3(-length * 0.28, -diameter * 0.16, 0));
+    const x = -length * 0.28;
+    positions.push(new THREE.Vector3(x, -(hullRadiusAt(x) + diameter * 0.14), 0));
   }
   return positions;
 }
@@ -79,6 +85,11 @@ export function buildAirship(design: AirshipDesign): THREE.Group {
     roughness: 0.15,
     emissive: '#0a2a3a',
     emissiveIntensity: 0.8,
+  });
+  const propellerMaterial = new THREE.MeshStandardMaterial({
+    color: '#22303a',
+    metalness: 0.5,
+    roughness: 0.45,
   });
 
   const points: THREE.Vector2[] = [];
@@ -173,8 +184,8 @@ export function buildAirship(design: AirshipDesign): THREE.Group {
       design.propDiameter * 0.45,
       design.propDiameter * 0.08,
     );
-    const bladeA = new THREE.Mesh(bladeGeometry, hullMaterial);
-    const bladeB = new THREE.Mesh(bladeGeometry, hullMaterial);
+    const bladeA = new THREE.Mesh(bladeGeometry, propellerMaterial);
+    const bladeB = new THREE.Mesh(bladeGeometry, propellerMaterial);
     bladeB.rotation.x = Math.PI / 2;
     propeller.add(bladeA, bladeB);
     propellers.push(propeller);
@@ -182,6 +193,24 @@ export function buildAirship(design: AirshipDesign): THREE.Group {
 
     pod.position.copy(position);
     group.add(pod);
+
+    // Mounting strut from the pod up to the lower hull surface, so the pod
+    // reads as attached rather than floating below the envelope.
+    const t = Math.min(1, Math.max(0, (position.x + length / 2) / length));
+    const hullRadius = (diameter / 2) * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2));
+    const hullY = -Math.sqrt(Math.max(0, hullRadius ** 2 - position.z ** 2));
+    const strutLength = Math.max(0.2, hullY - position.y);
+    const strut = new THREE.Mesh(
+      new THREE.CylinderGeometry(
+        diameter * 0.008,
+        diameter * 0.008,
+        strutLength,
+        6,
+      ),
+      darkMaterial,
+    );
+    strut.position.set(position.x, (position.y + hullY) / 2, position.z);
+    group.add(strut);
   }
 
   group.userData.propellers = propellers;

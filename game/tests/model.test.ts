@@ -45,4 +45,16 @@ describe('procedural airship model', () => {
     expect(tilted.every((pod) => Math.abs(pod.rotation.z) > 0.1)).toBe(true);
     expect(untilted.every((pod) => pod.rotation.z === 0)).toBe(true);
   });
+
+  it('mounts every engine pod outside the hull so it stays visible', () => {
+    const group = buildAirship(DEFAULT_DESIGN);
+    const pods = group.userData.enginePods as THREE.Object3D[];
+    const { length, diameter } = hullGeometry(DEFAULT_DESIGN.volume, DEFAULT_DESIGN.fineness);
+    for (const pod of pods) {
+      const t = (pod.position.x + length / 2) / length;
+      const hullRadius = (diameter / 2) * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2));
+      const radial = Math.hypot(pod.position.y, pod.position.z);
+      expect(radial).toBeGreaterThan(hullRadius + diameter * 0.02);
+    }
+  });
 });
