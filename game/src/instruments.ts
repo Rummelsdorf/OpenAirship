@@ -141,3 +141,12 @@ export function clampVerticalSpeed(vsiMps: number, maxMps = 10): number {
   const limit = Math.abs(maxMps);
   return Math.min(limit, Math.max(-limit, safe));
 }
+
+/**
+ * VSI needle angle: horizontal (9 o'clock) at zero, swinging upward for a
+ * climb and downward for a descent - the classic vertical-speed layout.
+ */
+export function vsiAngleDeg(vsiMps: number, maxMps = 10): number {
+  const limit = Math.abs(maxMps);
+  return dialAngleDeg(clampVerticalSpeed(vsiMps, limit), -limit, limit) - 90;
+}

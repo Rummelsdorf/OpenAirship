@@ -299,14 +299,6 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
           <div className="cockpit-frame" aria-hidden="true" />
         ) : null}
 
-        {hud.cameraMode === 'cockpit' &&
-        !hud.photoMode &&
-        !tutorialActive &&
-        !levelComplete &&
-        !levelFailed ? (
-          <CockpitPanel hud={hud} />
-        ) : null}
-
         {step ? (
           <div className="flight-tutorial">
             <span className="tutorial-kicker">
@@ -392,6 +384,8 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
           </div>
         ) : null}
       </div>
+
+      {hud.cameraMode === 'cockpit' && !hud.photoMode ? <CockpitPanel hud={hud} /> : null}
 
       <div className="flight-console">
         {hud.photoMode ? null : (

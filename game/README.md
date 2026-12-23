@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, flight, world, wind, scoring, mission, instrument and 3D-model tests (116)
+npm test         # physics, flight, world, wind, scoring, mission, instrument and 3D-model tests (118)
 npm run build    # production build in game/dist
 ```
 
@@ -55,8 +55,8 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`
   latest events in the console, and exports everything as JSON (L or
   Download log) for debugging. Chase, free-orbit,
   orbital, and cockpit cameras
-  (buttons below the view, or C) - the cockpit view carries an analog instrument
-  panel: three-scale ground speed (m/s, km/h, mph), airspeed, altimeter,
+  (buttons below the view, or C) - the cockpit view adds an analog instrument
+  panel below the viewport: three-scale ground speed (m/s, km/h, mph), airspeed, altimeter,
   attitude, heading and vertical speed with damped needles; the airport has a hangar scaled to the ship
   and a mooring tower for docking practice (capture when the nose is close
   and slow). A mooring demo hands control to the autopilot, and a model
@@ -101,7 +101,7 @@ game/
   tests/windstreaks.test.ts wind-streak flow visualisation tests (3)
   tests/model.test.ts       procedural 3D model dimensions/centring tests (3)
   tests/flightLog.test.ts    flight-recorder sampling/event-log tests (4)
-  tests/instruments.test.ts cockpit instrument scales, dial angles, altimeter pointers (15)
+  tests/instruments.test.ts cockpit instrument scales, dial angles, altimeter pointers, VSI angle (17)
   GAME.md                   agent instructions + roadmap to an engineering dashboard
 ```
 

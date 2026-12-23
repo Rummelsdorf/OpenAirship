@@ -8,6 +8,7 @@ import {
   speedInUnits,
   speedTicks,
   speedUnitLabel,
+  vsiAngleDeg,
   type SpeedUnit,
 } from '../instruments';
 import type { FlightHudSnapshot } from '../three/FlightView';
@@ -306,7 +307,7 @@ function VerticalSpeedGauge({ vsiMps }: { vsiMps: number }) {
           <Tick
             key={value}
             radius={88}
-            angleDeg={dialAngleDeg(value, -VSI_MAX_MPS, VSI_MAX_MPS)}
+            angleDeg={vsiAngleDeg(value, VSI_MAX_MPS)}
             length={value % 5 === 0 ? 8 : 4}
             width={value % 5 === 0 ? 1.25 : 0.6}
             tone={value % 5 === 0 ? 'major' : 'minor'}
@@ -317,22 +318,22 @@ function VerticalSpeedGauge({ vsiMps }: { vsiMps: number }) {
         <DialLabel
           key={value}
           radius={70}
-          angleDeg={dialAngleDeg(value, -VSI_MAX_MPS, VSI_MAX_MPS)}
+          angleDeg={vsiAngleDeg(value, VSI_MAX_MPS)}
           size={11}
         >
           {value > 0 ? `+${value}` : value}
         </DialLabel>
       ))}
-      <DialLabel radius={46} angleDeg={-62} size={8.5} dim>
+      <DialLabel radius={58} angleDeg={125} size={8.5} dim>
         DN
       </DialLabel>
-      <DialLabel radius={46} angleDeg={62} size={8.5} dim>
+      <DialLabel radius={58} angleDeg={55} size={8.5} dim>
         UP
       </DialLabel>
-      <DialLabel radius={30} angleDeg={180} size={8} dim>
+      <DialLabel radius={26} angleDeg={90} size={8} dim>
         m/s
       </DialLabel>
-      <Needle angleDeg={dialAngleDeg(clamped, -VSI_MAX_MPS, VSI_MAX_MPS)} lag />
+      <Needle angleDeg={vsiAngleDeg(clamped, VSI_MAX_MPS)} lag />
       <Hub />
     </Dial>
   );

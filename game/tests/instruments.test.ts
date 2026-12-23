@@ -11,6 +11,7 @@ import {
   speedInUnits,
   speedTicks,
   speedUnitValue,
+  vsiAngleDeg,
 } from '../src/instruments';
 
 describe('speed units', () => {
@@ -112,5 +113,18 @@ describe('vertical speed', () => {
     expect(clampVerticalSpeed(-12)).toBe(-10);
     expect(clampVerticalSpeed(1.5)).toBe(1.5);
     expect(clampVerticalSpeed(Number.NaN)).toBe(0);
+  });
+
+  it('rests horizontal and swings up for climb, down for descent', () => {
+    expect(vsiAngleDeg(0)).toBe(-90);
+    expect(vsiAngleDeg(5)).toBe(-30);
+    expect(vsiAngleDeg(10)).toBe(30);
+    expect(vsiAngleDeg(-5)).toBe(-150);
+    expect(vsiAngleDeg(-10)).toBe(-210);
+  });
+
+  it('clamps the VSI needle beyond the dial', () => {
+    expect(vsiAngleDeg(30)).toBe(30);
+    expect(vsiAngleDeg(-30)).toBe(-210);
   });
 });
