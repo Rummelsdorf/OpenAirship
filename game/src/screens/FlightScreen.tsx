@@ -90,7 +90,7 @@ const TUTORIAL_STEPS: Array<{ title: string; body: string }> = [
   {
     title: 'Rudder and elevator · A / D and ↑ / ↓',
     body:
-      'A / D yaw left and right, the arrow keys pitch the nose down and up. Fins only bite with airflow, so they do almost nothing at low speed.',
+      'A / D turn the rudder helm: the rudder stays where you leave it, so steer back the other way to straighten out. The arrow keys pitch the nose down and up. Fins only bite with airflow, so they do almost nothing at low speed.',
   },
   {
     title: 'Buoyancy · B / V',
@@ -549,7 +549,7 @@ export function FlightScreen({ design, metrics, savedDesigns, onLoadDesign }: Pr
                 ))}
               </div>
               <span className="flight-keys">
-                W/S throttle · A/D rudder · ↑/↓ elevator · Q/E vector · B ballast ·
+                W/S throttle · A/D rudder helm (holds) · ↑/↓ elevator · Q/E vector · B ballast ·
                 V vent · C camera · P photo · U undock · L log
               </span>
             </div>

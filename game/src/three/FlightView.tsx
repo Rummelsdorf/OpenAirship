@@ -14,6 +14,7 @@ import {
   quatRotate,
   REVERSE_THRUST_LIMIT,
   staticLiftKg,
+  steerRudderWheel,
   stepFlight,
   windVelocity,
   type FlightControls,
@@ -408,13 +409,17 @@ export function FlightView({
         -1,
         1,
       );
-      const rudderTarget = pressed.has('KeyD') ? 1 : pressed.has('KeyA') ? -1 : 0;
+      controlState.rudder = steerRudderWheel(
+        controlState.rudder,
+        pressed.has('KeyA'),
+        pressed.has('KeyD'),
+        dt,
+      );
       const elevatorTarget = pressed.has('ArrowUp')
         ? 1
         : pressed.has('ArrowDown')
           ? -1
           : 0;
-      controlState.rudder = rate(controlState.rudder, rudderTarget, 2.5);
       controlState.elevator = rate(controlState.elevator, elevatorTarget, 2.5);
       return {
         throttle: controlState.throttle,

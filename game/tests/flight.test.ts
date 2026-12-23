@@ -15,7 +15,9 @@ import {
   neutralControls,
   nosePosition,
   quatFromAxisAngle,
+  RUDDER_WHEEL_RATE_PER_S,
   staticLiftKg,
+  steerRudderWheel,
   stepFlight,
   weatherForLevel,
   windVelocity,
@@ -379,6 +381,31 @@ describe('wind', () => {
     });
     expect(after.velocity.x).toBeGreaterThan(0.5);
     expect(after.velocity.x).toBeLessThan(10);
+  });
+});
+
+describe('helm-style rudder control', () => {
+  it('turns at a fixed rate and holds its setting when released', () => {
+    expect(RUDDER_WHEEL_RATE_PER_S).toBe(1);
+    let rudder = steerRudderWheel(0, false, true, 0.25);
+    expect(rudder).toBeCloseTo(0.25, 6);
+    // Releasing the key leaves the helm where it was set, like the throttle.
+    rudder = steerRudderWheel(rudder, false, false, 5);
+    expect(rudder).toBeCloseTo(0.25, 6);
+  });
+
+  it('steers back the other way and clamps at full helm', () => {
+    const right = steerRudderWheel(0, false, true, 0.4);
+    expect(right).toBeCloseTo(0.4, 6);
+    const back = steerRudderWheel(right, true, false, 1);
+    expect(back).toBeCloseTo(-0.6, 6);
+    expect(steerRudderWheel(0.9, false, true, 5)).toBe(1);
+    expect(steerRudderWheel(-0.9, true, false, 5)).toBe(-1);
+  });
+
+  it('holds when both keys are pressed or dt is zero', () => {
+    expect(steerRudderWheel(0.3, true, true, 1)).toBeCloseTo(0.3, 6);
+    expect(steerRudderWheel(0.3, false, true, 0)).toBeCloseTo(0.3, 6);
   });
 });
 

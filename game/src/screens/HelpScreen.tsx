@@ -121,7 +121,7 @@ export function HelpScreen({ onRestart }: Props) {
             </tr>
             <tr>
               <td>A / D</td>
-              <td>Rudder left / right</td>
+              <td>Rudder helm left / right — holds its setting when released</td>
             </tr>
             <tr>
               <td>↑ / ↓</td>
@@ -193,9 +193,10 @@ export function HelpScreen({ onRestart }: Props) {
             them for a persistent heavy/light condition, not for quick changes.
           </li>
           <li>
-            <strong>Steer with the rudder at speed.</strong> A / D yaw
-            left/right; turns are slow but predictable at 15–30 m/s. Below
-            ~8 m/s use vectored thrust instead.
+            <strong>Steer with the rudder at speed.</strong> A / D turn the
+            rudder helm; it holds its setting when you let go, so turn it back
+            toward midships to straighten out. Turns are slow but predictable
+            at 15–30 m/s; below ~8 m/s use vectored thrust instead.
           </li>
           <li>
             <strong>Arrest the approach with reverse thrust.</strong> Press S

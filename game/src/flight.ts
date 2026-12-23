@@ -298,6 +298,29 @@ export function neutralControls(): FlightControls {
 }
 
 /**
+ * Rudder-helm slew rate: full deflection takes one second of turning the
+ * wheel. Heuristic for keyboard play; a ship's helm, like the engine
+ * telegraph, is a persistent control, not a spring-return key.
+ */
+export const RUDDER_WHEEL_RATE_PER_S = 1;
+
+/**
+ * Steering-wheel rudder: A/D turn the helm at a constant rate and it holds
+ * its setting when released (press the opposite key to steer back toward
+ * midships). Both keys together hold the wheel where it is.
+ */
+export function steerRudderWheel(
+  current: number,
+  left: boolean,
+  right: boolean,
+  dtSeconds: number,
+): number {
+  const direction = (right ? 1 : 0) - (left ? 1 : 0);
+  if (direction === 0 || dtSeconds <= 0) return clamp(current, -1, 1);
+  return clamp(current + direction * RUDDER_WHEEL_RATE_PER_S * dtSeconds, -1, 1);
+}
+
+/**
  * Fin lift coefficient with the ~0.3 rad flap-stall cap (AT §5): linear at
  * 2*pi per radian up to the cap, then flat.
  */
