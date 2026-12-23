@@ -23,14 +23,14 @@ function enginePositions(
   for (let i = 0; i < pairs; i += 1) {
     const spread = pairs > 1 ? (i - (pairs - 1) / 2) * length * 0.18 : 0;
     const x = length * 0.02 + spread;
-    // Hang the pod clear of the envelope.
-    const drop = hullRadiusAt(x) + diameter * 0.14;
-    positions.push(new THREE.Vector3(x, -drop, diameter * 0.24));
-    positions.push(new THREE.Vector3(x, -drop, -diameter * 0.24));
+    // Engine cars on the lower flanks, clear of the envelope.
+    const side = hullRadiusAt(x) + diameter * 0.16;
+    positions.push(new THREE.Vector3(x, -diameter * 0.18, side));
+    positions.push(new THREE.Vector3(x, -diameter * 0.18, -side));
   }
   if (count % 2 === 1) {
     const x = -length * 0.28;
-    positions.push(new THREE.Vector3(x, -(hullRadiusAt(x) + diameter * 0.14), 0));
+    positions.push(new THREE.Vector3(x, -(hullRadiusAt(x) + diameter * 0.16), 0));
   }
   return positions;
 }
@@ -157,9 +157,9 @@ export function buildAirship(design: AirshipDesign): THREE.Group {
   const enginePods: THREE.Object3D[] = [];
   for (const position of enginePositions(design.engineCount, length, diameter)) {
     const pod = new THREE.Group();
-    // Vectored-thrust designs visibly tilt their pods (~37 deg); fixed
-    // propulsors stay axial, matching the hover-authority model.
-    pod.rotation.z = design.vectoredThrust ? -0.65 : 0;
+    // Vectored-thrust designs show an upward tilt in the hangar preview;
+    // the flight loop drives it from the actual vector control.
+    pod.rotation.z = design.vectoredThrust ? 0.65 : 0;
     enginePods.push(pod);
     const podGeometry = new THREE.CylinderGeometry(
       diameter * 0.035,
@@ -194,23 +194,35 @@ export function buildAirship(design: AirshipDesign): THREE.Group {
     pod.position.copy(position);
     group.add(pod);
 
-    // Mounting strut from the pod up to the lower hull surface, so the pod
-    // reads as attached rather than floating below the envelope.
+    // Mounting strut from the pod to the lower hull surface along the
+    // radial direction, so the pod reads as attached.
     const t = Math.min(1, Math.max(0, (position.x + length / 2) / length));
     const hullRadius = (diameter / 2) * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2));
-    const hullY = -Math.sqrt(Math.max(0, hullRadius ** 2 - position.z ** 2));
-    const strutLength = Math.max(0.2, hullY - position.y);
-    const strut = new THREE.Mesh(
-      new THREE.CylinderGeometry(
-        diameter * 0.008,
-        diameter * 0.008,
-        strutLength,
-        6,
-      ),
-      darkMaterial,
+    const radial = Math.hypot(position.y, position.z) || 1;
+    const hullPoint = new THREE.Vector3(
+      position.x,
+      (position.y / radial) * hullRadius,
+      (position.z / radial) * hullRadius,
     );
-    strut.position.set(position.x, (position.y + hullY) / 2, position.z);
-    group.add(strut);
+    const strutStart = position.clone();
+    const strutLength = strutStart.distanceTo(hullPoint);
+    if (strutLength > 0.1) {
+      const strut = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+          diameter * 0.008,
+          diameter * 0.008,
+          strutLength,
+          6,
+        ),
+        darkMaterial,
+      );
+      strut.position.copy(strutStart).add(hullPoint).multiplyScalar(0.5);
+      strut.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        hullPoint.clone().sub(strutStart).normalize(),
+      );
+      group.add(strut);
+    }
   }
 
   group.userData.propellers = propellers;

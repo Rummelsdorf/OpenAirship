@@ -771,6 +771,16 @@ export function FlightView({
       propellers?.forEach((propeller) => {
         propeller.rotation.x += frameDt * propellerSpin;
       });
+      // Vectored pods follow the actual thrust-vector control (up positive),
+      // not a fixed pose.
+      if (designRef.current.vectoredThrust) {
+        const vectorDeg =
+          flightControls.vector >= 0 ? flightControls.vector * 70 : flightControls.vector * 45;
+        const enginePods = ship.userData.enginePods as THREE.Object3D[] | undefined;
+        enginePods?.forEach((pod) => {
+          pod.rotation.z = (vectorDeg * Math.PI) / 180;
+        });
+      }
 
       emitHud(now, flightControls, effectiveMode);
       renderer.render(scene, camera);

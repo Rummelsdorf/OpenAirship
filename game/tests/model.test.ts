@@ -42,7 +42,8 @@ describe('procedural airship model', () => {
     const tilted = vectored.userData.enginePods as THREE.Object3D[];
     const untilted = fixed.userData.enginePods as THREE.Object3D[];
     expect(tilted).toHaveLength(DEFAULT_DESIGN.engineCount);
-    expect(tilted.every((pod) => Math.abs(pod.rotation.z) > 0.1)).toBe(true);
+    // Positive z-rotation tilts the pusher axis upward.
+    expect(tilted.every((pod) => pod.rotation.z > 0.1)).toBe(true);
     expect(untilted.every((pod) => pod.rotation.z === 0)).toBe(true);
   });
 
