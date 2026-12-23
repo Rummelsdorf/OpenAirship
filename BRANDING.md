@@ -31,8 +31,10 @@ sentence case.
   - YouTube watermark: `videos/branding/openairship-watermark-150.png`
     (150×150, well under YouTube's 1 MB limit).
   - Regenerate with `python3 videos/branding/make_watermark.py`.
-- **In-app mark:** the glyph **◇** in a 38×38 box with a 1 px accent border,
-  4 px radius and an inset accent glow (`game/src/styles.css`, `.brand-mark`).
+- **In-app mark:** the same A-in-O mark, white at 42×42 with a soft cyan
+  drop-shadow (`game/public/openairship-mark.png`, `game/src/styles.css`,
+  `.brand-mark`). The browser tab icon is the mark on the `--bg` navy
+  rounded tile (`game/public/openairship-icon.png`).
 - **Rules:** white monochrome only (or one solid colour on a light
   background). Keep clear space of at least the ring width on all sides. Do
   not stretch, add gradients, or place it on a busy area without a dark

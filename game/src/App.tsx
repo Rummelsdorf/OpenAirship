@@ -147,9 +147,12 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            ◇
-          </span>
+          <img
+            className="brand-mark"
+            src="/openairship-mark.png"
+            alt=""
+            aria-hidden="true"
+          />
           <div>
             <span className="brand-title">Open Airship Lab</span>
             <span className="brand-sub">Reduced-order lighter-than-air design sandbox</span>
