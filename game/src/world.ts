@@ -465,6 +465,18 @@ function buildClouds(config: WorldConfig): CloudInstance[] {
 }
 
 /**
+ * Smooth organic terrain tint in [0,1] for render-time colour variation.
+ * Multi-octave value noise at two scales - deliberately not a periodic
+ * function, so the terrain cannot show a lattice/checker pattern.
+ */
+export function terrainTint(x: number, z: number, seed: number): number {
+  return (
+    0.75 * fbm(x / 1_000, z / 1_000, seed + 901, 3) +
+    0.25 * fbm(x / 340, z / 340, seed + 907, 2)
+  );
+}
+
+/**
  * Exponential haze density (1/m) for a FlightEnvironment altitude, thinning
  * with height above sea level. Humid air is denser. Heuristic scale height
  * 2.2 km, tuned for the three.js FogExp2 in the flight view: after the view's

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { World } from '../world';
+import { terrainTint, type World } from '../world';
 
 /**
  * Builds the flight-simulator world into a three.js scene: terrain with
@@ -123,9 +123,9 @@ function colorForVertex(
   }
   const biome = world.biomeAt(x, z);
   const color = new THREE.Color(BIOME_COLORS[biome] ?? '#6f9e5a');
-  // Slope shading and a little deterministic variation keeps the facets
-  // legible without textures.
-  const variation = 0.9 + 0.2 * Math.sin(x * 0.013) * Math.cos(z * 0.017);
+  // Organic patchiness (value noise, not a periodic lattice) plus slope
+  // shading keeps the facets legible without a checkerboard look.
+  const variation = 0.88 + 0.24 * terrainTint(x, z, world.config.seed);
   color.multiplyScalar(variation * (1 - Math.min(0.35, slope * 0.3)));
   return color;
 }

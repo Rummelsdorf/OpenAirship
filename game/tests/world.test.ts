@@ -5,6 +5,7 @@ import {
   createWorld,
   fogDensityAt,
   oceanBlend,
+  terrainTint,
 } from '../src/world';
 
 const world = createWorld({ seed: 42, sizeM: 6_000 });
@@ -128,6 +129,30 @@ describe('vegetation', () => {
       expect(Math.hypot(tree.x - world.airport.x, tree.z - world.airport.z)).toBeGreaterThanOrEqual(400);
       expect(Math.hypot(tree.x - world.tower.x, tree.z - world.tower.z)).toBeGreaterThanOrEqual(140);
     }
+  });
+});
+
+describe('terrain tint', () => {
+  it('is deterministic and bounded', () => {
+    expect(terrainTint(123, -456, 42)).toBe(terrainTint(123, -456, 42));
+    const value = terrainTint(123, -456, 42);
+    expect(value).toBeGreaterThanOrEqual(0);
+    expect(value).toBeLessThanOrEqual(1);
+  });
+
+  it('is smooth at the terrain grid spacing, so neighbouring vertices do not checker', () => {
+    const step = 62.5; // terrain vertex spacing at 385² over 24 km
+    const base = terrainTint(1_234, -567, 42);
+    expect(Math.abs(terrainTint(1_234 + step, -567, 42) - base)).toBeLessThan(0.12);
+    expect(Math.abs(terrainTint(1_234, -567 + step, 42) - base)).toBeLessThan(0.12);
+  });
+
+  it('varies across the map instead of being constant', () => {
+    const samples = new Set<number>();
+    for (let i = 0; i < 20; i += 1) {
+      samples.add(Math.round(terrainTint(i * 500, i * -300, 42) * 100));
+    }
+    expect(samples.size).toBeGreaterThan(3);
   });
 });
 
