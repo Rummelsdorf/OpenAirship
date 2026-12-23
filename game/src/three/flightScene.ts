@@ -15,6 +15,8 @@ export interface FlightSceneRefs {
   sun: THREE.DirectionalLight;
   fog: THREE.FogExp2;
   terrain: THREE.Mesh;
+  /** Centre of the near-observer bump sphere; update to the camera position. */
+  bumpCenter: THREE.Vector3;
   windStreaks: WindStreaks;
 }
 
@@ -197,7 +199,52 @@ function bumpTexture(size = 256): THREE.DataTexture {
   return texture;
 }
 
-function buildTerrain(world: World, resolution: number, extentM: number): THREE.Mesh {
+export const BUMP_SPHERE_RADIUS_M = 260;
+
+export interface BumpMaskShader {
+  vertexShader: string;
+  fragmentShader: string;
+  uniforms: Record<string, THREE.IUniform>;
+}
+
+/**
+ * Injects the near-observer bump mask into a MeshStandardMaterial shader:
+ * the bump perturbation fades with 3D distance from `center`, so only ground
+ * inside the sphere around the observer shows the fine relief.
+ */
+export function injectBumpSphereMask(
+  shader: BumpMaskShader,
+  center: THREE.Vector3,
+  radiusM: number,
+): void {
+  shader.uniforms.uBumpCenter = { value: center };
+  shader.uniforms.uBumpRadius = { value: radiusM };
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vBumpWorldPos;')
+    .replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvBumpWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
+    );
+  shader.fragmentShader = shader.fragmentShader
+    .replace(
+      '#include <common>',
+      '#include <common>\nvarying vec3 vBumpWorldPos;\nuniform vec3 uBumpCenter;\nuniform float uBumpRadius;',
+    )
+    .replace(
+      '#include <normal_fragment_maps>',
+      THREE.ShaderChunk.normal_fragment_maps.replace(
+        'dHdxy_fwd()',
+        'dHdxy_fwd() * ( 1.0 - smoothstep( uBumpRadius * 0.55, uBumpRadius, distance( vBumpWorldPos, uBumpCenter ) ) )',
+      ),
+    );
+}
+
+function buildTerrain(
+  world: World,
+  resolution: number,
+  extentM: number,
+  bumpCenter: THREE.Vector3,
+): THREE.Mesh {
   const half = extentM / 2;
   const step = extentM / (resolution - 1);
   const field = world.heightField(resolution, extentM);
@@ -255,11 +302,15 @@ function buildTerrain(world: World, resolution: number, extentM: number): THREE.
     vertexColors: true,
     roughness: 0.95,
     metalness: 0,
-    // Fine surface relief that only reads near the ground; FlightView
-    // fades bumpScale out with height above the terrain.
+    // Fine surface relief that only reads near the observer; the shader
+    // mask below fades it out with 3D distance from the camera.
     bumpMap: bumpTexture(),
     bumpScale: TERRAIN_BUMP_MAX,
   });
+  material.onBeforeCompile = (shader) => {
+    injectBumpSphereMask(shader, bumpCenter, BUMP_SPHERE_RADIUS_M);
+  };
+  material.customProgramCacheKey = () => 'terrain-bump-sphere';
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'terrain';
   return mesh;
@@ -713,7 +764,8 @@ export function buildFlightScene(
   sun.position.set(4_000, 6_000, 2_000);
   scene.add(sun);
 
-  const terrain = buildTerrain(world, terrainResolution, terrainExtentM);
+  const bumpCenter = new THREE.Vector3();
+  const terrain = buildTerrain(world, terrainResolution, terrainExtentM, bumpCenter);
   scene.add(terrain);
   // Water keeps the original map extent at half the terrain resolution: the
   // facet size then matches the terrain grid exactly.
@@ -732,7 +784,7 @@ export function buildFlightScene(
   scene.add(buildAirport(world, shipLength, shipDiameter));
   scene.add(buildMooringTower(world));
 
-  return { airship: null, clouds, sun, fog, windStreaks, terrain };
+  return { airship: null, clouds, sun, fog, windStreaks, terrain, bumpCenter };
 }
 
 export function disposeFlightScene(scene: THREE.Scene): void {

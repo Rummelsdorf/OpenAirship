@@ -512,15 +512,6 @@ export function terrainSurfaceLayers(
 }
 
 /**
- * Bump-map strength for the terrain material: full fine detail near the
- * ground, fading out by 250 m above it so the texture never shimmers from
- * altitude. Heuristic, tuned for the ~60 m bump tile.
- */
-export function groundBumpStrength(heightAboveGroundM: number): number {
-  return 1 - smoothstep(40, 250, heightAboveGroundM);
-}
-
-/**
  * Exponential haze density (1/m) for a FlightEnvironment altitude, thinning
  * with height above sea level. Humid air is denser. Heuristic scale height
  * 2.2 km, tuned for the three.js FogExp2 in the flight view: after the view's

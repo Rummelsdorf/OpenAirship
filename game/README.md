@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, flight, world, wind, scoring, mission, instrument and 3D-model tests (131)
+npm test         # physics, flight, world, wind, scoring, mission, instrument, shader and 3D-model tests (133)
 npm run build    # production build in game/dist
 ```
 
@@ -97,7 +97,7 @@ game/
                             (export-shot.mjs, render_shot.py, render_gallery.sh)
   tests/physics.test.ts     reduced-order physics, scoring, and mission tests (43)
   tests/flight.test.ts      6-DOF-lite flight dynamics tests (34)
-  tests/world.test.ts       procedural world determinism/terrain/ocean/tint/blending/bump/cloud tests (26)
+  tests/world.test.ts       procedural world determinism/terrain/ocean/tint/blending/cloud tests (25)
   tests/windstreaks.test.ts wind-streak flow visualisation tests (3)
   tests/model.test.ts       procedural 3D model dimensions/centring/mounting tests (4)
   tests/flightLog.test.ts    flight-recorder sampling/event-log tests (4)

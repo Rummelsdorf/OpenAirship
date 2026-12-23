@@ -23,7 +23,7 @@ import {
   type ShotDescriptor,
 } from '../flight';
 import { clamp } from '../physics';
-import { createWorld, fogDensityAt, groundBumpStrength, type World } from '../world';
+import { createWorld, fogDensityAt, type World } from '../world';
 import type { AirshipDesign, DesignMetrics } from '../types';
 import { createFlightRecorder, type FlightLogEvent } from '../flightLog';
 import { buildAirship, disposeObject } from './airshipModel';
@@ -31,7 +31,6 @@ import {
   buildFlightScene,
   disposeFlightScene,
   mooringMastPoint,
-  TERRAIN_BUMP_MAX,
   updateWindStreaks,
 } from './flightScene';
 
@@ -772,13 +771,9 @@ export function FlightView({
       camera.updateProjectionMatrix();
 
       refs.fog.density = fogDensityAt(camera.position.y) * 0.8;
-      // Ground bump detail only reads close to the surface.
-      const heightAboveGround = Math.max(
-        0,
-        camera.position.y - world.terrainHeightM(camera.position.x, camera.position.z),
-      );
-      (refs.terrain.material as THREE.MeshStandardMaterial).bumpScale =
-        TERRAIN_BUMP_MAX * groundBumpStrength(heightAboveGround);
+      // The bump mask is a sphere around the observer: only ground inside it
+      // shows the fine relief, so a nearby mountain stays smooth.
+      refs.bumpCenter.copy(camera.position);
       const propellerSpin = 6 + controlState.throttle * 30;
       const propellers = ship.userData.propellers as THREE.Object3D[] | undefined;
       propellers?.forEach((propeller) => {
