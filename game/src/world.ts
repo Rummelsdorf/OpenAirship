@@ -512,6 +512,24 @@ export function terrainSurfaceLayers(
 }
 
 /**
+ * 0..1 density of the forest canopy shell: moist, low-altitude land clear of
+ * the waterline. Drives the render-only canopy mesh; trees use the same
+ * moisture field directly.
+ */
+export function forestCanopyDensity(
+  heightM: number,
+  waterLevelM: number,
+  moisture: number,
+): number {
+  const aboveWater = heightM - waterLevelM;
+  const moistureFactor = smoothstep(0.5, 0.66, moisture);
+  const altitudeFactor =
+    1 - smoothstep(TREE_LINE_M - 150, TREE_LINE_M + 50, heightM);
+  const shoreFactor = smoothstep(2, 12, aboveWater);
+  return moistureFactor * altitudeFactor * shoreFactor;
+}
+
+/**
  * Exponential haze density (1/m) for a FlightEnvironment altitude, thinning
  * with height above sea level. Humid air is denser. Heuristic scale height
  * 2.2 km, tuned for the three.js FogExp2 in the flight view: after the view's

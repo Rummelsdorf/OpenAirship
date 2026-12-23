@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { terrainSurfaceLayers, terrainTint, type World } from '../world';
+import { forestCanopyDensity, terrainSurfaceLayers, terrainTint, type World } from '../world';
 
 /**
  * Builds the flight-simulator world into a three.js scene: terrain with
@@ -147,30 +147,31 @@ const BUMP_TILE_M = 60;
 /** Full bump scale near the ground (faded out with height in FlightView). */
 export const TERRAIN_BUMP_MAX = 0.6;
 
-/** Deterministic seamless value-noise tile used as the terrain bump map. */
-function bumpTexture(size = 256): THREE.DataTexture {
-  const data = new Uint8Array(size * size * 4);
-  const hash = (x: number, y: number, seed: number) => {
+/** Deterministic value noise; integer frequencies make it tile seamlessly. */
+function valueNoise2D(x: number, y: number, seed: number): number {
+  const hash = (ix: number, iy: number) => {
     let h =
-      Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041);
+      Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
     h = Math.imul(h ^ (h >>> 13), 1274126177);
     h ^= h >>> 16;
     return (h >>> 0) / 4294967296;
   };
-  const fade = (t: number) => t * t * (3 - 2 * t);
-  const noise = (x: number, y: number, seed: number) => {
-    const ix = Math.floor(x);
-    const iy = Math.floor(y);
-    const fx = x - ix;
-    const fy = y - iy;
-    const u = fade(fx);
-    const v = fade(fy);
-    const a = hash(ix, iy, seed);
-    const b = hash(ix + 1, iy, seed);
-    const c = hash(ix, iy + 1, seed);
-    const d = hash(ix + 1, iy + 1, seed);
-    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-  };
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const u = fx * fx * (3 - 2 * fx);
+  const v = fy * fy * (3 - 2 * fy);
+  const a = hash(ix, iy);
+  const b = hash(ix + 1, iy);
+  const c = hash(ix, iy + 1);
+  const d = hash(ix + 1, iy + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+/** Deterministic seamless value-noise tile used as the terrain bump map. */
+function bumpTexture(size = 256): THREE.DataTexture {
+  const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       let value = 0;
@@ -180,7 +181,7 @@ function bumpTexture(size = 256): THREE.DataTexture {
         // Integer frequencies keep the tile seamless where it repeats.
         value +=
           amplitude *
-          noise((x / size) * frequency, (y / size) * frequency, 17 + octave * 31);
+          valueNoise2D((x / size) * frequency, (y / size) * frequency, 17 + octave * 31);
         amplitude *= 0.5;
         frequency *= 2;
       }
@@ -195,6 +196,35 @@ function bumpTexture(size = 256): THREE.DataTexture {
   const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * Leaf-cluster tile with transparent gaps for the canopy shell. Alpha is
+ * binary (used with alphaTest), so there is no transparency sorting cost.
+ */
+function canopyTexture(size = 256): THREE.DataTexture {
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const u = (x / size) * 8;
+      const v = (y / size) * 8;
+      const clump = 0.7 * valueNoise2D(u, v, 211) + 0.3 * valueNoise2D(u * 2, v * 2, 223);
+      const detail = valueNoise2D(u * 3, v * 3, 227);
+      const alpha = clump * 0.75 + detail * 0.25 > 0.47 ? 255 : 0;
+      const shade = 0.5 + detail * 0.5;
+      const index = (y * size + x) * 4;
+      data[index] = Math.round(16 + 26 * shade);
+      data[index + 1] = Math.round(54 + 66 * shade);
+      data[index + 2] = Math.round(22 + 28 * shade);
+      data[index + 3] = alpha;
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   return texture;
 }
@@ -241,13 +271,13 @@ export function injectBumpSphereMask(
 
 function buildTerrain(
   world: World,
+  field: Float32Array,
   resolution: number,
   extentM: number,
   bumpCenter: THREE.Vector3,
 ): THREE.Mesh {
   const half = extentM / 2;
   const step = extentM / (resolution - 1);
-  const field = world.heightField(resolution, extentM);
 
   const positions = new Float32Array(resolution * resolution * 3);
   const colors = new Float32Array(resolution * resolution * 3);
@@ -407,6 +437,113 @@ function buildWater(world: World, resolution: number): THREE.Mesh | null {
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'water';
+  return mesh;
+}
+
+/** Canopy shell heuristics: lift above the ground, texture tile, cutoff. */
+const CANOPY_LIFT_M = 9;
+const CANOPY_TILE_M = 48;
+const CANOPY_MIN_DENSITY = 0.03;
+
+/**
+ * Forest canopy shell: a coarse terrain-offset surface over forest regions,
+ * textured with a leaf tile that has transparent gaps. Reads as a forest mass
+ * from above for a fraction of the cost of thousands of individual crowns.
+ */
+function buildCanopy(
+  world: World,
+  field: Float32Array,
+  resolution: number,
+  extentM: number,
+  stride: number,
+): THREE.Mesh | null {
+  const half = extentM / 2;
+  const step = extentM / (resolution - 1);
+  const canopyRes = Math.floor((resolution - 1) / stride) + 1;
+
+  interface Corner {
+    x: number;
+    z: number;
+    groundM: number;
+    density: number;
+  }
+  const cornerCache = new Map<number, Corner>();
+  const cornerAt = (cx: number, cz: number): Corner => {
+    const key = cz * canopyRes + cx;
+    const cached = cornerCache.get(key);
+    if (cached) return cached;
+    const ix = Math.min(resolution - 1, cx * stride);
+    const iz = Math.min(resolution - 1, cz * stride);
+    const x = -half + ix * step;
+    const z = -half + iz * step;
+    const groundM = field[iz * resolution + ix];
+    const corner: Corner = {
+      x,
+      z,
+      groundM,
+      density: forestCanopyDensity(groundM, world.waterLevelM(x, z), world.moistureAt(x, z)),
+    };
+    cornerCache.set(key, corner);
+    return corner;
+  };
+
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+  const vertexIndex = new Map<number, number>();
+  const vertexAt = (cx: number, cz: number): number => {
+    const key = cz * canopyRes + cx;
+    const existing = vertexIndex.get(key);
+    if (existing !== undefined) return existing;
+    const corner = cornerAt(cx, cz);
+    const index = positions.length / 3;
+    positions.push(
+      corner.x,
+      corner.groundM + CANOPY_LIFT_M * corner.density,
+      corner.z,
+    );
+    uvs.push(corner.x / CANOPY_TILE_M, corner.z / CANOPY_TILE_M);
+    const shade = 0.75 + 0.35 * terrainTint(corner.x, corner.z, world.config.seed);
+    colors.push(shade, shade, shade);
+    vertexIndex.set(key, index);
+    return index;
+  };
+
+  for (let cz = 0; cz < canopyRes - 1; cz += 1) {
+    for (let cx = 0; cx < canopyRes - 1; cx += 1) {
+      const density = Math.max(
+        cornerAt(cx, cz).density,
+        cornerAt(cx + 1, cz).density,
+        cornerAt(cx, cz + 1).density,
+        cornerAt(cx + 1, cz + 1).density,
+      );
+      if (density < CANOPY_MIN_DENSITY) continue;
+      const a = vertexAt(cx, cz);
+      const b = vertexAt(cx + 1, cz);
+      const c = vertexAt(cx, cz + 1);
+      const d = vertexAt(cx + 1, cz + 1);
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  if (indices.length === 0) return null;
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const material = new THREE.MeshStandardMaterial({
+    map: canopyTexture(),
+    vertexColors: true,
+    alphaTest: 0.5,
+    side: THREE.DoubleSide,
+    roughness: 0.92,
+    metalness: 0,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'forest-canopy';
   return mesh;
 }
 
@@ -765,8 +902,17 @@ export function buildFlightScene(
   scene.add(sun);
 
   const bumpCenter = new THREE.Vector3();
-  const terrain = buildTerrain(world, terrainResolution, terrainExtentM, bumpCenter);
+  const terrainField = world.heightField(terrainResolution, terrainExtentM);
+  const terrain = buildTerrain(
+    world,
+    terrainField,
+    terrainResolution,
+    terrainExtentM,
+    bumpCenter,
+  );
   scene.add(terrain);
+  const canopy = buildCanopy(world, terrainField, terrainResolution, terrainExtentM, 2);
+  if (canopy) scene.add(canopy);
   // Water keeps the original map extent at half the terrain resolution: the
   // facet size then matches the terrain grid exactly.
   const water = buildWater(world, 193);

@@ -4,6 +4,7 @@ import {
   TREE_LINE_M,
   createWorld,
   fogDensityAt,
+  forestCanopyDensity,
   oceanBlend,
   terrainSurfaceLayers,
   terrainTint,
@@ -190,6 +191,28 @@ describe('terrain surface layers', () => {
     for (const value of Object.values(high)) {
       expect(value).toBeGreaterThanOrEqual(0);
       expect(value).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe('forest canopy density', () => {
+  it('is full in moist lowland and empty when dry', () => {
+    expect(forestCanopyDensity(300, 0, 0.8)).toBeGreaterThan(0.9);
+    expect(forestCanopyDensity(300, 0, 0.2)).toBe(0);
+  });
+
+  it('stops above the tree line and at the waterline', () => {
+    expect(forestCanopyDensity(TREE_LINE_M + 100, 0, 0.8)).toBe(0);
+    expect(forestCanopyDensity(0, 0, 0.8)).toBe(0);
+  });
+
+  it('stays within [0, 1]', () => {
+    for (const height of [0, 100, 500, 900, 1_200]) {
+      for (const moisture of [0, 0.5, 0.6, 1]) {
+        const value = forestCanopyDensity(height, 0, moisture);
+        expect(value).toBeGreaterThanOrEqual(0);
+        expect(value).toBeLessThanOrEqual(1);
+      }
     }
   });
 });
