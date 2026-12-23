@@ -4,6 +4,7 @@ import {
   TREE_LINE_M,
   createWorld,
   fogDensityAt,
+  groundBumpStrength,
   oceanBlend,
   terrainSurfaceLayers,
   terrainTint,
@@ -225,5 +226,14 @@ describe('clouds and fog', () => {
   it('keeps sea-level visibility under ten kilometres', () => {
     // Visibility ~ 3 / density for FogExp2.
     expect(3 / fogDensityAt(0)).toBeLessThan(10_000);
+  });
+
+  it('fades the ground bump detail out with height', () => {
+    expect(groundBumpStrength(0)).toBe(1);
+    expect(groundBumpStrength(40)).toBe(1);
+    expect(groundBumpStrength(250)).toBe(0);
+    expect(groundBumpStrength(1_000)).toBe(0);
+    expect(groundBumpStrength(120)).toBeGreaterThan(0);
+    expect(groundBumpStrength(120)).toBeLessThan(1);
   });
 });

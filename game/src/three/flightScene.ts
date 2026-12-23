@@ -14,6 +14,7 @@ export interface FlightSceneRefs {
   clouds: THREE.Sprite[];
   sun: THREE.DirectionalLight;
   fog: THREE.FogExp2;
+  terrain: THREE.Mesh;
   windStreaks: WindStreaks;
 }
 
@@ -139,6 +140,63 @@ function colorForVertex(
   return color;
 }
 
+/** Tile size for the fine ground bump texture, metres. */
+const BUMP_TILE_M = 60;
+/** Full bump scale near the ground (faded out with height in FlightView). */
+export const TERRAIN_BUMP_MAX = 0.6;
+
+/** Deterministic seamless value-noise tile used as the terrain bump map. */
+function bumpTexture(size = 256): THREE.DataTexture {
+  const data = new Uint8Array(size * size * 4);
+  const hash = (x: number, y: number, seed: number) => {
+    let h =
+      Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  };
+  const fade = (t: number) => t * t * (3 - 2 * t);
+  const noise = (x: number, y: number, seed: number) => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const u = fade(fx);
+    const v = fade(fy);
+    const a = hash(ix, iy, seed);
+    const b = hash(ix + 1, iy, seed);
+    const c = hash(ix, iy + 1, seed);
+    const d = hash(ix + 1, iy + 1, seed);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      let value = 0;
+      let amplitude = 0.55;
+      let frequency = 4;
+      for (let octave = 0; octave < 4; octave += 1) {
+        // Integer frequencies keep the tile seamless where it repeats.
+        value +=
+          amplitude *
+          noise((x / size) * frequency, (y / size) * frequency, 17 + octave * 31);
+        amplitude *= 0.5;
+        frequency *= 2;
+      }
+      const level = Math.round(Math.min(1, Math.max(0, value)) * 255);
+      const index = (y * size + x) * 4;
+      data[index] = level;
+      data[index + 1] = level;
+      data[index + 2] = level;
+      data[index + 3] = 255;
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 function buildTerrain(world: World, resolution: number, extentM: number): THREE.Mesh {
   const half = extentM / 2;
   const step = extentM / (resolution - 1);
@@ -146,6 +204,7 @@ function buildTerrain(world: World, resolution: number, extentM: number): THREE.
 
   const positions = new Float32Array(resolution * resolution * 3);
   const colors = new Float32Array(resolution * resolution * 3);
+  const uvs = new Float32Array(resolution * resolution * 2);
   const indices: number[] = [];
 
   for (let iz = 0; iz < resolution; iz += 1) {
@@ -157,6 +216,9 @@ function buildTerrain(world: World, resolution: number, extentM: number): THREE.
       positions[i * 3] = x;
       positions[i * 3 + 1] = h;
       positions[i * 3 + 2] = z;
+      // World-space UVs: one bump tile every BUMP_TILE_M metres.
+      uvs[i * 2] = x / BUMP_TILE_M;
+      uvs[i * 2 + 1] = z / BUMP_TILE_M;
 
       const left = field[iz * resolution + Math.max(0, ix - 1)];
       const right = field[iz * resolution + Math.min(resolution - 1, ix + 1)];
@@ -185,6 +247,7 @@ function buildTerrain(world: World, resolution: number, extentM: number): THREE.
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
 
@@ -192,6 +255,10 @@ function buildTerrain(world: World, resolution: number, extentM: number): THREE.
     vertexColors: true,
     roughness: 0.95,
     metalness: 0,
+    // Fine surface relief that only reads near the ground; FlightView
+    // fades bumpScale out with height above the terrain.
+    bumpMap: bumpTexture(),
+    bumpScale: TERRAIN_BUMP_MAX,
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'terrain';
@@ -646,7 +713,8 @@ export function buildFlightScene(
   sun.position.set(4_000, 6_000, 2_000);
   scene.add(sun);
 
-  scene.add(buildTerrain(world, terrainResolution, terrainExtentM));
+  const terrain = buildTerrain(world, terrainResolution, terrainExtentM);
+  scene.add(terrain);
   // Water keeps the original map extent at half the terrain resolution: the
   // facet size then matches the terrain grid exactly.
   const water = buildWater(world, 193);
@@ -664,7 +732,7 @@ export function buildFlightScene(
   scene.add(buildAirport(world, shipLength, shipDiameter));
   scene.add(buildMooringTower(world));
 
-  return { airship: null, clouds, sun, fog, windStreaks };
+  return { airship: null, clouds, sun, fog, windStreaks, terrain };
 }
 
 export function disposeFlightScene(scene: THREE.Scene): void {

@@ -19,7 +19,7 @@ analysis, or flight test.
 cd game
 npm install
 npm run dev      # http://127.0.0.1:5173
-npm test         # physics, flight, world, wind, scoring, mission, instrument and 3D-model tests (130)
+npm test         # physics, flight, world, wind, scoring, mission, instrument and 3D-model tests (131)
 npm run build    # production build in game/dist
 ```
 
@@ -41,7 +41,7 @@ Screens can be linked directly with `#hangar`, `#tunnel`, `#flight`, `#missions`
   drag factor, disc loading with the Froude efficiency ceiling, apparent
   (added) mass, and expansion-ceiling readouts.
 - **Flight:** fly the current design over a deterministic procedural world
-  (an island fading into open ocean beyond the play area, with coast, mountains, valleys, lakes, streams, forests, layered clouds and distance haze that thins with altitude)
+  (an island fading into open ocean beyond the play area, with coast, mountains, valleys, lakes, streams, forests, layered clouds, distance haze that thins with altitude, and fine ground bump detail that only appears near the surface)
   with a 6-DOF-lite model: buoyancy and added mass, Munk moment, tail fins,
   vectored thrust, reversible propellers (35% reverse for docking), ballast
   and gas venting, and gusts, with visible wind streaks and a wind-direction
@@ -97,7 +97,7 @@ game/
                             (export-shot.mjs, render_shot.py, render_gallery.sh)
   tests/physics.test.ts     reduced-order physics, scoring, and mission tests (43)
   tests/flight.test.ts      6-DOF-lite flight dynamics tests (34)
-  tests/world.test.ts       procedural world determinism/terrain/ocean/tint/blending/cloud tests (25)
+  tests/world.test.ts       procedural world determinism/terrain/ocean/tint/blending/bump/cloud tests (26)
   tests/windstreaks.test.ts wind-streak flow visualisation tests (3)
   tests/model.test.ts       procedural 3D model dimensions/centring/mounting tests (4)
   tests/flightLog.test.ts    flight-recorder sampling/event-log tests (4)
