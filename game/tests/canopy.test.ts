@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { createWorld } from '../src/world';
-import { buildCanopy } from '../src/three/flightScene';
+import { buildCanopy, injectCanopyBump } from '../src/three/flightScene';
 
 const world = createWorld();
 const extent = world.config.sizeM * 2;
@@ -38,37 +38,34 @@ describe('forest canopy mesh', () => {
     expect(material.vertexColors).toBe(true);
   });
 
-  it('bump-maps the canopy with seamless repeating crown relief', () => {
+  it('bump-maps the canopy with non-repeating world-space crown noise', () => {
     const material = canopy!.material as THREE.MeshStandardMaterial;
-    expect(material.bumpMap).not.toBeNull();
-    expect(material.bumpScale).toBeGreaterThan(0.5);
-    expect(material.bumpMap!.wrapS).toBe(THREE.RepeatWrapping);
-    expect(material.bumpMap!.wrapT).toBe(THREE.RepeatWrapping);
-    const uvs = canopy!.geometry.getAttribute('uv');
-    expect(uvs).toBeDefined();
-    expect(uvs.count).toBe(canopy!.geometry.getAttribute('position').count);
+    // No tiled bump texture and no UVs: the crown relief is procedural.
+    expect(material.bumpMap).toBeNull();
+    expect(material.onBeforeCompile).toBeTypeOf('function');
+    expect(canopy!.geometry.getAttribute('uv')).toBeUndefined();
 
-    const image = material.bumpMap!.image as {
-      data: Uint8Array;
-      width: number;
-      height: number;
+    const shader = {
+      vertexShader: 'void main() {\n#include <common>\n#include <begin_vertex>\n}',
+      fragmentShader: 'void main() {\n#include <common>\n#include <normal_fragment_maps>\n}',
+      uniforms: {} as Record<string, THREE.IUniform>,
     };
-    const levels = new Set<number>();
-    for (let i = 0; i < image.data.length; i += 4) {
-      levels.add(image.data[i]);
-      expect(image.data[i + 3]).toBe(255);
-    }
-    expect(levels.size).toBeGreaterThan(20);
-    // The noise must wrap seamlessly across the texture seam, not jump.
-    const size = image.width;
-    let seam = 0;
-    let interior = 0;
-    for (let row = 0; row < size; row += 1) {
-      const at = (x: number) => image.data[(row * size + x) * 4];
-      seam += Math.abs(at(0) - at(size - 1));
-      interior += Math.abs(at(size / 2 - 1) - at(size / 2));
-    }
-    expect(seam).toBeLessThan(interior * 2 + size * 2);
+    injectCanopyBump(shader);
+    expect(shader.vertexShader).toContain('varying vec3 vCanopyWorldPos;');
+    expect(shader.vertexShader).toContain('varying vec3 vCanopyWorldNormal;');
+    expect(shader.vertexShader).toContain(
+      'vCanopyWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
+    );
+    expect(shader.vertexShader).toContain(
+      'vCanopyWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );',
+    );
+    expect(shader.fragmentShader).toContain('canopyBumpGradient( vCanopyWorldPos.xz )');
+    // World-space value noise only: no texture sample, no periodic wrap and
+    // the perturbed world normal is converted back to view space.
+    expect(shader.fragmentShader).not.toContain('texture2D');
+    expect(shader.fragmentShader).not.toContain('mod(');
+    expect(shader.fragmentShader).toContain('canopyNoiseGrad');
+    expect(shader.fragmentShader).toContain('mat3( viewMatrix ) * crownNormal');
   });
 
   it('uses varied natural greens instead of one tiled canopy colour', () => {

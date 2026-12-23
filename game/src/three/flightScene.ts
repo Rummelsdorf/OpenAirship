@@ -200,88 +200,84 @@ function bumpTexture(size = 256): THREE.DataTexture {
   return texture;
 }
 
-function periodicHash(ix: number, iy: number, period: number, seed: number): number {
-  const wx = ((ix % period) + period) % period;
-  const wy = ((iy % period) + period) % period;
-  let h =
-    Math.imul(wx, 374761393) + Math.imul(wy, 668265263) + Math.imul(seed, 1442695041);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
+const CANOPY_BUMP_GLSL = /* glsl */ `
+varying vec3 vCanopyWorldPos;
+varying vec3 vCanopyWorldNormal;
+
+float canopyHash( vec2 p ) {
+  p = fract( p * vec2( 127.1, 311.7 ) );
+  p += dot( p, p + 34.23 );
+  return fract( p.x * p.y );
 }
 
-/**
- * Seamless value noise on a periodic square lattice: both axes wrap every
- * `period` cells, so a texture built from it repeats without a visible seam.
- */
-function periodicValueNoise2D(
-  x: number,
-  y: number,
-  period: number,
-  seed: number,
-): number {
-  const ix = Math.floor(x);
-  const iy = Math.floor(y);
-  const fx = x - ix;
-  const fy = y - iy;
-  const u = fx * fx * (3 - 2 * fx);
-  const v = fy * fy * (3 - 2 * fy);
-  const a = periodicHash(ix, iy, period, seed);
-  const b = periodicHash(ix + 1, iy, period, seed);
-  const c = periodicHash(ix, iy + 1, period, seed);
-  const d = periodicHash(ix + 1, iy + 1, period, seed);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+// Value noise plus analytic derivatives on an unbounded world-space grid.
+vec3 canopyNoiseGrad( vec2 p ) {
+  vec2 i = floor( p );
+  vec2 f = fract( p );
+  vec2 u = f * f * ( 3.0 - 2.0 * f );
+  vec2 du = 6.0 * f * ( 1.0 - f );
+  float a = canopyHash( i );
+  float b = canopyHash( i + vec2( 1.0, 0.0 ) );
+  float c = canopyHash( i + vec2( 0.0, 1.0 ) );
+  float d = canopyHash( i + vec2( 1.0, 1.0 ) );
+  float value = a + ( b - a ) * u.x + ( c - a ) * u.y + ( a - b - c + d ) * u.x * u.y;
+  float dx = du.x * ( ( b - a ) + ( a - b - c + d ) * u.y );
+  float dy = du.y * ( ( c - a ) + ( a - b - c + d ) * u.x );
+  return vec3( value, dx, dy );
 }
 
-/** World-space tile size for the canopy crown bump map, metres. */
-const CANOPY_BUMP_TILE_M = 220;
-/** Bump strength: deep enough to read crown clumps from flight altitude. */
-const CANOPY_BUMP_SCALE = 8;
+// Crown height gradient at two non-commensurate scales with different
+// rotations: it never repeats across the map, so there is no visible tile.
+vec2 canopyBumpGradient( vec2 p ) {
+  vec2 gradient = vec2( 0.0 );
+  vec2 b0 = vec2( 0.83, -0.56 );
+  vec2 b1 = vec2( 0.56, 0.83 );
+  vec3 n0 = canopyNoiseGrad( vec2( dot( b0, p ), dot( b1, p ) ) / 74.0 );
+  gradient += ( b0 * n0.y + b1 * n0.z ) * ( 0.6 / 74.0 );
+  vec2 c0 = vec2( -0.42, 0.91 );
+  vec2 c1 = vec2( 0.91, 0.42 );
+  vec3 n1 = canopyNoiseGrad(
+    vec2( dot( c0, p ), dot( c1, p ) ) / 26.0 + vec2( 17.3, 9.1 )
+  );
+  gradient += ( c0 * n1.y + c1 * n1.z ) * ( 0.4 / 26.0 );
+  return gradient;
+}
+`;
+
+const CANOPY_BUMP_APPLY_GLSL = /* glsl */ `
+{
+  const float canopyBumpStrength = 10.0;
+  vec2 crownGradient = canopyBumpGradient( vCanopyWorldPos.xz );
+  vec3 crownNormal = normalize(
+    vCanopyWorldNormal - vec3( crownGradient.x, 0.0, crownGradient.y ) * canopyBumpStrength
+  );
+  normal = normalize( mat3( viewMatrix ) * crownNormal );
+}
+`;
 
 /**
- * Seamless crown-relief bump tile: rounded multi-scale clumps (broad crowns
- * plus smaller sub-crowns) stored as opaque greyscale. The alpha channel is
- * unused and fully opaque; there are no leaf gaps or cut-outs.
+ * Injects the procedural crown-relief bump into the canopy material: the
+ * normal is perturbed by world-space value-noise gradients, with no texture,
+ * UVs or repeating tile.
  */
-function canopyBumpTexture(size = 256): THREE.DataTexture {
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const u = x / size;
-      const v = y / size;
-      let value = 0;
-      let amplitude = 0.55;
-      let frequency = 4;
-      for (let octave = 0; octave < 4; octave += 1) {
-        value +=
-          amplitude *
-          periodicValueNoise2D(
-            u * frequency,
-            v * frequency,
-            frequency,
-            811 + octave * 37,
-          );
-        amplitude *= 0.5;
-        frequency *= 2;
-      }
-      // Round the peaks into crown-like domes instead of flat noise.
-      const crown = Math.pow(Math.min(1, Math.max(0, value)), 1.35);
-      const level = Math.round(crown * 255);
-      const index = (y * size + x) * 4;
-      data[index] = level;
-      data[index + 1] = level;
-      data[index + 2] = level;
-      data[index + 3] = 255;
-    }
-  }
-  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.generateMipmaps = true;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  texture.magFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
-  return texture;
+export function injectCanopyBump(shader: BumpMaskShader): void {
+  shader.vertexShader = shader.vertexShader
+    .replace(
+      '#include <common>',
+      '#include <common>\nvarying vec3 vCanopyWorldPos;\nvarying vec3 vCanopyWorldNormal;',
+    )
+    .replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+vCanopyWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+vCanopyWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );`,
+    );
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>\n${CANOPY_BUMP_GLSL}`)
+    .replace(
+      '#include <normal_fragment_maps>',
+      `#include <normal_fragment_maps>\n${CANOPY_BUMP_APPLY_GLSL}`,
+    );
 }
 
 /**
@@ -595,7 +591,6 @@ export function buildCanopy(
   };
 
   const positions: number[] = [];
-  const uvs: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
   const vertexIndex = new Map<number, number>();
@@ -612,7 +607,6 @@ export function buildCanopy(
       0.4 * valueNoise2D(corner.x / 57, corner.z / 57, seed + 983);
     const lift = CANOPY_LIFT_M * corner.density * (0.62 + 0.38 * relief);
     positions.push(corner.x, corner.groundM + lift, corner.z);
-    uvs.push(corner.x / CANOPY_BUMP_TILE_M, corner.z / CANOPY_BUMP_TILE_M);
     const patch = canopyVariation(corner.x, corner.z, seed);
     const color = canopyColor(
       corner.x,
@@ -647,7 +641,6 @@ export function buildCanopy(
   if (indices.length === 0) return null;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
@@ -656,11 +649,10 @@ export function buildCanopy(
     side: THREE.FrontSide,
     roughness: 0.94,
     metalness: 0,
-    // Seamless crown-relief bump map with world-space UVs: it never moves
-    // with the camera and mipmaps let the relief fade naturally at distance.
-    bumpMap: canopyBumpTexture(),
-    bumpScale: CANOPY_BUMP_SCALE,
   });
+  // Procedural world-space crown bump: no texture tile can repeat.
+  material.onBeforeCompile = (shader) => injectCanopyBump(shader);
+  material.customProgramCacheKey = () => 'canopy-world-crown-bump';
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'forest-canopy';
   return mesh;
