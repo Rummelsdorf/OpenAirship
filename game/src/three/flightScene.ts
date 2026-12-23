@@ -3,10 +3,10 @@ import { forestCanopyDensity, terrainSurfaceLayers, terrainTint, type World } fr
 
 /**
  * Builds the flight-simulator world into a three.js scene: terrain with
- * vertex colours, water at the local water table, instanced forests, cloud
- * sprite layers, the airport (hangar, apron, tower, windsock) and the
- * Empire-State-style mooring tower. Everything derives from the deterministic
- * World so a seed reproduces the scene.
+ * vertex colours, water at the local water table, the opaque forest canopy
+ * shell, cloud sprite layers, the airport (hangar, apron, tower, windsock)
+ * and the Empire-State-style mooring tower. Everything derives from the
+ * deterministic World so a seed reproduces the scene.
  */
 
 export interface FlightSceneRefs {
@@ -196,6 +196,90 @@ function bumpTexture(size = 256): THREE.DataTexture {
   const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function periodicHash(ix: number, iy: number, period: number, seed: number): number {
+  const wx = ((ix % period) + period) % period;
+  const wy = ((iy % period) + period) % period;
+  let h =
+    Math.imul(wx, 374761393) + Math.imul(wy, 668265263) + Math.imul(seed, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+/**
+ * Seamless value noise on a periodic square lattice: both axes wrap every
+ * `period` cells, so a texture built from it repeats without a visible seam.
+ */
+function periodicValueNoise2D(
+  x: number,
+  y: number,
+  period: number,
+  seed: number,
+): number {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const u = fx * fx * (3 - 2 * fx);
+  const v = fy * fy * (3 - 2 * fy);
+  const a = periodicHash(ix, iy, period, seed);
+  const b = periodicHash(ix + 1, iy, period, seed);
+  const c = periodicHash(ix, iy + 1, period, seed);
+  const d = periodicHash(ix + 1, iy + 1, period, seed);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+/** World-space tile size for the canopy crown bump map, metres. */
+const CANOPY_BUMP_TILE_M = 220;
+/** Bump strength: deep enough to read crown clumps from flight altitude. */
+const CANOPY_BUMP_SCALE = 8;
+
+/**
+ * Seamless crown-relief bump tile: rounded multi-scale clumps (broad crowns
+ * plus smaller sub-crowns) stored as opaque greyscale. The alpha channel is
+ * unused and fully opaque; there are no leaf gaps or cut-outs.
+ */
+function canopyBumpTexture(size = 256): THREE.DataTexture {
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const u = x / size;
+      const v = y / size;
+      let value = 0;
+      let amplitude = 0.55;
+      let frequency = 4;
+      for (let octave = 0; octave < 4; octave += 1) {
+        value +=
+          amplitude *
+          periodicValueNoise2D(
+            u * frequency,
+            v * frequency,
+            frequency,
+            811 + octave * 37,
+          );
+        amplitude *= 0.5;
+        frequency *= 2;
+      }
+      // Round the peaks into crown-like domes instead of flat noise.
+      const crown = Math.pow(Math.min(1, Math.max(0, value)), 1.35);
+      const level = Math.round(crown * 255);
+      const index = (y * size + x) * 4;
+      data[index] = level;
+      data[index + 1] = level;
+      data[index + 2] = level;
+      data[index + 3] = 255;
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
   return texture;
 }
@@ -511,6 +595,7 @@ export function buildCanopy(
   };
 
   const positions: number[] = [];
+  const uvs: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
   const vertexIndex = new Map<number, number>();
@@ -527,6 +612,7 @@ export function buildCanopy(
       0.4 * valueNoise2D(corner.x / 57, corner.z / 57, seed + 983);
     const lift = CANOPY_LIFT_M * corner.density * (0.62 + 0.38 * relief);
     positions.push(corner.x, corner.groundM + lift, corner.z);
+    uvs.push(corner.x / CANOPY_BUMP_TILE_M, corner.z / CANOPY_BUMP_TILE_M);
     const patch = canopyVariation(corner.x, corner.z, seed);
     const color = canopyColor(
       corner.x,
@@ -561,6 +647,7 @@ export function buildCanopy(
   if (indices.length === 0) return null;
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
@@ -569,6 +656,10 @@ export function buildCanopy(
     side: THREE.FrontSide,
     roughness: 0.94,
     metalness: 0,
+    // Seamless crown-relief bump map with world-space UVs: it never moves
+    // with the camera and mipmaps let the relief fade naturally at distance.
+    bumpMap: canopyBumpTexture(),
+    bumpScale: CANOPY_BUMP_SCALE,
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'forest-canopy';
@@ -614,65 +705,6 @@ function buildStreams(world: World): THREE.Group {
     geometry.computeVertexNormals();
     group.add(new THREE.Mesh(geometry, material));
   }
-  return group;
-}
-
-function buildForests(world: World): THREE.Group {
-  const group = new THREE.Group();
-  group.name = 'forests';
-
-  const coniferGeometry = new THREE.ConeGeometry(4, 16, 6);
-  coniferGeometry.translate(0, 8, 0);
-  const broadleafGeometry = new THREE.IcosahedronGeometry(5, 0);
-  broadleafGeometry.scale(1, 1.25, 1);
-  broadleafGeometry.translate(0, 6, 0);
-
-  const conifers = world.trees.filter((tree) => tree.kind === 'conifer');
-  const broadleaves = world.trees.filter((tree) => tree.kind === 'broadleaf');
-
-  const makeInstanced = (
-    geometry: THREE.BufferGeometry,
-    palette: [THREE.Color, THREE.Color, THREE.Color],
-    trees: typeof world.trees,
-  ) => {
-    if (trees.length === 0) return;
-    const material = new THREE.MeshStandardMaterial({ roughness: 0.9 });
-    const mesh = new THREE.InstancedMesh(geometry, material, trees.length);
-    const matrix = new THREE.Matrix4();
-    const quaternion = new THREE.Quaternion();
-    const position = new THREE.Vector3();
-    const scale = new THREE.Vector3();
-    const color = new THREE.Color();
-    const seed = world.config.seed;
-    trees.forEach((tree, index) => {
-      position.set(tree.x, tree.y, tree.z);
-      quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), tree.scale * 7.3);
-      scale.setScalar(tree.scale);
-      matrix.compose(position, quaternion, scale);
-      mesh.setMatrixAt(index, matrix);
-      // Per-tree colour from the natural palette, varied by the same smooth
-      // non-repeating field as the canopy so no two stands look identical.
-      const tint = Math.min(1, Math.max(0, terrainTint(tree.x, tree.z, seed + 941)));
-      color.copy(palette[0]).lerp(palette[1], Math.min(1, tint * 1.8));
-      if (tint > 0.55) color.lerp(palette[2], (tint - 0.55) * 1.4);
-      color.multiplyScalar(0.88 + 0.22 * tint);
-      mesh.setColorAt(index, color);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    group.add(mesh);
-  };
-
-  makeInstanced(
-    coniferGeometry,
-    [new THREE.Color('#223b2d'), new THREE.Color('#315238'), new THREE.Color('#496b47')],
-    conifers,
-  );
-  makeInstanced(
-    broadleafGeometry,
-    [new THREE.Color('#365830'), new THREE.Color('#50733c'), new THREE.Color('#7a9047')],
-    broadleaves,
-  );
   return group;
 }
 
@@ -965,7 +997,6 @@ export function buildFlightScene(
   if (water) scene.add(water);
   scene.add(buildOceanSurface(world.config.sizeM / 2, 200_000));
   scene.add(buildStreams(world));
-  scene.add(buildForests(world));
 
   const clouds = buildClouds(world);
   for (const cloud of clouds) scene.add(cloud);
